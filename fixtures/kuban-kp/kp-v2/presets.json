@@ -1,0 +1,173 @@
+[
+  {
+    "id": "kp-01",
+    "requestedSku": "UF-42",
+    "requestedUnits": 100,
+    "sources": [
+      {
+        "id": "q1:1",
+        "conditions": [
+          "sku"
+        ],
+        "text": "Артикул UF-42."
+      },
+      {
+        "id": "q1:2",
+        "conditions": [
+          "pack"
+        ],
+        "text": "1 200 ₽ за упаковку из 10 шт."
+      },
+      {
+        "id": "q1:3",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 22% сверх цены товара."
+      },
+      {
+        "id": "q1:4",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка 2 200 ₽, НДС 22% включён."
+      },
+      {
+        "id": "q2:1",
+        "conditions": [
+          "sku",
+          "pack"
+        ],
+        "text": "Артикул UF-42B, 159 ₽ за штуку."
+      },
+      {
+        "id": "q2:2",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 22% включён в цену товара."
+      },
+      {
+        "id": "q2:3",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка включена в цену товара."
+      }
+    ]
+  },
+  {
+    "id": "kp-02",
+    "requestedSku": "UF-42",
+    "requestedUnits": 105,
+    "sources": [
+      {
+        "id": "q1:1",
+        "conditions": [
+          "sku"
+        ],
+        "text": "Артикул UF-42."
+      },
+      {
+        "id": "q1:2",
+        "conditions": [
+          "pack"
+        ],
+        "text": "1 200 ₽ за упаковку из 10 шт."
+      },
+      {
+        "id": "q1:3",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 22% сверх цены товара."
+      },
+      {
+        "id": "q1:4",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка 2 200 ₽, НДС 22% включён."
+      },
+      {
+        "id": "q2:1",
+        "conditions": [
+          "sku",
+          "pack"
+        ],
+        "text": "Артикул UF-42, 159 ₽ за штуку."
+      },
+      {
+        "id": "q2:2",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 5% включён в цену товара."
+      },
+      {
+        "id": "q2:3",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка включена в цену товара."
+      }
+    ]
+  },
+  {
+    "id": "kp-03",
+    "requestedSku": "UF-42",
+    "requestedUnits": 100,
+    "sources": [
+      {
+        "id": "q1:1",
+        "conditions": [
+          "sku"
+        ],
+        "text": "Артикул UF-42."
+      },
+      {
+        "id": "q1:2",
+        "conditions": [
+          "pack"
+        ],
+        "text": "1 200 ₽ за упаковку из 10 шт."
+      },
+      {
+        "id": "q1:3",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 22% сверх цены товара."
+      },
+      {
+        "id": "q1:4",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка: условия и стоимость уточняются."
+      },
+      {
+        "id": "q2:1",
+        "conditions": [
+          "sku",
+          "pack"
+        ],
+        "text": "Артикул UF-42, 159 ₽ за штуку."
+      },
+      {
+        "id": "q2:2",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 5% включён в цену товара."
+      },
+      {
+        "id": "q2:3",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка включена в цену товара."
+      }
+    ]
+  }
+]

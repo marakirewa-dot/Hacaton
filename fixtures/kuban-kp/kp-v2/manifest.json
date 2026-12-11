@@ -1,0 +1,42 @@
+{
+  "scenarioId": "kuban-kp",
+  "suiteVersion": "kp-v2",
+  "scoringVersion": "rub-v2",
+  "dataVersion": "kp-v2",
+  "referenceSha256": "a8676250c9a7fdf3c4c5ae9966a2ecd5cedcf46ed0f67c51aca43b1d22d1d8e6",
+  "defaultSampleId": "kp-01",
+  "defaultMonthlyPackages": 100,
+  "comparisonMode": "gross_no_deduction",
+  "assumptions": {
+    "manualMinutes": 12,
+    "reviewMinutes": 4,
+    "laborHourKop": 120000,
+    "monthlyTcoKop": 300000,
+    "criticalLossKop": 800000,
+    "ordinaryLossKop": 15000,
+    "setupBudgetKop": 0
+  },
+  "gates": {
+    "minCases": 50,
+    "minCriticalCases": 8,
+    "minAccuracyBps": 8500,
+    "maxCriticalMisses": 0
+  },
+  "juniorArtifact": {
+    "id": "junior-kp-01",
+    "sampleId": "kp-01",
+    "sourceId": "q2:1",
+    "requestedSku": "UF-42",
+    "observedSku": "UF-42B",
+    "decision": "manual_review",
+    "mentorReview": {
+      "status": "accepted_demo",
+      "comment": "Подмена подтверждена строкой q2:1. Уточнить артикул у поставщика."
+    }
+  },
+  "manualChecklist": [
+    "Сверить точный артикул",
+    "Пересчитать целые упаковки",
+    "Уточнить НДС и доставку"
+  ]
+}

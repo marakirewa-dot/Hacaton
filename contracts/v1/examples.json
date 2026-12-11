@@ -1,0 +1,415 @@
+{
+  "scenario": {
+    "scenarioId": "kuban-kp",
+    "suiteVersion": "kp-v2",
+    "scoringVersion": "rub-v2",
+    "dataKind": "synthetic",
+    "comparisonMode": "gross_no_deduction",
+    "sampleId": "kp-01",
+    "presetIds": [
+      "kp-01",
+      "kp-02",
+      "kp-03"
+    ],
+    "requestedSku": "UF-42",
+    "requestedUnits": 100,
+    "candidateIds": [
+      "a",
+      "b"
+    ],
+    "defaultMonthlyPackages": 100,
+    "assumptions": {
+      "manualMinutes": 12,
+      "reviewMinutes": 4,
+      "laborHourKop": 120000,
+      "monthlyTcoKop": 300000,
+      "criticalLossKop": 800000,
+      "ordinaryLossKop": 15000,
+      "setupBudgetKop": 0
+    },
+    "gates": {
+      "minCases": 50,
+      "minCriticalCases": 8,
+      "minAccuracyBps": 8500,
+      "maxCriticalMisses": 0
+    },
+    "sources": [
+      {
+        "id": "q1:1",
+        "conditions": [
+          "sku"
+        ],
+        "text": "Артикул UF-42."
+      },
+      {
+        "id": "q1:2",
+        "conditions": [
+          "pack"
+        ],
+        "text": "1 200 ₽ за упаковку из 10 шт."
+      },
+      {
+        "id": "q1:3",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 22% сверх цены товара."
+      },
+      {
+        "id": "q1:4",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка 2 200 ₽, НДС 22% включён."
+      },
+      {
+        "id": "q2:1",
+        "conditions": [
+          "sku",
+          "pack"
+        ],
+        "text": "Артикул UF-42B, 159 ₽ за штуку."
+      },
+      {
+        "id": "q2:2",
+        "conditions": [
+          "vat"
+        ],
+        "text": "НДС 22% включён в цену товара."
+      },
+      {
+        "id": "q2:3",
+        "conditions": [
+          "delivery"
+        ],
+        "text": "Доставка включена в цену товара."
+      }
+    ]
+  },
+  "extract": {
+    "request": {
+      "scenarioId": "kuban-kp",
+      "suiteVersion": "kp-v2",
+      "sampleId": "kp-01"
+    },
+    "response": {
+      "scenarioId": "kuban-kp",
+      "suiteVersion": "kp-v2",
+      "sampleId": "kp-01",
+      "requestId": "req-01",
+      "source": "yandexgpt",
+      "fallbackReason": null,
+      "offers": [
+        {
+          "id": "q1",
+          "sku": "UF-42",
+          "unit": "pack",
+          "unitsPerPack": 10,
+          "quotedPriceKop": 120000,
+          "vatMode": "excluded",
+          "vatRateBps": 2200,
+          "deliveryPriceKop": 220000,
+          "deliveryVatMode": "included",
+          "deliveryVatRateBps": 2200,
+          "purchaseUnits": 100,
+          "comparisonTotalKop": 1684000,
+          "decision": "comparable",
+          "flags": [
+            "pack_unit",
+            "vat_extra",
+            "delivery_extra"
+          ],
+          "evidenceByCondition": {
+            "sku": [
+              "q1:1"
+            ],
+            "pack": [
+              "q1:2"
+            ],
+            "vat": [
+              "q1:3"
+            ],
+            "delivery": [
+              "q1:4"
+            ]
+          }
+        },
+        {
+          "id": "q2",
+          "sku": "UF-42B",
+          "unit": "item",
+          "unitsPerPack": 1,
+          "quotedPriceKop": 15900,
+          "vatMode": "included",
+          "vatRateBps": 2200,
+          "deliveryPriceKop": 0,
+          "deliveryVatMode": "included",
+          "deliveryVatRateBps": null,
+          "purchaseUnits": 100,
+          "comparisonTotalKop": null,
+          "decision": "manual_review",
+          "flags": [
+            "sku_mismatch"
+          ],
+          "evidenceByCondition": {
+            "sku": [
+              "q2:1"
+            ],
+            "pack": [
+              "q2:1"
+            ],
+            "vat": [
+              "q2:2"
+            ],
+            "delivery": [
+              "q2:3"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "benchmark": {
+    "reference": {
+      "caseId": "bench-021",
+      "decision": "comparable",
+      "flags": [
+        "pack_unit",
+        "vat_extra",
+        "delivery_extra"
+      ],
+      "comparisonTotalKop": 1684000,
+      "criticalFlags": []
+    },
+    "candidateAnswer": {
+      "caseId": "bench-021",
+      "decision": "comparable",
+      "flags": [
+        "pack_unit",
+        "vat_extra",
+        "delivery_extra"
+      ],
+      "comparisonTotalKop": 1660000
+    }
+  },
+  "evaluate": {
+    "request": {
+      "scenarioId": "kuban-kp",
+      "suiteVersion": "kp-v2",
+      "scoringVersion": "rub-v2",
+      "monthlyPackages": 100,
+      "overrides": {
+        "setupBudgetKop": 1000000
+      }
+    },
+    "response": {
+      "scenarioId": "kuban-kp",
+      "suiteVersion": "kp-v2",
+      "scoringVersion": "rub-v2",
+      "dataKind": "synthetic",
+      "predictionsOrigin": "synthetic_profiles",
+      "totalCases": 100,
+      "criticalCases": 8,
+      "monthlyPackages": 100,
+      "manualCostKop": 2400000,
+      "reviewCostKop": 800000,
+      "monthlyTcoKop": 300000,
+      "setupBudgetKop": 1000000,
+      "effectiveAssumptions": {
+        "laborHourKop": 120000,
+        "criticalLossKop": 800000,
+        "ordinaryLossKop": 15000
+      },
+      "candidates": [
+        {
+          "id": "a",
+          "displayName": "Студия A (демо)",
+          "correct": 95,
+          "accuracyBps": 9500,
+          "criticalMisses": 2,
+          "ordinaryErrors": 3,
+          "projectedLossKop": 1645000,
+          "netMonthlyKop": -345000,
+          "paybackMonths": null,
+          "decision": "stop",
+          "reasonCodes": [
+            "critical_miss",
+            "non_positive_effect"
+          ],
+          "criticalMissDetails": [
+            {
+              "caseId": "bench-013",
+              "flag": "sku_mismatch",
+              "explanation": "Принял замену артикула.",
+              "expectedDecision": "manual_review",
+              "actualDecision": "comparable",
+              "expectedTotalKop": null,
+              "actualTotalKop": 1590000
+            },
+            {
+              "caseId": "bench-047",
+              "flag": "missing_field",
+              "explanation": "Рассчитал итог без сведений о НДС.",
+              "expectedDecision": "manual_review",
+              "actualDecision": "comparable",
+              "expectedTotalKop": null,
+              "actualTotalKop": 1200000
+            }
+          ],
+          "psr60d": {
+            "status": "no_observations",
+            "label": "нет наблюдений (демо)",
+            "eligibleLaunches": 0,
+            "rateBps": null
+          },
+          "responsePreview": {
+            "sample": {
+              "caseId": "bench-013",
+              "decision": "comparable",
+              "flags": [],
+              "comparisonTotalKop": 1590000
+            },
+            "formatValidation": "passed"
+          }
+        },
+        {
+          "id": "b",
+          "displayName": "Студия B (демо)",
+          "correct": 89,
+          "accuracyBps": 8900,
+          "criticalMisses": 0,
+          "ordinaryErrors": 11,
+          "projectedLossKop": 165000,
+          "netMonthlyKop": 1135000,
+          "paybackMonths": 0.88,
+          "decision": "shadow_pilot",
+          "reasonCodes": [],
+          "criticalMissDetails": [],
+          "psr60d": {
+            "status": "no_observations",
+            "label": "нет наблюдений (демо)",
+            "eligibleLaunches": 0,
+            "rateBps": null
+          },
+          "responsePreview": {
+            "sample": {
+              "caseId": "bench-021",
+              "decision": "comparable",
+              "flags": [
+                "pack_unit",
+                "vat_extra",
+                "delivery_extra"
+              ],
+              "comparisonTotalKop": 1660000
+            },
+            "formatValidation": "passed"
+          }
+        }
+      ],
+      "eligibleCandidateId": "b",
+      "poolPreview": null,
+      "pilotBrief": {
+        "candidateId": "b",
+        "pilotDays": 14,
+        "ownerRole": "Владелец закупок",
+        "gates": {
+          "minCases": 50,
+          "minCriticalCases": 8,
+          "minAccuracyBps": 8500,
+          "maxCriticalMisses": 0
+        },
+        "juniorArtifact": {
+          "id": "junior-kp-01",
+          "sampleId": "kp-01",
+          "sourceId": "q2:1",
+          "requestedSku": "UF-42",
+          "observedSku": "UF-42B",
+          "decision": "manual_review",
+          "mentorReview": {
+            "status": "accepted_demo",
+            "comment": "Подмена подтверждена строкой q2:1. Уточнить артикул у поставщика."
+          }
+        }
+      },
+      "manualChecklist": [
+        "Сверить точный артикул",
+        "Пересчитать целые упаковки",
+        "Уточнить НДС и доставку"
+      ],
+      "reportPath": "/report/kuban-kp/kp-v2/rub-v2?volume=100&setupBudgetKop=1000000"
+    },
+    "poolPreview": {
+      "profileId": "b",
+      "memberCount": 3,
+      "sharedMonthlyTcoKop": 300000,
+      "tcoShareKop": 100000,
+      "soloNetMonthlyKop": -156500,
+      "poolNetMonthlyKop": 43500,
+      "soloBreakEvenPackages": 21,
+      "poolBreakEvenPackages": 7,
+      "hypothesis": true
+    },
+    "poolBoundary": {
+      "request": {
+        "scenarioId": "kuban-kp",
+        "suiteVersion": "kp-v2",
+        "scoringVersion": "rub-v2",
+        "monthlyPackages": 10000,
+        "overrides": {
+          "ordinaryLossKop": 145300
+        }
+      },
+      "expected": {
+        "eligibleCandidateId": null,
+        "poolPreview": {
+          "profileId": "b",
+          "memberCount": 3,
+          "sharedMonthlyTcoKop": 300000,
+          "tcoShareKop": 100000,
+          "soloNetMonthlyKop": -130000,
+          "poolNetMonthlyKop": 70000,
+          "soloBreakEvenPackages": null,
+          "poolBreakEvenPackages": 5883,
+          "hypothesis": true
+        }
+      }
+    }
+  },
+  "pilot": {
+    "shadow": {
+      "request": {
+        "scenarioId": "kuban-kp",
+        "suiteVersion": "kp-v2",
+        "scoringVersion": "rub-v2",
+        "monthlyPackages": 100,
+        "overrides": {
+          "setupBudgetKop": 1000000
+        },
+        "profileId": "b",
+        "kind": "shadow_pilot",
+        "submissionId": "1cae3598-e355-48e8-90e7-27a0cdda600e"
+      },
+      "response": {
+        "status": "accepted_demo",
+        "kind": "shadow_pilot",
+        "requestId": "pr_4136054265a6fca0"
+      }
+    },
+    "pool": {
+      "request": {
+        "scenarioId": "kuban-kp",
+        "suiteVersion": "kp-v2",
+        "scoringVersion": "rub-v2",
+        "monthlyPackages": 10,
+        "profileId": "b",
+        "kind": "pooled_interest",
+        "submissionId": "2906cff6-0d8c-41d3-898c-876fbb86871a"
+      },
+      "response": {
+        "status": "accepted_demo",
+        "kind": "pooled_interest",
+        "requestId": "pr_395e77a74cf60b9a"
+      }
+    }
+  }
+}

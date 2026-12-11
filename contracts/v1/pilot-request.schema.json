@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hacaton.example/contracts/v1/pilot-request.schema.json",
+  "$ref": "#/definitions/request",
+  "definitions": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenarioId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "suiteVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "scoringVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "monthlyPackages": {
+          "$ref": "common.schema.json#/definitions/volume"
+        },
+        "overrides": {
+          "$ref": "common.schema.json#/definitions/overrides"
+        },
+        "profileId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "submissionId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+        },
+        "kind": {
+          "enum": [
+            "shadow_pilot",
+            "pooled_interest"
+          ]
+        }
+      },
+      "required": [
+        "scenarioId",
+        "suiteVersion",
+        "scoringVersion",
+        "monthlyPackages",
+        "profileId",
+        "submissionId",
+        "kind"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "accepted_demo"
+        },
+        "kind": {
+          "enum": [
+            "shadow_pilot",
+            "pooled_interest"
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^pr_[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "status",
+        "kind",
+        "requestId"
+      ]
+    }
+  }
+}

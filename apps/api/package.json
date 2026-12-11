@@ -1,0 +1,18 @@
+{
+  "name": "@hacaton/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --alias:@hacaton/eval=../../packages/eval/dist/index.js --target=node22 --outdir=dist"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@hacaton/eval": "0.1.0",
+    "ajv": "^8.17.1",
+    "fastify": "^5.6.2"
+  },
+  "devDependencies": {
+    "selfsigned": "^5.5.0"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hacaton.example/contracts/v1/common.schema.json",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "sourceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 72,
+      "pattern": "^[a-z0-9][a-z0-9-]*:[1-9][0-9]*$"
+    },
+    "condition": {
+      "enum": [
+        "sku",
+        "pack",
+        "vat",
+        "delivery"
+      ]
+    },
+    "vat": {
+      "enum": [
+        "included",
+        "excluded",
+        "exempt",
+        "unknown"
+      ]
+    },
+    "quoteDecision": {
+      "enum": [
+        "comparable",
+        "manual_review"
+      ]
+    },
+    "quoteFlag": {
+      "enum": [
+        "pack_unit",
+        "vat_extra",
+        "delivery_extra",
+        "sku_mismatch",
+        "missing_field"
+      ]
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "pack_unit",
+          "vat_extra",
+          "delivery_extra",
+          "sku_mismatch",
+          "missing_field"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "bps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "volume": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manualMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reviewMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "laborHourKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "monthlyTcoKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "criticalLossKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "ordinaryLossKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "setupBudgetKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "manualMinutes",
+        "reviewMinutes",
+        "laborHourKop",
+        "monthlyTcoKop",
+        "criticalLossKop",
+        "ordinaryLossKop",
+        "setupBudgetKop"
+      ]
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minCases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "minCriticalCases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "minAccuracyBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "maxCriticalMisses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "minCases",
+        "minCriticalCases",
+        "minAccuracyBps",
+        "maxCriticalMisses"
+      ]
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "criticalLossKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "laborHourKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "monthlyTcoKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "ordinaryLossKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "setupBudgetKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "minProperties": 1
+    },
+    "sourceLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "^[a-z0-9][a-z0-9-]*:[1-9][0-9]*$"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sku",
+              "pack",
+              "vat",
+              "delivery"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "conditions",
+        "text"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_json",
+            "invalid_request",
+            "payload_too_large",
+            "not_found",
+            "scenario_not_found",
+            "sample_not_found",
+            "version_mismatch",
+            "not_eligible",
+            "submission_conflict",
+            "internal_error"
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "code",
+        "requestId"
+      ]
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "status",
+        "revision"
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hacaton.example/contracts/v1/scenario.schema.json",
+  "$ref": "#/definitions/response",
+  "definitions": {
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenarioId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "suiteVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "scoringVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "sampleId": {
+          "$ref": "common.schema.json#/definitions/id"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenarioId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "suiteVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "scoringVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "dataKind": {
+          "const": "synthetic"
+        },
+        "comparisonMode": {
+          "const": "gross_no_deduction"
+        },
+        "sampleId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "presetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requestedSku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "requestedUnits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "candidateIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/id"
+          },
+          "uniqueItems": true
+        },
+        "defaultMonthlyPackages": {
+          "$ref": "common.schema.json#/definitions/volume"
+        },
+        "assumptions": {
+          "$ref": "common.schema.json#/definitions/assumptions"
+        },
+        "gates": {
+          "$ref": "common.schema.json#/definitions/gates"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/sourceLine"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "scenarioId",
+        "suiteVersion",
+        "scoringVersion",
+        "dataKind",
+        "comparisonMode",
+        "sampleId",
+        "presetIds",
+        "requestedSku",
+        "requestedUnits",
+        "candidateIds",
+        "defaultMonthlyPackages",
+        "assumptions",
+        "gates",
+        "sources"
+      ]
+    }
+  }
+}

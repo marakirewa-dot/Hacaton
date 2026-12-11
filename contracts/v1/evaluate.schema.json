@@ -1,0 +1,548 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hacaton.example/contracts/v1/evaluate.schema.json",
+  "$ref": "#/definitions/request",
+  "definitions": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenarioId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "suiteVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "scoringVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "monthlyPackages": {
+          "$ref": "common.schema.json#/definitions/volume"
+        },
+        "overrides": {
+          "$ref": "common.schema.json#/definitions/overrides"
+        }
+      },
+      "required": [
+        "scenarioId",
+        "suiteVersion",
+        "scoringVersion",
+        "monthlyPackages"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenarioId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "suiteVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "scoringVersion": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "dataKind": {
+          "const": "synthetic"
+        },
+        "predictionsOrigin": {
+          "const": "synthetic_profiles"
+        },
+        "totalCases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "criticalCases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "monthlyPackages": {
+          "$ref": "common.schema.json#/definitions/volume"
+        },
+        "manualCostKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reviewCostKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "monthlyTcoKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "setupBudgetKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "effectiveAssumptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "laborHourKop": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "criticalLossKop": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "ordinaryLossKop": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "laborHourKop",
+            "criticalLossKop",
+            "ordinaryLossKop"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/candidate"
+          }
+        },
+        "eligibleCandidateId": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "poolPreview": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/poolPreview"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pilotBrief": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/pilotBrief"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manualChecklist": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "reportPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "scenarioId",
+        "suiteVersion",
+        "scoringVersion",
+        "dataKind",
+        "predictionsOrigin",
+        "totalCases",
+        "criticalCases",
+        "monthlyPackages",
+        "manualCostKop",
+        "reviewCostKop",
+        "monthlyTcoKop",
+        "setupBudgetKop",
+        "effectiveAssumptions",
+        "candidates",
+        "eligibleCandidateId",
+        "poolPreview",
+        "pilotBrief",
+        "manualChecklist",
+        "reportPath"
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "accuracyBps": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/definitions/bps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "criticalMisses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ordinaryErrors": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "projectedLossKop": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "netMonthlyKop": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "paybackMonths": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "enum": [
+            "insufficient_evidence",
+            "stop",
+            "shadow_pilot"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "insufficient_sample",
+              "critical_miss",
+              "accuracy_below_floor",
+              "non_positive_effect"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "criticalMissDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/criticalMiss"
+          }
+        },
+        "psr60d": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "no_observations"
+            },
+            "label": {
+              "const": "нет наблюдений (демо)"
+            },
+            "eligibleLaunches": {
+              "const": 0
+            },
+            "rateBps": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "status",
+            "label",
+            "eligibleLaunches",
+            "rateBps"
+          ]
+        },
+        "responsePreview": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sample": {
+              "anyOf": [
+                {
+                  "$ref": "benchmark-answer.schema.json#/definitions/answer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "formatValidation": {
+              "enum": [
+                "passed",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "sample",
+            "formatValidation"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "correct",
+        "accuracyBps",
+        "criticalMisses",
+        "ordinaryErrors",
+        "projectedLossKop",
+        "netMonthlyKop",
+        "paybackMonths",
+        "decision",
+        "reasonCodes",
+        "criticalMissDetails",
+        "psr60d",
+        "responsePreview"
+      ]
+    },
+    "criticalMiss": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caseId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "flag": {
+          "$ref": "common.schema.json#/definitions/quoteFlag"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "expectedDecision": {
+          "$ref": "common.schema.json#/definitions/quoteDecision"
+        },
+        "actualDecision": {
+          "$ref": "common.schema.json#/definitions/quoteDecision"
+        },
+        "expectedTotalKop": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actualTotalKop": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "caseId",
+        "flag",
+        "explanation",
+        "expectedDecision",
+        "actualDecision",
+        "expectedTotalKop",
+        "actualTotalKop"
+      ]
+    },
+    "poolPreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "memberCount": {
+          "const": 3
+        },
+        "sharedMonthlyTcoKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "tcoShareKop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "soloNetMonthlyKop": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "poolNetMonthlyKop": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "soloBreakEvenPackages": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/definitions/volume"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "poolBreakEvenPackages": {
+          "$ref": "common.schema.json#/definitions/volume"
+        },
+        "hypothesis": {
+          "const": true
+        }
+      },
+      "required": [
+        "profileId",
+        "memberCount",
+        "sharedMonthlyTcoKop",
+        "tcoShareKop",
+        "soloNetMonthlyKop",
+        "poolNetMonthlyKop",
+        "soloBreakEvenPackages",
+        "poolBreakEvenPackages",
+        "hypothesis"
+      ]
+    },
+    "pilotBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "candidateId": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "pilotDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "ownerRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "gates": {
+          "$ref": "common.schema.json#/definitions/gates"
+        },
+        "juniorArtifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/definitions/id"
+            },
+            "sampleId": {
+              "$ref": "common.schema.json#/definitions/id"
+            },
+            "sourceId": {
+              "$ref": "common.schema.json#/definitions/sourceId"
+            },
+            "requestedSku": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "observedSku": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "decision": {
+              "const": "manual_review"
+            },
+            "mentorReview": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "const": "accepted_demo"
+                },
+                "comment": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "status",
+                "comment"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "sampleId",
+            "sourceId",
+            "requestedSku",
+            "observedSku",
+            "decision",
+            "mentorReview"
+          ]
+        }
+      },
+      "required": [
+        "candidateId",
+        "pilotDays",
+        "ownerRole",
+        "gates",
+        "juniorArtifact"
+      ]
+    }
+  }
+}
