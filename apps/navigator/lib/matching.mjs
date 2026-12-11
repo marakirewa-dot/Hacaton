@@ -186,7 +186,15 @@ export function rankCompanies(brief, needIds) {
     const reviews = evidence.map(e => e.item).filter(e => ['organization_review', 'user_review'].includes(e.type));
     const scored = reviews.filter(e => Number.isFinite(e.rating) && e.rating_scale_max === 5);
     const reviewAverage = scored.length ? scored.reduce((sum, e) => sum + e.rating, 0) / scored.length : null;
-    results.push({...publicProfile(company), criteria, score: Math.round(100 * earned / total), earned, total,
+    const profile=publicProfile(company);
+    const mail=criteria.find(c=>c.id==='mail' && (c.met || c.partial));
+    if (mail) {
+      profile.note=mail.met
+        ? 'Для проверки возьмите две обезличенные цепочки писем с одинаковой темой. Убедитесь, что сотрудник находит последнюю договорённость с нужным клиентом.'
+        : 'Задайте вопрос своими словами и попросите показать исходное письмо. Проверьте, что сотрудник видит только доступную ему переписку.';
+      if (requested.length===1) profile.task=mail.detail;
+    }
+    results.push({...profile, criteria, score: Math.round(100 * earned / total), earned, total,
       proof: evidence[0]?.item ?? null, reviewCount: reviews.length, reviewAverage});
   }
   return results.sort((a, b) => b.earned - a.earned || Number(b.reviewCount > 0) - Number(a.reviewCount > 0)

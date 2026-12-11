@@ -87,7 +87,7 @@ export async function advise(settings, state, question, pilot, fetcher) {
     input:JSON.stringify({brief:state.brief, directions,
       companies:matches.map(c=>({name:c.name, task:c.task, industries:c.industries,
         evidence:c.criteria.filter(x=>x.weight===5).map(x=>({service:x.label,confirmed:x.met,partial:x.partial,
-          basis:x.source?.text?.slice(0,190),detail:x.detail}))})),
+          basis:x.source?.text?.slice(0,190),detail:x.detail===c.task ? undefined : x.detail}))})),
       recent:state.messages.slice(-4).map(m => ({role:m.role, text:cleanMessage(m.text).slice(0,700)})), question}),
   };
   try {

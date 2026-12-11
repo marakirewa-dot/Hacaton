@@ -36,6 +36,11 @@ function assertResults(state) {
   assert.equal(related.earned,2);
   assert.equal(related.proof,null);
   assert.equal(direct.proof,null);
+  for (const match of state.matches) {
+    assert.match(match.note,/пис[ье]/iu);
+    assert.doesNotMatch(match.note,/артикул|хакатон|коммерческих предложений/iu);
+    assert.match(match.task,/почт/iu);
+  }
   assert.match(state.messages.at(-1).text,/перенёс запись/);
   assert.match(state.messages.at(-1).text,/Портал-Юг/);
   assert.doesNotMatch(state.messages.at(-1).text,/укладыва|гаранти|нет подтверждённого|CRM/iu);
