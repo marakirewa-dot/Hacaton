@@ -1,10 +1,11 @@
 import {createServer} from 'node:http';
-import {randomUUID} from 'node:crypto';
+import {createAccounts} from './lib/accounts.mjs';
+import {brands} from './lib/brands.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync, createReadStream} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {newInterview, publicInterview, cleanMessage, applyAnswer, beginRevision, showMatches, labels} from './lib/interview.mjs';
+import {publicInterview, cleanMessage, applyAnswer, beginRevision, showMatches, labels} from './lib/interview.mjs';
 import {members, catalogInfo, publicProfile, rankCompanies} from './lib/matching.mjs';
 import {understand} from './lib/yandex.mjs';
 import {createAdmin} from './lib/admin.mjs';
@@ -17,6 +18,10 @@ const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['public/app.js', 'text/javascript; charset=utf-8']],
+  ['/account.js', ['public/account.js', 'text/javascript; charset=utf-8']],
+  ['/account.css', ['public/account.css', 'text/css; charset=utf-8']],
+  ...Object.values(brands).map(({logo}) => ['/logos/'+logo,
+    ['public/logos/'+logo, ({svg:'image/svg+xml',ico:'image/x-icon',png:'image/png'})[logo.split('.').at(-1)]]]),
   ['/admin.js', ['public/admin.js', 'text/javascript; charset=utf-8']],
   ['/documents.js', ['public/documents.js', 'text/javascript; charset=utf-8']],
   ...['pdf','pdf.worker'].map(name => ['/' + name + '.min.mjs',
@@ -55,13 +60,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
     db.exec('ALTER TABLE sessions ADD COLUMN touched INTEGER NOT NULL DEFAULT 0');
     db.prepare('UPDATE sessions SET touched=?').run(Date.now());
   }
-  const expire = db.prepare('DELETE FROM sessions WHERE touched < ?');
-  const prune = () => expire.run(Date.now() - 7 * 86400000);
-  prune();
-  const cleaner = setInterval(prune, 3600000);
+  const accounts = createAccounts(db,env);
+  accounts.prune();
+  const cleaner = setInterval(accounts.prune, 3600000);
   cleaner.unref();
-  const lookup = db.prepare('SELECT state FROM sessions WHERE id = ?');
-  const insert = db.prepare('INSERT INTO sessions VALUES (?, 0, ?, ?)');
   const persist = db.prepare('UPDATE sessions SET revision = ?, state = ?, touched = ? WHERE id = ? AND revision = ?');
   const outbox = createOutbox(db, smtp);
   const admin = createAdmin(db, env, cloudFetch);
@@ -84,15 +86,15 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       res.end(JSON.stringify(data));
     };
     try {
-      const path = new URL(req.url, 'http://localhost').pathname;
+      const url = new URL(req.url, 'http://localhost');
+      const path = url.pathname;
       const settings = admin.settings();
       const cloudReady = Boolean(settings.key && settings.folder);
-      const snapshot = (session, state) => ({...publicInterview(state), labels, catalog:catalogInfo, site:admin.publicSite(),
-        mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, receipts:outbox.list(session, state.resultRevision ?? state.revision)});
       const adminPage = admin.enabled && (['/admin','/admin/','/ip.admin'].includes(path) ||
         (path === '/' && req.headers.host?.startsWith('admin.')));
       if (['GET','HEAD'].includes(req.method) && (assets.has(path) || adminPage)) {
         const [file, type] = adminPage ? ['public/admin.html','text/html; charset=utf-8'] : assets.get(path);
+        if (type === 'image/svg+xml') res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
         if (adminPage) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
           res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -115,29 +117,42 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           ? await readBody(req, 65536) : {};
         return await admin.handle({req,res,path,json,body});
       }
-      if (!['/api/session', '/api/turn', '/api/leads', '/api/new'].includes(path)) throw httpError(404, 'Страница не найдена.');
-      const reading = req.method === 'GET' && path === '/api/session';
+      if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
+        '/api/account/login','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
+        throw httpError(404, 'Страница не найдена.');
+      const reading = ['/api/session','/api/account/history'].includes(path);
+      if (reading && req.method!=='GET') throw httpError(405, 'Метод не поддерживается.');
       if (!reading) {
-        if (req.method !== 'POST' || path === '/api/session') throw httpError(405, 'Метод не поддерживается.');
+        if (req.method !== 'POST') throw httpError(405, 'Метод не поддерживается.');
         const origin = req.headers.origin;
         if (![ 'http://' + req.headers.host, 'https://' + req.headers.host ].includes(origin) ||
             req.headers['content-type']?.split(';')[0] !== 'application/json') throw httpError(403, 'Откройте форму на сайте.');
       }
-      let session = req.headers.cookie?.match(/(?:^|;\s*)kv_session=([a-f\d-]{36})(?:;|$)/)?.[1];
-      let row = session && lookup.get(session);
-      if (path === '/api/new' || (reading && !row)) {
-        session = randomUUID();
-        const state = newInterview();
-        state.mode = cloudReady ? 'script' : 'local';
-        row = {state: JSON.stringify(state)};
-        insert.run(session, row.state, Date.now());
-        const secure = req.socket.encrypted || env.COOKIE_SECURE === 'true' ? '; Secure' : '';
-        res.setHeader('Set-Cookie', 'kv_session=' + session + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800' + secure);
+      const body = reading ? {} : await readBody(req);
+      let ctx = accounts.read(req);
+      if (!ctx && (path==='/api/session' || (path==='/api/new' && !body.chatId))) ctx=accounts.start(req,res,cloudReady);
+      if (!ctx) throw httpError(401, 'Сессия истекла. Обновите страницу.');
+      if (path==='/api/account/history') {
+        const offset = Number(url.searchParams.get('offset') || 0);
+        if (!Number.isSafeInteger(offset) || offset<0) throw httpError(400,'Недопустимый номер записи.');
+        return json(200, accounts.history(ctx,offset));
       }
-      if (!row) throw httpError(401, 'Обновите страницу для начала диалога.');
-      const state = JSON.parse(row.state);
-      if (reading || path === '/api/new') return json(200, snapshot(session, state));
-      const body = await readBody(req);
+      if (body.chatId && body.chatId!==ctx.chat) throw httpError(409,'Другой диалог уже открыт. Обновите страницу.');
+      if (!reading && path!=='/api/turn' && active.has(ctx.chat)) throw httpError(409,'Дождитесь ответа помощника.');
+      if (path==='/api/new') ctx=accounts.changeChat(ctx,null,cloudReady);
+      if (path==='/api/account/open') {
+        if (!body.id) throw httpError(400,'Выберите диалог.');
+        ctx=accounts.changeChat(ctx,body.id,cloudReady);
+      }
+      if (path==='/api/account/profile') ctx=accounts.update(ctx,body);
+      if (path==='/api/account/register' || path==='/api/account/login')
+        ctx=await accounts.authenticate(ctx,req,res,body,path==='/api/account/register',cloudReady);
+      if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
+      const session=ctx.chat, state=accounts.session(ctx);
+      const snapshot = (session, state) => ({...publicInterview(state), labels, catalog:catalogInfo, site:admin.publicSite(),
+        chatId:session, account:accounts.profile(ctx), mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady,
+        receipts:outbox.list(session, state.resultRevision ?? state.revision)});
+      if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));
       if (path === '/api/turn' && body.requestId && state.lastRequest === body.requestId) return json(200, snapshot(session, state));
       if (body.revision !== state.revision || active.has(session)) throw httpError(409, 'Диалог обновился. Проверьте последнюю реплику.');
       if (path === '/api/leads') {
@@ -184,8 +199,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         } else throw httpError(400, 'Это действие сейчас недоступно.');
         state.lastRequest = body.requestId;
         state.revision++;
-        if (state.messages.length > 100) state.messages = state.messages.slice(-100);
-        if (!persist.run(state.revision, JSON.stringify(state), Date.now(), session, body.revision).changes) {
+        if (state.messages.length > 500) throw httpError(422,'В этом чате уже 500 сообщений. Начните новый чат.');
+        if (accounts.read(req)?.chat!==session || !persist.run(state.revision, JSON.stringify(state), Date.now(), session, body.revision).changes) {
           throw httpError(409, 'Диалог изменился в другой вкладке.');
         }
         json(200, snapshot(session, state));

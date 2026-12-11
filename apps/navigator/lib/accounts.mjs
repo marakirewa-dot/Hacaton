@@ -1,0 +1,164 @@
+import {createHash, randomBytes, randomUUID, scrypt, timingSafeEqual} from 'node:crypto';
+import {promisify} from 'node:util';
+import {newInterview} from './interview.mjs';
+
+const day = 86400000;
+const derive = promisify(scrypt);
+const digest = value => createHash('sha256').update(value).digest('hex');
+const fail = (status, message) => { throw Object.assign(new Error(message), {status}); };
+const invalidLogin = () => fail(401, 'Проверьте почту и пароль.');
+const stale = () => fail(409, 'Другой диалог уже открыт. Обновите страницу.');
+const credentials = async (password, salt) => derive(password, salt, 64, {
+  N:32768, r:8, p:3, maxmem:64 * 1024 * 1024,
+});
+
+function contactFields(body) {
+  const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g,' ') : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  if (name.length > 150 || (name && !/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(name)))
+    fail(422,'Проверьте написание имени.');
+  if (phone && (phone.length > 24 || !/^\+?[\d ()-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g,''))))
+    fail(422,'Введите телефон с кодом города или оператора.');
+  return {name,phone};
+}
+
+export function createAccounts(db, env) {
+  // A chat ID is only a selector. A separate, revocable cookie authenticates the browser.
+  if (!db.prepare('PRAGMA table_info(sessions)').all().some(c => c.name === 'owner')) {
+    db.exec('ALTER TABLE sessions ADD COLUMN owner TEXT');
+  }
+  db.exec('CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, salt TEXT, verifier TEXT, '+
+    "name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL);" +
+    'CREATE TABLE IF NOT EXISTS browsers (token TEXT PRIMARY KEY, owner TEXT NOT NULL, chat TEXT NOT NULL, expires INTEGER NOT NULL);'+
+    'CREATE INDEX IF NOT EXISTS browsers_owner ON browsers(owner);'+
+    'CREATE INDEX IF NOT EXISTS sessions_owner ON sessions(owner, touched DESC)');
+  const find = db.prepare('SELECT b.owner, b.chat, b.token, a.email, a.name, a.phone FROM browsers b ' +
+    'JOIN accounts a ON a.id=b.owner JOIN sessions s ON s.id=b.chat AND s.owner=b.owner WHERE b.token=? AND b.expires>?');
+  const lookup = db.prepare('SELECT state, revision FROM sessions WHERE id=? AND owner=?');
+  const addChat = db.prepare('INSERT INTO sessions(id,revision,state,touched,owner) VALUES(?,0,?,?,?)');
+  const last = db.prepare('SELECT id FROM sessions WHERE owner=? AND revision>0 ORDER BY touched DESC, rowid DESC LIMIT 1');
+  const historyList = db.prepare("SELECT id, touched, revision, json_extract(state,'$.stage') stage, "+
+    "substr(coalesce(nullif(json_extract(state,'$.brief.problem'),''), json_extract(state,'$.messages[0].text'), 'Новый чат'),1,120) title "+
+    'FROM sessions WHERE owner=? AND revision>0 ORDER BY touched DESC, rowid DESC LIMIT 31 OFFSET ?');
+  const attempts = new Map();
+  const dummySalt = randomBytes(16).toString('hex');
+  let deriving = 0;
+  function atomic(callback) {
+    db.exec('BEGIN IMMEDIATE');
+    try { const r = callback(); db.exec('COMMIT'); return r; }
+    catch (e) { db.exec('ROLLBACK'); throw e; }
+  }
+  function prune() {
+    const now = Date.now();
+    db.prepare('DELETE FROM browsers WHERE expires<=?').run(now);
+    db.prepare('DELETE FROM sessions WHERE touched<? AND (owner IS NULL OR owner IN ' +
+      '(SELECT id FROM accounts WHERE email IS NULL))').run(now - 7*day);
+    db.exec('DELETE FROM browsers WHERE NOT EXISTS (SELECT 1 FROM sessions WHERE id=browsers.chat);'+
+      'DELETE FROM accounts WHERE email IS NULL AND NOT EXISTS (SELECT 1 FROM sessions WHERE owner=accounts.id)');
+    for (const [k,v] of attempts) if (now >= v.until) attempts.delete(k);
+  }
+  function read(req) {
+    const raw = req.headers.cookie?.match(/(?:^|;\s*)kv_session=([a-f0-9-]{36,64})(?:;|$)/)?.[1];
+    return raw && find.get(digest(raw),Date.now());
+  }
+  function createChat(owner, cloudReady) {
+    const id = randomUUID(), state = newInterview();
+    state.mode = cloudReady ? 'script' : 'local';
+    addChat.run(id,JSON.stringify(state),Date.now(),owner);
+    return id;
+  }
+  function issue(res, owner, chat, days) {
+    const secret = randomBytes(32).toString('hex');
+    const token = digest(secret);
+    db.prepare('INSERT INTO browsers VALUES (?,?,?,?)').run(token,owner,chat,Date.now()+days*day);
+    res.setHeader('Set-Cookie','kv_session='+secret+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(days*86400)+
+      (env.COOKIE_SECURE==='true' ? '; Secure' : ''));
+    return find.get(token,Date.now());
+  }
+  function guest(req, res, cloudReady) {
+    const owner = randomUUID();
+    db.prepare('INSERT INTO accounts(id,created) VALUES(?,?)').run(owner,Date.now());
+    // Adopt a pre-upgrade browser's unclaimed chat exactly once. Never trust a new chat ID as a credential.
+    const legacy = req?.headers.cookie?.match(/(?:^|;\s*)kv_session=([a-f0-9-]{36})(?:;|$)/)?.[1];
+    const claimed = legacy && db.prepare('UPDATE sessions SET owner=? WHERE id=? AND owner IS NULL AND touched>?')
+      .run(owner,legacy,Date.now()-7*day).changes;
+    return issue(res, owner, claimed ? legacy : createChat(owner,cloudReady),7);
+  }
+  function start(req,res,cloudReady) {
+    return atomic(() => guest(req,res,cloudReady));
+  }
+  function session(ctx) {
+    return JSON.parse(lookup.get(ctx.chat,ctx.owner).state);
+  }
+  function profile(ctx) {
+    return {guest:!ctx.email, email:ctx.email||'', name:ctx.name, phone:ctx.phone, hasHistory:Boolean(last.get(ctx.owner))};
+  }
+  function history(ctx, offset) {
+    const items = historyList.all(ctx.owner,offset);
+    return {items:items.slice(0,30),more:items.length>30};
+  }
+  function changeChat(ctx, id, cloudReady) {
+    if (id !== null && (typeof id !== 'string' || !lookup.get(id,ctx.owner))) fail(404,'Диалог не найден.');
+    const chat = id ?? (lookup.get(ctx.chat,ctx.owner).revision ? createChat(ctx.owner,cloudReady) : ctx.chat);
+    db.prepare('UPDATE browsers SET chat=? WHERE token=?').run(chat,ctx.token);
+    return {...ctx,chat};
+  }
+  function update(ctx,body) {
+    const {name,phone} = contactFields(body);
+    db.prepare('UPDATE accounts SET name=?, phone=? WHERE id=?').run(name,phone,ctx.owner);
+    return {...ctx,name,phone};
+  }
+  function limit(req) {
+    const ip = (env.TRUST_PROXY==='1' && req.headers['x-real-ip']) || req.socket.remoteAddress || '';
+    const now = Date.now();
+    let bucket = attempts.get(ip);
+    if (!bucket || now >= bucket.until) bucket={count:0,until:now+60000};
+    attempts.set(ip,bucket);
+    if (++bucket.count>10 || deriving>=3) fail(429,'Слишком много попыток. Попробуйте через минуту.');
+  }
+  async function authenticate(ctx,req,res,body,register,cloudReady) {
+    if (ctx.email) fail(409,'Вы уже вошли. Обновите страницу.');
+    limit(req);
+    const email = typeof body.email==='string' ? body.email.trim().toLowerCase() : '';
+    const password = body.password;
+    if (email.length>254 || !/^[^\s<>,;@"\\]+@[a-z\d](?:[a-z\d.-]*[a-z\d])?\.[a-z]{2,}$/i.test(email)) fail(422,'Проверьте адрес почты.');
+    if (typeof password!=='string' || password.length>256 || password.trim().length<10)
+      fail(422,'Длина пароля должна быть от 10 до 256 символов.');
+    const account=db.prepare('SELECT id,salt,verifier FROM accounts WHERE email=?').get(email);
+    const salt=register ? randomBytes(16).toString('hex') : (account?.salt || dummySalt);
+    let hashed;
+    deriving++;
+    try { hashed=await credentials(password,salt); } finally { deriving--; }
+    if (!register && (!account || !timingSafeEqual(hashed,Buffer.from(account.verifier,'hex')))) invalidLogin();
+    return atomic(()=>{
+      if (read(req)?.chat!==ctx.chat) stale();
+      let owner=ctx.owner, chat=ctx.chat;
+      if (register) {
+        if (db.prepare('SELECT 1 FROM accounts WHERE email=?').get(email)) fail(409,'Эта почта уже используется. Войдите в аккаунт.');
+        db.prepare('UPDATE accounts SET email=?,salt=?,verifier=? WHERE id=? AND email IS NULL')
+          .run(email,salt,hashed.toString('hex'),owner);
+        if (body.contacts) update(ctx,body.contacts);
+      } else {
+        owner=account.id;
+        const hasChats=last.get(ctx.owner);
+        if (hasChats && typeof body.importChats!=='boolean') fail(409,'Выберите, переносить ли гостевые чаты.');
+        const carry = body.importChats===true && hasChats;
+        if (carry) {
+          db.prepare('UPDATE sessions SET owner=? WHERE owner=? AND revision>0').run(owner,ctx.owner);
+        }
+        if (!carry || !lookup.get(chat,owner)) chat=last.get(owner)?.id ?? createChat(owner,cloudReady);
+        db.prepare('DELETE FROM sessions WHERE owner=?').run(ctx.owner);
+        db.prepare('DELETE FROM accounts WHERE id=? AND email IS NULL').run(ctx.owner);
+      }
+      db.prepare('DELETE FROM browsers WHERE owner=?').run(ctx.owner);
+      return issue(res,owner,chat,30);
+    });
+  }
+  function logout(ctx,res,cloudReady) {
+    return atomic(()=>{
+      db.prepare('DELETE FROM browsers WHERE token=?').run(ctx.token);
+      return guest(null,res,cloudReady);
+    });
+  }
+  return {read,start,session,profile,changeChat,history,update,authenticate,logout,prune};
+}

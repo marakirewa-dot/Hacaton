@@ -9,7 +9,9 @@
   <link rel="preload" href="/relief.jpg" as="image">
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/account.css">
+  <script src="/account.js" defer></script>
+  <script src="/app.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
@@ -23,6 +25,7 @@
       <a id="nav-catalog" href="#catalog">Каталог участников</a>
     </nav>
     <a class="association" href="https://ackk-landing.layero.app/" target="_blank" rel="noopener">АЦРКК <i class="bi bi-arrow-up-right"></i></a>
+    <button class="account-trigger" id="account-trigger" type="button" aria-label="Личный кабинет" title="Личный кабинет" aria-haspopup="dialog" aria-controls="account-dialog" disabled><i class="bi bi-person" aria-hidden="true"></i></button>
   </div></header>
   <main class="shell" id="content">
     <section class="hero" aria-labelledby="page-title">
@@ -54,7 +57,7 @@
               <button type="button" class="input-tool" id="dictate" title="Продиктовать текст" aria-label="Продиктовать текст" hidden><i class="bi bi-mic"></i></button>
               <button type="submit" class="send" id="send" aria-label="Отправить сообщение" title="Отправить сообщение" disabled><i class="bi bi-arrow-up"></i></button>
             </div>
-            <div class="composer-meta"><span><i class="bi bi-lock"></i> Контакты понадобятся после выбора компании</span><span class="enter-hint">Enter <i class="bi bi-arrow-return-left"></i></span></div>
+            <div class="composer-meta"><span id="contact-hint"><i class="bi bi-lock"></i> Контакты понадобятся после выбора компании</span><button class="history-shortcut" id="history-shortcut" type="button" hidden><i class="bi bi-clock-history"></i> <span></span></button><span class="enter-hint">Enter <i class="bi bi-arrow-return-left"></i></span></div>
           </form>
           <div id="results"></div>
           <div id="handoff"></div>
@@ -93,8 +96,56 @@
     <a class="text-link" href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener">Витрина ассоциации <i class="bi bi-arrow-up-right"></i></a>
   </dialog>
   <dialog id="reset-dialog" aria-labelledby="reset-title">
-    <h2 id="reset-title">Начать новый подбор?</h2><p>Откроется пустой бриф. Заявки, которые вы уже оформили, сохранятся.</p>
+    <h2 id="reset-title">Начать новый подбор?</h2><p>Текущий диалог и заявки останутся в истории чатов. Для новой задачи откроется пустой бриф.</p>
     <div class="actions"><button type="button" class="secondary close-dialog">Продолжить диалог</button><button type="button" class="primary" id="confirm-new">Начать заново</button></div>
+  </dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <header class="cabinet-head">
+      <button type="button" class="icon-button" id="account-back" aria-label="Назад в кабинет" hidden><i class="bi bi-arrow-left"></i></button>
+      <h2 id="account-title">Личный кабинет</h2>
+      <button type="button" class="icon-button close-dialog" aria-label="Закрыть кабинет" autofocus><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div class="cabinet-body">
+      <div id="account-home">
+        <section class="account-intro">
+          <div class="identity"><span class="avatar" id="avatar"></span><div><h3 id="identity-title"></h3><span id="identity-email"></span></div></div>
+          <div id="guest-actions">
+            <p>Гостевые чаты доступны в этом браузере до 7 дней. Создайте аккаунт, чтобы сохранить их и продолжить с другого устройства.</p>
+            <div class="actions"><button type="button" class="primary" id="register">Создать аккаунт</button><button type="button" class="secondary" id="login">Войти</button></div>
+          </div>
+        </section>
+        <details id="profile-section">
+          <summary><i class="bi bi-person-vcard"></i> ФИО и телефон <i class="bi bi-chevron-down"></i></summary>
+          <form id="profile-form" class="account-form" method="post">
+            <label>ФИО<input name="name" maxlength="150" autocomplete="name" placeholder="Фамилия, имя, отчество"></label>
+            <label>Телефон<input type="tel" name="phone" maxlength="24" autocomplete="tel" placeholder="+7 (999) 000-00-00"></label>
+            <small>Поля необязательны. Подставим их в заявку, которую вы сможете проверить перед отправкой.</small>
+            <button type="submit" class="primary">Сохранить данные</button>
+            <span id="profile-status" role="status"></span>
+          </form>
+        </details>
+        <section class="history-section" aria-labelledby="history-title">
+          <div class="history-head"><h3 id="history-title">История чатов</h3><button type="button" class="secondary" id="history-new"><i class="bi bi-plus-lg"></i> Новый чат</button></div>
+          <div id="history-list"></div>
+          <button type="button" id="history-more" class="secondary wide" hidden>Показать ещё</button>
+        </section>
+        <button type="button" id="logout" class="secondary wide" hidden><i class="bi bi-box-arrow-right"></i> Выйти из аккаунта</button>
+      </div>
+      <form class="account-form" id="auth-form" method="post" hidden>
+        <p id="auth-intro"></p>
+        <label>Электронная почта<input type="email" name="email" maxlength="254" autocomplete="username" required placeholder="name@company.ru"></label>
+        <div><label for="auth-password">Пароль</label><div class="password-field">
+          <input type="password" id="auth-password" name="password" minlength="10" maxlength="256" placeholder="От 10 символов" autocomplete="new-password" required>
+          <button type="button" id="show-password" aria-label="Показать пароль"><i class="bi bi-eye"></i></button>
+        </div></div>
+        <label id="carry-label" class="auth-check" hidden><input type="checkbox" name="carry" checked><span>Перенести гостевые чаты в аккаунт</span></label>
+        <small id="carry-warning" hidden>Без переноса гостевые чаты будут удалены с этого устройства.</small>
+        <label id="reuse-label" class="auth-check" hidden><input type="checkbox" name="reuse"><span>Сохранить ФИО и телефон из заявки в профиле</span></label>
+        <button type="submit" id="auth-submit" class="primary"></button>
+        <button type="button" id="auth-switch" class="text-link"></button>
+      </form>
+      <p role="alert" id="account-error" hidden></p>
+    </div>
   </dialog>
   <noscript>Для диалога включите JavaScript в браузере.</noscript>
 </body>

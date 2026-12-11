@@ -24,6 +24,31 @@ function link(text, url, className = '') {
   node.rel = 'noopener noreferrer';
   return node;
 }
+function companyMark(company) {
+  const mark=el('span','company-mark mark-'+company.id);
+  mark.setAttribute('aria-hidden','true');
+  const initials = () => {
+    mark.classList.add('monogram');
+    mark.textContent=({m5:'ВА',m9:'ПКИ',m13:'ЭТ'})[company.id] || company.name.slice(0,2).toUpperCase();
+  };
+  if (!company.logoUrl) initials();
+  else {
+    const img=el('img');
+    img.alt='';
+    img.loading='lazy';
+    img.addEventListener('error',initials,{once:true});
+    img.src=company.logoUrl;
+    mark.append(img);
+  }
+  return mark;
+}
+function companyLink(company, className) {
+  const node=link('',company.profileUrl,className);
+  const target=company.hasWebsite ? 'Сайт компании' : 'Каталог ассоциации';
+  node.title=target+' · Откроется в новой вкладке';
+  node.setAttribute('aria-label',company.name+' · '+node.title);
+  return node;
+}
 function button(text, className, action) {
   const node = el('button', className, text);
   node.type = 'button';
@@ -38,7 +63,7 @@ function feedback(message = '', error = false) {
 }
 async function request(path, data) {
   const response = await fetch(path, data === undefined ? {cache: 'no-store'} : {
-    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data),
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...data,chatId:state?.chatId}),
   });
   const body = await response.json();
   if (!response.ok) throw Object.assign(new Error(body.error || 'Не удалось выполнить запрос.'), {status: response.status});
@@ -52,6 +77,7 @@ function lock(value) {
   $('attach').disabled = $('dictate').disabled = value || !canChat;
   if (value) recognition?.abort();
   $('new').disabled = value || !state?.revision;
+  $('account-trigger').disabled = $('history-shortcut').disabled = value || !state;
   $('early').disabled = value;
   $('copy-brief').disabled = value;
   for (const control of document.querySelectorAll('#choices button,#results button,#handoff button')) control.disabled = value;
@@ -64,7 +90,7 @@ async function run(work, waiting) {
   try { await work(); feedback(); }
   catch (error) {
     if (error.status === 409 || error.status === 401) {
-      try { state = await request('/api/session'); selected = null; render(); } catch {}
+      try { state = await request('/api/session'); selected = null; $('message').value=''; render(); } catch {}
     }
     feedback(error.message === 'Failed to fetch' ? 'Связь прервалась. Попробуйте ещё раз.' : error.message, true);
   } finally { lock(false); }
@@ -209,7 +235,12 @@ function renderResults() {
     const top = el('div', 'result-head');
     const score = el('strong', 'score', match.score + '%');
     score.setAttribute('aria-label', 'Совпадение по критериям ' + match.score + '%');
-    top.append(el('h4', '', match.name), score);
+    const site=companyLink(match,'match-link');
+    const name=el('h4','',match.name);
+    name.append(' ',icon('arrow-up-right'));
+    if (!match.hasWebsite) name.append(el('small','','Каталог ассоциации'));
+    site.append(companyMark(match),name);
+    top.append(site,score);
     const reason = match.criteria.find(c => c.met && c.source);
     card.append(top, el('p', '', match.task));
     if (reason) card.append(el('p', '', 'По вашему запросу подтверждено направление «' + reason.label + '».'));
@@ -219,7 +250,7 @@ function renderResults() {
     const receipt = state.receipts.find(r => r.company === match.id);
     const choose = button(receipt ? 'Статус заявки' : 'Выбрать компанию', i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
     choose.append(icon('arrow-right'));
-    actions.append(choose, link('Профиль ↗', match.profileUrl, 'text-link'));
+    actions.append(choose);
     card.append(actions); results.append(card);
   }
 }
@@ -264,6 +295,12 @@ function renderHandoff(match) {
   form.append(contactField('ФИО', 'name', 'text', 'Фамилия, имя, отчество при наличии', true),
     contactField('Ваша почта', 'email', 'email', 'name@company.ru'),
     contactField('Телефон', 'phone', 'tel', '+7 (999) 000-00-00'));
+  for (const key of ['name','email','phone']) form.elements[key].value=state.account[key] || '';
+  if (state.account.guest) {
+    const create=button('Создать аккаунт с этой почтой', 'history-shortcut span-all', () => cabinet.open('register', form));
+    create.prepend(icon('person-plus'));
+    form.append(create);
+  }
   const consent = el('label', 'consent span-all');
   const check = el('input'); Object.assign(check, {type: 'checkbox', name: 'consent', required: true});
   consent.append(check, el('span', '', 'Согласен передать бриф, ФИО, почту и телефон ' + (state.inbox ? 'координатору сервиса и ' : '') + 'компании «' + match.name + '» для связи по этой заявке.'));
@@ -300,7 +337,7 @@ function render() {
     local:'Локальный режим · подбор по каталогу',
   })[state.mode];
   $('mode').classList.toggle('live', state.mode === 'yandex' || state.mode === 'script');
-  renderMessages(); renderSidebar(); renderResults(); lock(busy);
+  renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); lock(busy);
 }
 function renderDirectory() {
   const query = $('catalog-search').value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
@@ -308,9 +345,23 @@ function renderDirectory() {
     .join(' ').toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(query));
   $('catalog-count').textContent = 'Найдено ' + companies.length + ' из ' + directory.info.memberCount;
   $('catalog-list').replaceChildren(...companies.map(c => {
-    const card = el('article', 'catalog-card');
-    card.append(el('span', 'group-label', c.group), el('h3', '', c.name), el('p', '', c.task),
-      link('Открыть профиль ↗', c.profileUrl, 'text-link')); return card;
+    const card=companyLink(c,'catalog-card');
+    const header=el('div','logo-row');
+    header.append(companyMark(c),icon('arrow-up-right','external-arrow'));
+    const address=c.hasWebsite ? new URL(c.profileUrl).hostname.replace(/^www\./,'') : 'Каталог ассоциации';
+    const domain=el('span','company-domain',address);
+    domain.prepend(icon(c.hasWebsite ? 'globe2' : 'people'));
+    card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
+    if (c.hasWebsite && ['m8','m9','dk-alpa'].includes(c.id)) {
+      const wrapper=el('div','company-with-source');
+      const alternative=link('АЦРКК',c.memberUrl,'member-source');
+      alternative.title='Резервная ссылка на каталог ассоциации';
+      alternative.setAttribute('aria-label',c.name+' в каталоге ассоциации');
+      alternative.append(icon('arrow-up-right'));
+      wrapper.append(card,alternative);
+      return wrapper;
+    }
+    return card;
   }));
   if (!companies.length) $('catalog-list').append(el('p', '', 'Попробуйте другое название или вид услуги.'));
 }
@@ -390,6 +441,7 @@ $('confirm-new').addEventListener('click', () => {
 });
 $('catalog-search').addEventListener('input', () => { if (directory) renderDirectory(); });
 window.addEventListener('hashchange', navigate);
+const cabinet = setupAccount();
 async function start() {
   await navigate();
   try { state = await request('/api/session'); selected = state.receipts.at(-1)?.company || null; render(); }

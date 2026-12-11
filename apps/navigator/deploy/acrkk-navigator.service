@@ -13,6 +13,7 @@ WorkingDirectory=/opt/acrkk-navigator/current
 ExecStart=/usr/bin/node --max-old-space-size=320 server.mjs
 Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3091 COOKIE_SECURE=true DB_PATH=/var/lib/acrkk-navigator/navigator.sqlite
 EnvironmentFile=/etc/acrkk-navigator/secrets.env
+Environment=TRUST_PROXY=1
 StateDirectory=acrkk-navigator
 StateDirectoryMode=0700
 UMask=0077

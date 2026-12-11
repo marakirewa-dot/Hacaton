@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { brands } from './brands.mjs';
 
 const directory = JSON.parse(readFileSync(new URL('../data/contractors.json', import.meta.url), 'utf8'));
 export const profiles = directory.companies;
@@ -82,10 +83,15 @@ function averageRating(company) {
 }
 
 export function publicProfile(company) {
+  const memberUrl = company.membership_sources[0].url;
+  // The former SSBS address now leads to a domain sale.
+  const site = company.website_url && !/^https?:\/\/(?:www\.)?ssbs\.ru\/?$/i.test(company.website_url)
+    ? company.website_url : null;
   return {id: company.id, name: company.name, task: company.task, group: company.primary_group,
     skills: company.skills, industries: company.industries, rating: averageRating(company),
-    profileUrl: company.website_url ?? company.membership_sources[0].url,
-    memberUrl: company.membership_sources[0].url, email: company.business_email || '',
+    logoUrl: Object.hasOwn(brands,company.id) ? '/logos/'+brands[company.id].logo : null,
+    profileUrl: site || memberUrl, hasWebsite: Boolean(site),
+    memberUrl, email: company.business_email || '',
     note: company.qualification_note};
 }
 

@@ -1,0 +1,196 @@
+'use strict';
+
+function setupAccount() {
+  const dialog=$('account-dialog'), auth=$('auth-form'), profile=$('profile-form');
+  const messages=$('account-error'), list=$('history-list');
+  const changes = 'BroadcastChannel' in window ? new BroadcastChannel('navigator-session') : null;
+  const date = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  let mode='home', pending=false, loadNumber=0, contacts=null;
+
+  function notice(text='') {
+    messages.hidden=!text;
+    messages.textContent=text;
+    if (text) messages.scrollIntoView({block:'nearest'});
+  }
+  function refresh() {
+    const user=state.account, avatar=$('account-trigger');
+    const initials=(user.name || user.email).split(/\s+/).slice(0,2).map(p=>p.charAt(0)).join('').toUpperCase();
+    avatar.replaceChildren(user.guest ? icon('person') : initials);
+    avatar.classList.toggle('signed-in',!user.guest);
+    $('history-shortcut').hidden=!state.revision;
+    $('contact-hint').hidden=Boolean(state.revision);
+    $('history-shortcut').querySelector('span').textContent=user.guest ? 'Сохранить чаты в аккаунте' : 'История чатов';
+    $('avatar').replaceChildren(initials || icon('person'));
+    $('identity-title').textContent=user.name || (user.guest ? 'Гостевой профиль' : 'Мой профиль');
+    $('identity-email').textContent=user.email || 'Без привязки почты';
+    $('guest-actions').hidden=!user.guest;
+    $('logout').hidden=user.guest;
+    profile.elements.name.value=user.name;
+    profile.elements.phone.value=user.phone;
+  }
+  function passwordVisible(show) {
+    $('auth-password').type=show ? 'text' : 'password';
+    $('show-password').replaceChildren(icon(show ? 'eye-slash' : 'eye'));
+    $('show-password').setAttribute('aria-label',show ? 'Скрыть пароль' : 'Показать пароль');
+  }
+  function show(next) {
+    mode=next;
+    const home=next==='home', register=next==='register';
+    notice();
+    $('account-title').textContent=home ? 'Личный кабинет' : register ? 'Создать аккаунт' : 'Вход в аккаунт';
+    $('account-home').hidden=!home;
+    $('account-back').hidden=home;
+    auth.hidden=home;
+    $('auth-password').value='';
+    passwordVisible(false);
+    dialog.scrollTop=0;
+    if (home) {
+      refresh();
+      historyPage(0);
+      return;
+    }
+    $('auth-intro').textContent=register ? 'Укажите почту и придумайте пароль. Ваши чаты и брифы сохранятся в этом аккаунте.' :
+      'Войдите, чтобы продолжить подбор и открыть сохранённые чаты.';
+    $('auth-password').autocomplete=register ? 'new-password' : 'current-password';
+    $('auth-submit').textContent=register ? 'Зарегистрироваться' : 'Войти';
+    $('auth-switch').textContent=register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+    $('carry-label').hidden=register || !state.account.hasHistory;
+    $('carry-warning').hidden=$('carry-label').hidden || auth.elements.carry.checked;
+    $('reuse-label').hidden=!register || !contacts || !(contacts.name || contacts.phone);
+    (auth.elements.email.value ? $('auth-password') : auth.elements.email).focus();
+  }
+  function open(next='home',form) {
+    if (busy || pending || !state) return;
+    auth.reset();
+    if (form) {
+      contacts={name:form.elements.name.value.trim(),phone:form.elements.phone.value.trim()};
+      auth.elements.email.value=form.elements.email.value.trim();
+    }
+    $('profile-status').textContent='';
+    $('profile-section').open=false;
+    dialog.showModal();
+    show(next);
+  }
+  function resume() {
+    dialog.close();
+    location.hash='chat';
+    requestAnimationFrame(()=>{
+      $('chat-page').scrollIntoView({block:'start'});
+      $('log').scrollTop=$('log').scrollHeight;
+      if (!selected) $('message').focus({preventScroll:true});
+    });
+  }
+  async function historyPage(offset) {
+    const task=++loadNumber;
+    $('history-more').hidden=true;
+    if (!offset) list.replaceChildren(el('p','history-empty','Загружаем чаты…'));
+    try {
+      const {items,more}=await request('/api/account/history?offset='+offset);
+      if (task!==loadNumber || !dialog.open) return;
+      if (!offset) list.replaceChildren();
+      for (const item of items) {
+        const current=item.id===state.chatId;
+        const row=button('','history-row',()=>{
+          if (pending) return;
+          if (current) resume();
+          else change('/api/account/open',{id:item.id});
+        });
+        if (current) row.setAttribute('aria-current','true');
+        const desc=el('span','history-description');
+        const label=current ? 'Текущий' : item.stage==='results' ? 'Подбор готов' : 'В работе';
+        desc.append(el('strong','',item.title),el('small','',label+' · '+date.format(item.touched)));
+        row.append(icon('chat-left-text'),desc,icon('chevron-right'));
+        list.append(row);
+      }
+      if (!list.childElementCount) list.append(el('p','history-empty','Здесь появятся чаты после первого сообщения помощнику.'));
+      $('history-more').hidden=!more;
+    } catch (e) {
+      if (task!==loadNumber) return;
+      if (!offset) list.replaceChildren();
+      list.append(button('Обновить историю','secondary',event=>{event.currentTarget.remove();historyPage(offset);}));
+      notice(e.message);
+    }
+  }
+  async function change(path,data={}) {
+    if (pending || busy) return;
+    const editing=path.endsWith('/profile'), register=path.endsWith('/register');
+    const authChange=register || path.endsWith('/login') || path.endsWith('/logout');
+    pending=true;
+    notice();
+    $('profile-status').textContent='';
+    dialog.querySelectorAll('button,input').forEach(node=>node.disabled=true);
+    try {
+      const updated=await request(path,data);
+      const sameChat=updated.chatId===state.chatId;
+      const draft=document.querySelector('#handoff .contact-form');
+      const keep=sameChat && draft && (register || editing);
+      const values=keep ? Object.fromEntries(new FormData(draft)) : {};
+      const previous=state.account;
+      state=updated;
+      if (!sameChat) {
+        $('message').value='';
+        selected=state.receipts.at(-1)?.company || null;
+      }
+      feedback();
+      render();
+      if (keep) {
+        const form=document.querySelector('#handoff .contact-form');
+        for (const key of ['name','email','phone']) {
+          if (form && values[key] && values[key]!==previous[key]) form.elements[key].value=values[key];
+        }
+      }
+      if (authChange) changes?.postMessage('changed');
+      if (editing) $('profile-status').textContent='Данные сохранены';
+      else if (authChange) {
+        auth.reset();
+        contacts=null;
+        $('profile-section').open=false;
+        if (register && location.hash!=='#catalog' && (state.revision || selected)) {
+          dialog.close();
+          feedback('Аккаунт создан. История чатов сохранена.');
+        } else show('home');
+      } else resume();
+    } catch(e) {
+      notice(e.message==='Failed to fetch' ? 'Связь прервалась. Попробуйте ещё раз.' : e.message);
+    } finally {
+      pending=false;
+      dialog.querySelectorAll('button,input').forEach(node=>node.disabled=false);
+    }
+  }
+  $('account-trigger').addEventListener('click',()=>open());
+  $('history-shortcut').addEventListener('click',()=>open(state.account.guest ? 'register' : 'home'));
+  $('register').addEventListener('click',()=>show('register'));
+  $('login').addEventListener('click',()=>show('login'));
+  $('account-back').addEventListener('click',()=>show('home'));
+  $('auth-switch').addEventListener('click',()=>show(mode==='register' ? 'login' : 'register'));
+  $('show-password').addEventListener('click',()=>passwordVisible($('auth-password').type==='password'));
+  $('logout').addEventListener('click',()=>change('/api/account/logout'));
+  $('history-new').addEventListener('click',()=>change('/api/new'));
+  $('history-more').addEventListener('click',()=>historyPage(list.childElementCount));
+  auth.elements.carry.addEventListener('change',()=>{ $('carry-warning').hidden=auth.elements.carry.checked; });
+  profile.addEventListener('submit',event=>{
+    event.preventDefault();
+    change('/api/account/profile',Object.fromEntries(new FormData(profile)));
+  });
+  profile.addEventListener('input',()=>{ $('profile-status').textContent='';notice(); });
+  auth.addEventListener('submit',event=>{
+    event.preventDefault();
+    const data={email:auth.elements.email.value,password:auth.elements.password.value};
+    if (mode==='login' && state.account.hasHistory) data.importChats=auth.elements.carry.checked;
+    if (mode==='register' && contacts && auth.elements.reuse.checked) data.contacts=contacts;
+    change('/api/account/'+mode,data);
+  });
+  dialog.addEventListener('cancel',event=>{ if (pending) event.preventDefault(); });
+  dialog.addEventListener('click',event=>{
+    if (event.target===dialog && event.clientX<dialog.getBoundingClientRect().left && !pending) dialog.close();
+  });
+  dialog.addEventListener('close',()=>{
+    ++loadNumber;
+    auth.reset();
+    contacts=null;
+    list.replaceChildren();
+  });
+  changes?.addEventListener('message',()=>location.reload());
+  window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
+  return {open,refresh};
+}
