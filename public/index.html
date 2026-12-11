@@ -9,9 +9,10 @@
   <link rel="preload" href="/relief.jpg" as="image">
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/style.css?v=3">
-  <link rel="stylesheet" href="/account.css?v=4">
+  <link rel="stylesheet" href="/account.css?v=5">
   <script src="/account.js" defer></script>
-  <script src="/app.js?v=4" defer></script>
+  <script src="/dictation.js?v=5" defer></script>
+  <script src="/app.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
@@ -38,6 +39,10 @@
         <header class="panel-head">
           <div class="agent-mark" aria-hidden="true"><i class="bi bi-compass"></i></div>
           <div><h2 id="chat-title">Помощник по подбору</h2><span class="mode" id="mode">Подключение…</span></div>
+          <label class="locale-selector"><i class="bi bi-translate" aria-hidden="true"></i><select id="language" aria-label="Язык чата и голоса" title="Язык чата и голоса">
+            <option value="auto">Авто</option><option value="ru">Русский</option><option value="en">English</option>
+            <option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option>
+          </select></label>
           <button type="button" class="icon-button reset" id="new" title="Начать новый подбор" aria-label="Начать новый подбор" disabled><i class="bi bi-arrow-counterclockwise"></i></button>
         </header>
         <div id="chat-interior">
@@ -49,8 +54,9 @@
           </div>
           <div id="choices-wrap" class="choices-wrap"><div id="choices-label" class="choice-label">Можно начать с примера</div><div id="choices" class="choices"></div></div>
           <p id="feedback" class="feedback" role="status" hidden></p>
+          <div class="speech-options" id="speech-options" hidden><button type="button" id="offline-mic" class="choice"></button></div>
           <form id="composer" class="composer">
-            <input id="source-file" type="file" accept=".txt,.md,.csv,.docx,.xlsx,.pdf,.json,.log" hidden>
+            <input id="source-file" type="file" accept=".txt,.md,.csv,.docx,.xlsx,.pdf,.json,.log,.wav,.mp3,.ogg,.webm,.m4a" hidden>
             <div class="input-shell">
               <button type="button" class="input-tool" id="attach" title="Прочитать текст файла до 6 МБ. Поддерживаются PDF, DOCX, XLSX, TXT, CSV, MD" aria-label="Вставить текст из файла" disabled><i class="bi bi-paperclip"></i></button>
               <textarea id="message" rows="2" maxlength="1800" aria-label="Сообщение помощнику" placeholder="Напишите о своей задаче…" disabled></textarea>
@@ -74,6 +80,7 @@
         <section class="panel brief"><div class="brief-head"><h2><i class="bi bi-file-earmark-text"></i> Ваш бриф</h2><span id="brief-count" class="count">0 / 6</span></div>
           <p id="brief-empty">Здесь появятся детали, которые вы укажете в диалоге.</p><dl id="brief-fields"></dl>
           <button class="primary wide" id="early" type="button" hidden>Показать варианты <i class="bi bi-arrow-right"></i></button>
+          <button class="secondary wide" id="edit-brief" type="button" hidden><i class="bi bi-pencil"></i> Изменить бриф</button>
           <button class="secondary wide" id="copy-brief" type="button" hidden><i class="bi bi-copy"></i> Скопировать бриф</button>
         </section>
         <button type="button" id="how" class="method"><i class="bi bi-info-circle"></i> Как считается совпадение</button>
@@ -87,6 +94,19 @@
     </section>
     <footer><span id="footer-title">Код внедрения</span><a href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener">Источник каталога <i class="bi bi-arrow-up-right"></i></a></footer>
   </main>
+  <dialog id="speech-consent" aria-labelledby="speech-title" aria-describedby="speech-note">
+    <h2 id="speech-title">Распознавание речи</h2>
+    <p id="speech-note"></p>
+    <form method="dialog" class="actions">
+      <button value="cancel" class="secondary" type="submit" id="speech-cancel">Закрыть</button>
+      <button value="start" class="primary" type="submit" id="speech-accept">Продолжить</button>
+    </form>
+  </dialog>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <button class="icon-button close-dialog" type="button" aria-label="Закрыть"><i class="bi bi-x-lg"></i></button>
+    <h2 id="edit-title">Изменить бриф</h2>
+    <form id="edit-fields"></form>
+  </dialog>
   <dialog id="method-dialog" aria-labelledby="method-title">
     <button class="icon-button close-dialog" type="button" aria-label="Закрыть"><i class="bi bi-x-lg"></i></button>
     <h2 id="method-title">Как считается совпадение</h2>

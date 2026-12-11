@@ -98,3 +98,25 @@ body:has(#account-dialog[open]){overflow:hidden}
   #account-dialog[open]{animation:cabinet-open .2s ease-out}
   @keyframes cabinet-open{from{transform:translateX(26px);opacity:.5}to{transform:none;opacity:1}}
 }
+.locale-selector{display:inline-flex;align-items:center;margin-left:auto;position:relative;color:var(--green);flex:none}
+.locale-selector .bi{position:absolute;left:10px;font-size:15px;pointer-events:none}
+.locale-selector select{height:34px;padding:0 6px 0 29px;max-width:122px;font:inherit;font-size:12px;font-weight:550;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer}
+.panel-head .reset{margin-left:0;flex:none}
+.panel-head>div:nth-child(2){min-width:0}
+.panel-head .mode{overflow-wrap:anywhere;line-height:1.35}
+#chat-interior .speech-options{padding:0 24px 12px}
+#dictate.working{background:#e8f4ec;color:var(--green)}
+#dictate.working i:before{content:"";display:inline-block;width:11px;height:11px;background:currentColor;border-radius:2px}
+#edit-fields{display:grid;gap:12px;margin-top:18px}
+#edit-fields label{display:grid;gap:5px;font-size:13px;font-weight:550}
+#edit-fields input,#edit-fields textarea{width:100%;border-radius:9px;padding:10px 12px;border:1px solid var(--line);font:inherit;font-weight:400;line-height:1.4;resize:vertical;color:inherit}
+#edit-fields input:focus,#edit-fields textarea:focus,.locale-selector select:focus-visible{outline:2px solid #63917d;outline-offset:1px}
+#edit-brief+#copy-brief{margin-top:7px}
+@media(max-width:600px){
+  .panel-head{gap:7px;padding-inline:12px}
+  .panel-head .agent-mark{display:none}
+  .locale-selector select{max-width:101px;padding-left:22px;font-size:11px}
+  .locale-selector .bi{font-size:12px;left:6px}
+  .panel-head #chat-title{font-size:15px;line-height:1.25}
+  .panel-head .mode{font-size:10px}
+}

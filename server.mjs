@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {createAccounts} from './lib/accounts.mjs';
 import {brands} from './lib/brands.mjs';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync, createReadStream} from 'node:fs';
+import {mkdirSync, createReadStream, readFileSync, existsSync, statSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {publicInterview, cleanMessage, applyAnswer, beginRevision, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
@@ -13,11 +13,16 @@ import {advise} from './lib/advisor.mjs';
 import {serviceReply, tryLocalIntake} from './lib/router.mjs';
 import {withLocalAI} from './lib/windows-ai.mjs';
 import {contactsFrom, smtpFrom, createOutbox} from './lib/leads.mjs';
+import {chooseLanguage, fieldNames, fields, say} from './lib/dialogue.mjs';
+import {createGateway} from './lib/gateway.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['public/app.js', 'text/javascript; charset=utf-8']],
+  ['/messages.json', ['public/messages.json', 'application/json; charset=utf-8']],
+  ['/dictation.js', ['public/dictation.js', 'text/javascript; charset=utf-8']],
+  ['/speech-worker.js', ['public/speech-worker.js', 'text/javascript; charset=utf-8']],
   ['/account.js', ['public/account.js', 'text/javascript; charset=utf-8']],
   ['/account.css', ['public/account.css', 'text/css; charset=utf-8']],
   ...Object.values(brands).map(({logo}) => ['/logos/'+logo,
@@ -34,6 +39,12 @@ const assets = new Map([
   ...['cyrillic', 'latin'].map(script => ['/fonts/' + script + '.woff2',
     ['node_modules/@fontsource-variable/inter/files/inter-' + script + '-wght-normal.woff2', 'font/woff2']]),
 ]);
+const manifest=JSON.parse(readFileSync(resolve(root,'lib/speech-manifest.json'),'utf8'));
+const speechReady=Object.keys(manifest.files).every(name=>existsSync(resolve(root,'speech-assets',name)));
+if(speechReady) for(const name of Object.keys(manifest.files)) {
+  const type=({js:'text/javascript',mjs:'text/javascript',json:'application/json',wasm:'application/wasm',txt:'text/plain'})[name.split('.').at(-1)];
+  assets.set('/speech-assets/'+name,['speech-assets/'+name,type||'application/octet-stream']);
+}
 function httpError(status, message) { return Object.assign(new Error(message), {status}); }
 async function readBody(req, max = 16000) {
   let length = 0;
@@ -67,6 +78,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   const persist = db.prepare('UPDATE sessions SET revision = ?, state = ?, touched = ? WHERE id = ? AND revision = ?');
   const outbox = createOutbox(db, smtp);
   const admin = createAdmin(db, env, cloudFetch);
+  const provider=createGateway(cloudFetch);
   const active = new Set();
   let flushing = false;
   const tick = async () => {
@@ -99,10 +111,15 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
           res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
         }
+        const speechFile=path.startsWith('/speech-assets/');
+        if(path==='/speech-worker.js') res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'");
+        if (speechFile) res.setHeader('Content-Length',statSync(resolve(root,file)).size);
         const stream = createReadStream(resolve(root, file));
         stream.once('error', () => { if (!res.headersSent) json(404, {error: 'Файл не найден.'}); else res.destroy(); });
         stream.once('open', () => {
-          res.writeHead(200, {'Content-Type': type, 'Cache-Control': adminPage ? 'no-store' : path === '/' ? 'no-cache' : 'private, max-age=60'});
+          res.writeHead(200, {'Content-Type': type, 'Cache-Control': speechFile ? 'public, max-age=604800' : adminPage ? 'no-store' : path === '/' ? 'no-cache' : 'private, max-age=60'});
+          if (req.method==='HEAD') {stream.destroy();res.end();return;}
+          res.once('close',()=>stream.destroy());
           stream.pipe(res);
         });
         return;
@@ -150,8 +167,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
       const session=ctx.chat, state=accounts.session(ctx);
       refreshEmptySelection(state);
-      const snapshot = (session, state) => ({...publicInterview(state), labels, catalog:catalogInfo, site:admin.publicSite(),
-        chatId:session, account:accounts.profile(ctx), mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady,
+      const snapshot = (session, state) => ({...publicInterview(state), labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
+        chatId:session, account:accounts.profile(ctx), mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         receipts:outbox.list(session, state.resultRevision ?? state.revision)});
       if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));
       if (path === '/api/turn' && body.requestId && state.lastRequest === body.requestId) return json(200, snapshot(session, state));
@@ -168,18 +185,26 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (typeof body.requestId !== 'string' || !/^[a-zA-Z0-9-]{8,70}$/.test(body.requestId)) throw httpError(400, 'Не указан идентификатор сообщения.');
       active.add(session);
       try {
+        const gateway=provider(env.TRUST_PROXY==='1' && req.headers['x-real-ip'] || req.socket.remoteAddress);
+        chooseLanguage(state,body);
         state.mode = cloudReady ? 'script' : 'local';
-        if (body.action === 'match' && state.stage === 'intake' && state.brief.problem) showMatches(state, true);
+        if (body.action==='edit') {
+          const clean=fields.map(k=>[k,typeof body.brief?.[k]==='string'?cleanMessage(body.brief[k]).replace(/\s+/g,' '):'']);
+          const lines=clean.map(([key,value])=>say(state.language,key)+' — '+(value||say(state.language,'unknown')));
+          const paste=[say(state.language,'title'),'',...lines].join('\n');
+          if(!clean[0][1] || paste.length>1800 || !importBrief(state,paste)) throw httpError(422,'Заполните задачу и сократите бриф до 1800 символов.');
+        }
+        else if (body.action === 'match' && state.stage === 'intake' && state.brief.problem) showMatches(state, true);
         else if (body.action === 'refine' && state.stage === 'results') beginRevision(state);
         else if (['consult','pilot'].includes(body.action) && state.stage === 'results') {
           const pilot = body.action === 'pilot';
           if (!pilot && (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800))
             throw httpError(400, 'Введите вопрос длиной до 1800 символов.');
-          const question = pilot ? 'Как проверить решение до внедрения?' : cleanMessage(body.text);
+          const question = pilot ? (state.language==='ru'?'Как проверить решение до внедрения?':say(state.language,'pilot')) : cleanMessage(body.text);
           if (pilot || !importBrief(state,question)) {
             const quick = !pilot && serviceReply(state,question);
             const answer = quick ? {text:quick,mode:state.mode} :
-              (pilot && state.pilot) || await advise(settings,state,question,pilot,cloudFetch);
+              (pilot && state.pilot) || await advise(settings,state,question,pilot,gateway);
             if (pilot && answer.mode === 'yandex') state.pilot = answer;
             state.resultRevision ??= state.revision;
             state.mode = answer.mode;
@@ -192,9 +217,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if (!tryLocalIntake(state,text)) {
             let extracted = null;
             if (cloudReady) {
-              try { extracted = await understand(settings, state, text, cloudFetch); } catch {
-                console.warn('AI Studio не вернула полный ответ. Диалог продолжен локально.');
-              }
+              try { extracted = await understand(settings, state, text, gateway); } catch { /* Continue with local rules. */ }
             }
             state.mode = extracted ? 'yandex' : cloudReady ? 'fallback' : 'local';
             applyAnswer(state, text, extracted);

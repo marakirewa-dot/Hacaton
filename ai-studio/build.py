@@ -36,7 +36,7 @@ def catalog():
     cards = {c['id']: c for c in data['cards']}
     day = '.'.join(reversed(data['date'].split('-')))
     routing = read(SKILLS / 'service-routing' / 'SKILL.md')
-    assert set(re.findall(r'^\| ([a-z]+) \|', routing, re.M)) == {t[0] for t in data['byService']}
+    assert set(re.findall(r'^\| ([a-zA-Z]+) \|', routing, re.M)) == {t[0] for t in data['byService']}
     index = ['# Участники АЦРКК', '',
              f'Срез каталога проекта «Код внедрения» от {day}. '
              f'Число участников — {len(cards)}. Сведения из карточек могут измениться.',

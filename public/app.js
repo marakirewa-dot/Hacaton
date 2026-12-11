@@ -5,6 +5,84 @@ let state;
 let selected = null;
 let busy = false;
 let directory;
+let translations={},dictated='',dictatedLang='';
+const languages=['ru','en','de','fr','es'];
+function chatLanguage(){
+  if(languages.includes($('language').value))return $('language').value;
+  if(state?.messages.length)return state.language||'ru';
+  const fallback=(navigator.language||'ru').slice(0,2);
+  return languages.includes(fallback)?fallback:'ru';
+}
+function tr(id) { return translations[id]?.[languages.indexOf(chatLanguage())]||translations[id]?.[0]||id; }
+function updateLanguage() {
+  const language=chatLanguage();
+  $('chat-interior').lang=language;
+  $('chat-title').textContent=tr('chat');
+  $('welcome').querySelector('h3').textContent=language==='ru'&&state.site?.welcomeTitle||tr('welcome');
+  $('welcome').querySelector('p').textContent=tr('defaultHint');
+  $('language').title=tr('lang');
+  $('new').title=tr('reset');
+  $('new').setAttribute('aria-label',tr('reset'));
+  $('reset-title').textContent=tr('reset');
+  $('reset-dialog').querySelector('p').textContent=tr('resetNote');
+  $('reset-dialog').querySelector('.close-dialog').textContent=tr('close');
+  $('confirm-new').textContent=tr('continue');
+  $('language').setAttribute('aria-label',tr('lang'));
+  $('language').options[0].textContent=(language==='ru'?'Авто':'Auto')+' · '+language.toUpperCase();
+  document.querySelector('.brief-head h2').replaceChildren(icon('file-earmark-text'),' '+(language==='ru'?'Ваш бриф':tr('title')));
+  $('brief-empty').textContent=tr('briefEmpty');
+  $('send').title=tr('send');$('send').setAttribute('aria-label',tr('send'));
+  $('message').setAttribute('aria-label',tr(state.stage==='results'?'follow':'type'));
+  $('early').replaceChildren(tr('match')+' ',icon('arrow-right'));
+  $('copy-brief').replaceChildren(icon('copy'),' '+tr('copy'));
+  $('edit-brief').replaceChildren(icon('pencil'),' '+tr('edit'));
+  $('contact-hint').replaceChildren(icon('lock'),' '+tr('hint'));
+  $('attach').title='PDF · DOCX · XLSX · TXT · WAV · MP3 · 6 MB · '+(language==='ru'?'аудио до 30 с':'audio ≤ 30 s');
+  $('attach').setAttribute('aria-label',tr('attach'));
+  if(language!=='ru' && state.mode!=='yandex')$('mode').textContent=tr(state.mode==='fallback'?'fallback':'fast');
+  dictation.refresh();
+}
+function displayChoices() {
+  const lang=chatLanguage();
+  if(!state.messages.length && lang!=='ru')return ['stock1','voice1','crm1'].map((key,i)=>({text:tr(key),label:tr(key),icon:['box-seam','telephone','chat-left-dots'][i]}));
+  if(lang===state.language)return state.choices;
+  return state.choices.map(option=>{
+    const col=languages.indexOf(state.language);
+    const id=Object.keys(translations).find(k=>translations[k][col]===option.label);
+    return id?{...option,label:tr(id),text:tr(id)}:option;
+  });
+}
+function editBrief() {
+  const form=$('edit-fields');
+  $('edit-title').textContent=tr('edit');
+  $('editor').querySelector('.close-dialog').setAttribute('aria-label',tr('close'));
+  form.replaceChildren();
+  for(const field of Object.keys(state.labels)) {
+    const label=el('label','',tr(field));
+    const input=el(field==='problem'||field==='goal'?'textarea':'input');
+    input.name=field;input.value=state.brief[field]||'';input.maxLength=1800;
+    input.required=field==='problem';input.placeholder=tr('unknown');
+    label.append(input);form.append(label);
+  }
+  const submit=el('button','primary wide',tr('save'));
+  submit.type='submit';form.append(submit);
+  $('editor').showModal();
+}
+$('edit-fields').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.target));
+  const size=Object.entries(data).reduce((n,[k,v])=>n+tr(k).length+(v.trim()||tr('unknown')).length+4,tr('title').length+1);
+  const input=e.target.elements.problem;
+  input.setCustomValidity(!data.problem.trim()?tr('askproblem'):size>1800?size+' / 1800':'');
+  if(!input.reportValidity()){input.setCustomValidity('');return;}
+  $('editor').close();
+  await turn('edit','',data);
+});
+$('edit-brief').addEventListener('click',editBrief);
+$('language').addEventListener('change',()=>{
+  dictation.abort();
+  if(state)render();
+});
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -45,7 +123,7 @@ function companyMark(company) {
 function companyLink(company, className) {
   if (!company.hasWebsite || !company.profileUrl) return el('div',className+' no-website');
   const node=link('',company.profileUrl,className);
-  node.title='Сайт компании · Откроется в новой вкладке';
+  node.title=translations.siteLink?tr('siteLink'):'Сайт компании · Откроется в новой вкладке';
   node.setAttribute('aria-label',company.name+' · '+node.title);
   return node;
 }
@@ -75,7 +153,8 @@ function lock(value) {
   $('send').disabled = value || !canChat || !$('message').value.trim();
   $('message').disabled = value || !canChat;
   $('attach').disabled = $('dictate').disabled = value || !canChat;
-  if (value) recognition?.abort();
+  $('language').disabled = $('edit-brief').disabled = value || !canChat;
+  if (value) dictation.abort();
   $('new').disabled = value || !state?.revision;
   $('account-trigger').disabled = $('history-shortcut').disabled = value || !state;
   $('early').disabled = value;
@@ -95,9 +174,12 @@ async function run(work, waiting) {
     feedback(error.message === 'Failed to fetch' ? 'Связь прервалась. Попробуйте ещё раз.' : error.message, true);
   } finally { lock(false); }
 }
-async function turn(action, text = '') {
+async function turn(action, text = '',brief) {
   await run(async () => {
-    const updated = await request('/api/turn', {action, text, revision: state.revision, requestId: crypto.randomUUID()});
+    const speech=Boolean(dictated && text===dictated);
+    const language=$('language').value!=='auto' || action==='edit'?chatLanguage():speech?dictatedLang:'auto';
+    const updated = await request('/api/turn', {action,text,brief,language,channel:speech?'voice':'text',revision:state.revision,requestId:crypto.randomUUID()});
+    dictated='';dictatedLang='';
     state = updated;
     selected = null;
     if (action === 'say' || action === 'consult') $('message').value = '';
@@ -105,7 +187,7 @@ async function turn(action, text = '') {
     if (action === 'consult' || action === 'pilot') $('log').scrollIntoView({block:'nearest'});
     else if (state.stage === 'results') $('results').scrollIntoView({block: 'start'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
-  }, action === 'pilot' ? 'Готовлю план проверки. Это может занять до 45 секунд…' :
+  }, chatLanguage()!=='ru'?tr('working'):action === 'pilot' ? 'Готовлю план проверки. Это может занять до 45 секунд…' :
     action === 'consult' ? 'Сверяю ответ с брифом и карточками…' :
     action === 'say' ? 'Разбираю задачу…' : 'Обновляю подбор…');
 }
@@ -120,26 +202,26 @@ function renderMessages() {
   $('messages').replaceChildren(...nodes);
   const choices = $('choices');
   choices.classList.toggle('initial', initial);
-  $('choices-label').textContent = initial ? 'Можно начать с примера' : 'Быстрый ответ';
+  $('choices-label').textContent = initial ? tr('examples') : tr('answer');
   $('choices-wrap').hidden = !state.choices.length || state.stage !== 'intake';
-  choices.replaceChildren(...state.choices.map(option => {
+  choices.replaceChildren(...displayChoices().map(option => {
     const node = button('', initial ? 'starter' : 'choice', () => turn('say', option.text));
     if (initial) node.append(icon(option.icon || 'chat', 'subject-icon'), icon('arrow-up-right', 'arrow'));
     node.append(el('span', '', option.label));
     return node;
   }));
   if (state.canMatch && state.stage === 'intake') {
-    choices.append(button('Показать варианты →', 'choice', () => turn('match')));
+    choices.append(button(tr('match')+' →', 'choice', () => turn('match')));
     $('choices-wrap').hidden = false;
   }
   if (state.stage === 'results' && !selected) {
-    $('choices-label').textContent = 'Обсудить с помощником';
+    $('choices-label').textContent = tr('more');
     $('choices-wrap').hidden = false;
     if (state.matches.length) {
-      choices.append(button('План проверки', 'choice', () => turn('pilot')),
-        button('Что спросить у исполнителя?', 'choice', () => turn('consult','Что спросить у исполнителя до начала работы?')));
+      choices.append(button(tr('pilot'), 'choice', () => turn('pilot')),
+        button(tr('askVendor'), 'choice', () => turn('consult',tr('askVendor'))));
     }
-    choices.append(button('Скопировать бриф', 'choice', copyBrief));
+    choices.append(button(tr('copy'), 'choice', copyBrief));
   }
   requestAnimationFrame(() => { $('log').scrollTop = $('log').scrollHeight; });
 }
@@ -160,18 +242,18 @@ function renderSidebar() {
   $('brief-count').textContent = values.length + ' / ' + Object.keys(state.labels).length;
   $('brief-fields').replaceChildren(...values.map(([key, label]) => {
     const item = el('div');
-    item.append(el('dt', '', label), el('dd', '', state.brief[key]));
+    item.append(el('dt', '', tr(key)), el('dd', '', state.brief[key]));
     return item;
   }));
   $('early').hidden = !state.canMatch || state.stage !== 'intake';
-  $('copy-brief').hidden = !state.canMatch;
+  $('copy-brief').hidden = $('edit-brief').hidden = !state.canMatch;
 }
 async function copyBrief() {
-  const content = ['Бриф на подбор исполнителя', '',
-    ...Object.entries(state.labels).map(([field,label]) => label + ' — ' + (state.brief[field] || 'Уточнить')),
-    ...(state.requested.length ? ['Направления — ' + state.requested.join(', ')] : []),
+  const content = [tr('title'), '',
+    ...Object.entries(state.labels).map(([field]) => tr(field)+' — '+(state.brief[field]||tr('unknown')).replace(/\s+/gu,' ')),
+    ...(state.requested.length ? [tr('topics')+' — '+state.requested.join(', ')] : []),
   ].join('\n');
-  try { await navigator.clipboard.writeText(content); feedback('Бриф скопирован. Его можно вставить в сообщение исполнителю.'); }
+  try { await navigator.clipboard.writeText(content); feedback(tr('copied')); }
   catch { feedback('Браузер не разрешил копирование. Текст доступен в блоке «Ваш бриф».',true); }
 }
 function ratingText(rating) {
@@ -180,6 +262,16 @@ function ratingText(rating) {
 }
 function detailsFor(match) {
   const details = el('details');
+  if(chatLanguage()!=='ru'){
+    details.append(el('summary','',tr('details')+' · '+match.earned+'/'+match.total));
+    for (const c of match.criteria.filter(c=>c.id)) {
+      const row=el('p','',tr(c.id)+' — '+(c.met?'+'+c.weight:c.partial?tr('some'):tr('missing')));
+      if(c.source?.url)row.append(' · ',link(tr('source'),c.source.url));
+      details.append(row);
+    }
+    details.append(el('p','',tr('cost')));
+    return details;
+  }
   details.append(el('summary', '', 'Почему подходит · ' + match.earned + ' из ' + match.total + ' баллов'));
   const list = el('ul');
   for (const c of match.criteria) {
@@ -223,17 +315,17 @@ function renderResults() {
   results.replaceChildren();
   $('handoff').replaceChildren();
   $('composer').hidden = Boolean(selected);
-  $('message').placeholder = state.stage === 'results' ? 'Задайте вопрос о подборе или запуске…' : 'Напишите о своей задаче…';
+  $('message').placeholder = tr(state.stage==='results'?'follow':'type');
   if (state.stage !== 'results') return;
   const chosen = state.matches.find(m => m.id === selected);
   if (chosen) { renderHandoff(chosen); return; }
   const head = el('div', 'results-head');
-  head.append(el('h3', '', 'Подходящие компании'), button('Уточнить задачу', 'secondary', () => turn('refine')));
+  head.append(el('h3', '', tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
   if (!state.matches.length) {
     const empty = el('div', 'empty-results');
-    empty.append(el('p', '', 'Подтверждённых совпадений пока нет. Уточните конкретную операцию или посмотрите, какие услуги представлены в каталоге.'));
-    const browse = el('a', 'text-link', 'Посмотреть каталог участников →'); browse.href = '#catalog';
+    empty.append(el('p', '', tr('nomatch')));
+    const browse = el('a', 'text-link', tr('browse')+' →'); browse.href = '#catalog';
     empty.append(browse); results.append(empty); return;
   }
   for (const [i, match] of state.matches.entries()) {
@@ -244,24 +336,28 @@ function renderResults() {
     const site=companyLink(match,'match-link');
     const name=el('h4','',match.name);
     if (match.hasWebsite) name.append(' ',icon('arrow-up-right'));
-    else name.append(el('small','','Сайт не подтверждён'));
+    else name.append(el('small','',tr('missing')));
     site.append(companyMark(match),name);
     top.append(site,score);
-    const explanation=match.criteria.find(c=>c.id==='mail' && c.detail);
+    const explanation=match.criteria.find(c=>['mail','mes','mailServer'].includes(c.id) && c.detail);
     const reason=match.criteria.find(c=>c.met && c.weight===5);
     card.append(top);
+    if(chatLanguage()!=='ru') {
+      card.append(el('p','',match.criteria.filter(c=>c.id&&(c.met||c.partial)).map(c=>tr(c.id)+(c.partial?' · '+tr('some'):'')).join(' / ')));
+    } else {
     if (explanation) {
-      card.append(el('p','match-kind',explanation.met ? 'Поиск писем в продукте' : 'Смежный опыт · поиск по смыслу'),
+      card.append(el('p','match-kind',explanation.id!=='mail'?explanation.label:explanation.met ? 'Поиск писем в продукте' : 'Смежный опыт · поиск по смыслу'),
         el('p','',explanation.detail));
     } else card.append(el('p','',match.task));
     if (reason && reason!==explanation) card.append(el('p', '', 'По вашему запросу подтверждено направление «' + reason.label + '».'));
     for (const criterion of match.criteria) {
       if (criterion!==explanation && criterion.partial && criterion.detail) card.append(el('p','',criterion.detail));
     }
+    }
     card.append(detailsFor(match));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);
-    const choose = button(receipt ? 'Статус заявки' : 'Выбрать компанию', i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
+    const choose = button(receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
     choose.append(icon('arrow-right'));
     actions.append(choose);
     card.append(actions); results.append(card);
@@ -285,39 +381,42 @@ const statusMessages = {
 };
 function renderHandoff(match) {
   const box = el('section', 'handoff');
-  box.append(button('← К вариантам', 'back', () => selectCompany(null)));
+  box.append(button('← '+tr('back'), 'back', () => selectCompany(null)));
   const receipt = state.receipts.find(r => r.company === match.id);
   if (receipt) {
-    box.append(el('h3', '', 'Заявка ' + receipt.id), el('p', '', 'Исполнитель — ' + match.name),
-      el('p', '', statusMessages[receipt.status] || 'Статус уточняется.'));
-    if (state.inbox && !state.mailReady) box.append(el('p', '', 'Бриф и контакты уже доступны координатору. Сохраните номер заявки.'));
-    if (receipt.status !== 'accepted') box.append(button('Обновить статус', 'secondary', () => run(async () => {
+    box.append(el('h3', '', tr('lead')+' '+receipt.id), el('p', '',match.name),
+      el('p', '', tr(statusMessages[receipt.status]?receipt.status:'verify')));
+    if (state.inbox && !state.mailReady) box.append(el('p', '',tr('forward')));
+    if (receipt.status !== 'accepted') box.append(button(tr('refresh'), 'secondary', () => run(async () => {
       state = await request('/api/session'); render();
     }, 'Проверяю статус…')));
     $('handoff').append(box); return;
   }
-  box.append(el('h3', '', 'Заявка в «' + match.name + '»'));
+  box.append(el('h3', '', tr('lead')+' · '+match.name));
   const to = match.email ? 'Получатель письма — ' + match.email + '.' : 'В каталоге пока нет рабочей почты этой компании.';
   if (state.inbox && (!state.mailReady || !match.email)) {
-    box.append(el('p', '', 'Координатор получит ваш бриф и контакты для передачи выбранной компании. Автоматическая отправка письма сейчас недоступна.'));
+    box.append(el('p', '', tr('forward')));
+  } else if (chatLanguage()!=='ru') {
+    box.append(el('p','',match.email||tr('missing')));
+    if(!state.mailReady||!match.email)box.append(el('p','',tr('queueLead')));
   } else {
     box.append(el('p', '', to + ' К письму приложим детали из вашего брифа.'));
     if (!state.mailReady || !match.email) box.append(el('p', '', 'Заявку можно поставить в очередь. Передадим её, когда будут доступны почта сервиса и адрес исполнителя.'));
   }
   const form = el('form', 'contact-form');
-  form.append(contactField('ФИО', 'name', 'text', 'Фамилия, имя, отчество при наличии', true),
-    contactField('Ваша почта', 'email', 'email', 'name@company.ru'),
-    contactField('Телефон', 'phone', 'tel', '+7 (999) 000-00-00'));
+  form.append(contactField(tr('person'), 'name', 'text', tr('person'), true),
+    contactField(tr('email'), 'email', 'email', 'name@company.ru'),
+    contactField(tr('telephone'), 'phone', 'tel', '+7 (999) 000-00-00'));
   for (const key of ['name','email','phone']) form.elements[key].value=state.account[key] || '';
   if (state.account.guest) {
-    const create=button('Создать аккаунт с этой почтой', 'history-shortcut span-all', () => cabinet.open('register', form));
+    const create=button(tr('register'), 'history-shortcut span-all', () => cabinet.open('register', form));
     create.prepend(icon('person-plus'));
     form.append(create);
   }
   const consent = el('label', 'consent span-all');
   const check = el('input'); Object.assign(check, {type: 'checkbox', name: 'consent', required: true});
-  consent.append(check, el('span', '', 'Согласен передать бриф, ФИО, почту и телефон ' + (state.inbox ? 'координатору сервиса и ' : '') + 'компании «' + match.name + '» для связи по этой заявке.'));
-  const submit = el('button', 'primary', state.mailReady && match.email ? 'Отправить исполнителю' : state.inbox ? 'Оставить заявку' : 'Поставить в очередь');
+  consent.append(check,el('span','',tr('share')+' — '+[state.inbox?tr('coordinator'):'',match.name].filter(Boolean).join(', ')+'.'));
+  const submit = el('button','primary',tr(state.mailReady&&match.email?'direct':state.inbox?'leave':'queueLead'));
   submit.type = 'submit'; submit.append(icon('arrow-up-right'));
   const action = el('div', 'actions span-all'); action.append(submit); form.append(consent, action);
   form.addEventListener('submit', event => {
@@ -350,7 +449,7 @@ function render() {
     local:'Локальный режим · подбор по каталогу',
   })[state.mode];
   $('mode').classList.toggle('live', state.mode === 'yandex' || state.mode === 'script');
-  renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); lock(busy);
+  updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); lock(busy);
 }
 function renderDirectory() {
   const query = $('catalog-search').value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
@@ -383,20 +482,22 @@ async function navigate() {
     catch { $('catalog-count').textContent = 'Не удалось загрузить каталог. Обновите страницу.'; }
   }
 }
-function insertDraft(text) {
+function insertDraft(text,voiceLang) {
   const field = $('message');
   const full = [field.value.trim(), text.trim()].filter(Boolean).join('\n');
   field.value = full.slice(0, field.maxLength);
   field.dispatchEvent(new Event('input'));
+  if(voiceLang){dictated=field.value.trim();dictatedLang=voiceLang;}
   field.focus();
   feedback((full.length > field.maxLength ? 'Вставлены первые 1800 символов. ' : '') +
-    'Проверьте текст и уберите лишние данные перед отправкой.');
+    tr('review'));
 }
 $('attach').addEventListener('click', () => $('source-file').click());
 $('source-file').addEventListener('change', async event => {
   const file = event.target.files[0];
   if (!file || busy) return;
   event.target.value = '';
+  if(/\.(?:mp3|wav|webm|m4a|ogg)$/i.test(file.name)){dictation.file(file);return;}
   lock(true);
   feedback('Извлекаю текст на вашем устройстве…');
   try {
@@ -409,22 +510,8 @@ $('source-file').addEventListener('change', async event => {
     feedback('Не удалось прочитать файл. Используйте PDF с текстом, DOCX, XLSX, CSV или TXT до 6 МБ.', true);
   } finally { lock(false); }
 });
-const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition;
-if (Speech) {
-  $('dictate').hidden = false;
-  $('dictate').addEventListener('click', () => {
-    if (recognition) return recognition.stop();
-    const speech = new Speech();
-    recognition = speech;
-    speech.lang = 'ru-RU';
-    speech.onstart = () => { $('dictate').setAttribute('aria-pressed','true'); feedback('Слушаю… Нажмите на микрофон, чтобы остановить запись.'); };
-    speech.onresult = e => { if (!busy) insertDraft(e.results[0][0].transcript); };
-    speech.onerror = e => { if (!busy && e.error !== 'aborted') feedback('Не удалось распознать речь. Проверьте доступ к микрофону.', true); };
-    speech.onend = () => { recognition = null; $('dictate').setAttribute('aria-pressed','false'); };
-    speech.start();
-  });
-}
+const dictation=setupDictation({mic:$('dictate'),options:$('speech-options'),offline:$('offline-mic'),
+  lang:chatLanguage,t:tr,feedback,insert:insertDraft,available:()=>Boolean(state?.speechReady)});
 $('composer').addEventListener('submit', event => {
   event.preventDefault();
   if ($('message').value.trim()) turn(state.stage === 'results' ? 'consult' : 'say', $('message').value.trim());
@@ -449,7 +536,10 @@ window.addEventListener('hashchange', navigate);
 const cabinet = setupAccount();
 async function start() {
   await navigate();
-  try { state = await request('/api/session'); selected = state.receipts.at(-1)?.company || null; render(); }
+  try {
+    [state,translations]=await Promise.all([request('/api/session'),request('/messages.json?v=5')]);
+    selected = state.receipts.at(-1)?.company || null; render();
+  }
   catch { feedback('Не удалось открыть диалог. Проверьте соединение и обновите страницу.', true); }
 }
 start();
