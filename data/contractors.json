@@ -662,7 +662,7 @@
         "https://ackk-landing.layero.app/#members"
       ],
       "website_url": null,
-      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "contact_url": null,
       "business_email": null,
       "qualification_note": "Именной кейс СМП «Автопарк» и сайт разработчика требуют подтверждения у АЦРКК.",
       "catalog_solutions": [
@@ -1793,7 +1793,7 @@
         "https://ackk-landing.layero.app/#members"
       ],
       "website_url": null,
-      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "contact_url": null,
       "business_email": null,
       "qualification_note": "Именной проект по SCADA и контакт разработчика требуют подтверждения у АЦРКК.",
       "catalog_solutions": [
@@ -2848,8 +2848,8 @@
       "profile_sources": [
         "https://digitalkuban.ru/members"
       ],
-      "website_url": "http://ssbs.ru/",
-      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "website_url": null,
+      "contact_url": null,
       "business_email": null,
       "qualification_note": "На странице АЦРКК указан бренд SSBS. Актуальный контакт и юрлицо стоит получить у ассоциации.",
       "catalog_solutions": [],

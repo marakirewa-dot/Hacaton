@@ -43,9 +43,9 @@ function companyMark(company) {
   return mark;
 }
 function companyLink(company, className) {
+  if (!company.hasWebsite || !company.profileUrl) return el('div',className+' no-website');
   const node=link('',company.profileUrl,className);
-  const target=company.hasWebsite ? 'Сайт компании' : 'Каталог ассоциации';
-  node.title=target+' · Откроется в новой вкладке';
+  node.title='Сайт компании · Откроется в новой вкладке';
   node.setAttribute('aria-label',company.name+' · '+node.title);
   return node;
 }
@@ -185,18 +185,23 @@ function detailsFor(match) {
   for (const c of match.criteria) {
     const li = el('li', '', c.label + ' — ' + (c.met ? '+' + c.weight : c.partial ? '+2 из 5, '+c.partialLabel : 'нет подтверждения'));
     if (c.source?.offerUrl) li.append(' · ', link('продукт у поставщика',c.source.offerUrl));
-    if (c.source?.url) li.append(' · ', link(c.source.offerUrl ? 'функции почты' : 'основание', c.source.url));
+    if (c.source?.url) {
+      const label=c.source.companyHome ? 'сайт компании' : c.source.offerUrl ? 'функции почты' : 'основание';
+      li.append(' · ',link(label,c.source.url));
+    } else if (c.source) li.append(' · по данным каталога');
     list.append(li);
   }
   details.append(list);
   if (match.proof) {
     const p = el('p', '', match.proof.type_label + '. ' + match.proof.project + '. ' + match.proof.summary + ' ');
-    p.append(link('Источник', match.proof.source_url));
+    if (match.proof.source_url) p.append(link('Источник', match.proof.source_url));
+    else p.append('По данным каталога АЦРКК.');
     details.append(p);
   }
   const r = el('p', 'rating');
   if (match.rating) {
-    r.append(match.rating.label + ' — ', link(ratingText(match.rating), match.rating.url), '. ' + match.rating.scope);
+    const text=ratingText(match.rating);
+    r.append(match.rating.label + ' — ', match.rating.url ? link(text, match.rating.url) : text, '. ' + match.rating.scope);
   } else r.textContent = 'Средняя числовая оценка в каталоге отсутствует.';
   details.append(r, el('p', '', match.note), el('p', '', 'Стоимость и срок внедрения уточняются по брифу.'));
   return details;
@@ -238,8 +243,8 @@ function renderResults() {
     score.setAttribute('aria-label', 'Совпадение по критериям ' + match.score + '%');
     const site=companyLink(match,'match-link');
     const name=el('h4','',match.name);
-    name.append(' ',icon('arrow-up-right'));
-    if (!match.hasWebsite) name.append(el('small','','Каталог ассоциации'));
+    if (match.hasWebsite) name.append(' ',icon('arrow-up-right'));
+    else name.append(el('small','','Сайт не подтверждён'));
     site.append(companyMark(match),name);
     top.append(site,score);
     const explanation=match.criteria.find(c=>c.id==='mail' && c.detail);
@@ -355,20 +360,12 @@ function renderDirectory() {
   $('catalog-list').replaceChildren(...companies.map(c => {
     const card=companyLink(c,'catalog-card');
     const header=el('div','logo-row');
-    header.append(companyMark(c),icon('arrow-up-right','external-arrow'));
-    const address=c.hasWebsite ? new URL(c.profileUrl).hostname.replace(/^www\./,'') : 'Каталог ассоциации';
+    header.append(companyMark(c));
+    if (c.hasWebsite) header.append(icon('arrow-up-right','external-arrow'));
+    const address=c.hasWebsite ? new URL(c.profileUrl).hostname.replace(/^www\./,'') : 'Сайт не подтверждён';
     const domain=el('span','company-domain',address);
-    domain.prepend(icon(c.hasWebsite ? 'globe2' : 'people'));
+    domain.prepend(icon(c.hasWebsite ? 'globe2' : 'info-circle'));
     card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
-    if (c.hasWebsite && ['m8','m9','dk-alpa'].includes(c.id)) {
-      const wrapper=el('div','company-with-source');
-      const alternative=link('АЦРКК',c.memberUrl,'member-source');
-      alternative.title='Резервная ссылка на каталог ассоциации';
-      alternative.setAttribute('aria-label',c.name+' в каталоге ассоциации');
-      alternative.append(icon('arrow-up-right'));
-      wrapper.append(card,alternative);
-      return wrapper;
-    }
     return card;
   }));
   if (!companies.length) $('catalog-list').append(el('p', '', 'Попробуйте другое название или вид услуги.'));

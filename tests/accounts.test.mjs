@@ -135,9 +135,9 @@ test('Каталог отдаёт локальные изображения и �
   const {companies}=await browser().call('catalog');
   assert.equal(companies.length,22);
   for (const c of companies) {
-    assert.match(c.profileUrl,/^https:\/\//);
-    if (!c.hasWebsite) assert.equal(c.profileUrl,c.memberUrl);
-    assert.doesNotMatch(c.profileUrl,/ssbs\.ru/);
+    if (c.hasWebsite) assert.match(c.profileUrl,/^https:\/\//);
+    else assert.equal(c.profileUrl,null);
+    assert.doesNotMatch(JSON.stringify(c),/ssbs\.ru|ackk-landing|digitalkuban\.ru/);
     if (!c.logoUrl) continue;
     assert.match(c.logoUrl,/^\/logos\/[a-z0-9-]+\.(png|svg|ico)$/);
     const r=await fetch(origin+c.logoUrl);

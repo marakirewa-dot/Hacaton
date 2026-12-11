@@ -1,31 +1,19 @@
-FROM node:22-bookworm-slim AS build
-WORKDIR /app
+FROM node:22-bookworm-slim
 
+WORKDIR /app
 COPY package.json package-lock.json ./
-COPY apps/api/package.json apps/api/
-COPY apps/web/package.json apps/web/
-COPY packages/eval/package.json packages/eval/
-RUN npm ci
+RUN npm ci --omit=dev --no-fund --no-audit \
+    && mkdir -p /var/lib/navigator \
+    && chown node:node /var/lib/navigator
+COPY server.mjs agent-instructions.md ./
+COPY lib/ ./lib/
+COPY public/ ./public/
+COPY data/contractors.json ./data/
 
-COPY . .
-RUN npm run build && npm prune --omit=dev
-
-FROM node:22-bookworm-slim AS runtime
-WORKDIR /app
-ENV NODE_ENV=production \
-    PORT=8080 \
-    NODE_EXTRA_CA_CERTS=/app/ops/certs/russian-trusted-root-ca.pem
-
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/apps/api/package.json ./apps/api/
-COPY --from=build /app/apps/api/dist ./apps/api/dist
-COPY --from=build /app/apps/api/public ./apps/api/public
-COPY --from=build /app/apps/web/dist ./apps/web/dist
-COPY --from=build /app/contracts/v1 ./contracts/v1
-COPY --from=build /app/fixtures ./fixtures
-COPY --from=build /app/ops/certs/russian-trusted-root-ca.pem ./ops/certs/
-
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 DB_PATH=/var/lib/navigator/navigator.sqlite
 USER node
-EXPOSE 8080
-CMD ["node", "apps/api/dist/index.js"]
+VOLUME ["/var/lib/navigator"]
+EXPOSE 4173
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok ? 0 : 1)).catch(()=>process.exit(1))"
+CMD ["node", "server.mjs"]

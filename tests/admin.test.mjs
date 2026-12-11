@@ -82,9 +82,18 @@ test('Правки профиля и шапки сразу видны посет
   const token = await login();
   const company = {task:'Согласование договоров',name:'Тест исполнения'};
   assert.equal((await call('/api/admin/company',{...company,website_url:'bad link'},token)).status,422);
+  for (const website_url of ['https://ackk-landing.layero.app/#members','https://digitalkuban.ru/members','http://ssbs.ru/']) {
+    assert.equal((await call('/api/admin/company',{...company,website_url},token)).status,422);
+  }
   assert.equal((await call('/api/admin/company',company,token)).status,200);
   const catalog = await (await call('/api/catalog')).json();
   assert.equal(catalog.companies.at(-1).name,company.name);
+  const added=catalog.companies.at(-1);
+  assert.equal(added.profileUrl,null);
+  const updated={...company,id:added.id,website_url:'https://demo.example.org/services/'};
+  assert.equal((await call('/api/admin/company',updated,token)).status,200);
+  const edited=await (await call('/api/catalog')).json();
+  assert.equal(edited.companies.find(c=>c.id===added.id).profileUrl,updated.website_url);
   await call('/api/admin/config',{site:{brandTitle:'Тест шапки'}},token);
   assert.equal((await (await call('/api/session')).json()).site.brandTitle,'Тест шапки');
 });

@@ -23,12 +23,12 @@ def catalog():
     # Use the same membership filter and single-service matches as the site.
     # Only export public fields needed by the agent. No contacts or lead records.
     script = """
-      import {members, topics, catalogInfo, rankCompanies} from './lib/matching.mjs';
+      import {members, topics, catalogInfo, rankCompanies, publicProfile} from './lib/matching.mjs';
       const byService = topics.map(({id, label}) => [id, label, rankCompanies({}, [id])
         .map(c => [c.id, c.criteria[0].partial])]);
       const cards = members.map(c => ({id:c.id, name:c.name, task:c.task, skills:c.skills,
         industries:c.industries, note:c.qualification_note,
-        url:c.website_url || c.membership_sources[0].url}));
+        url:publicProfile(c).profileUrl}));
       console.log(JSON.stringify({byService, cards, date:catalogInfo.asOf}));
     """
     raw = subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=ROOT)
@@ -40,7 +40,7 @@ def catalog():
     index = ['# Участники АЦРКК', '',
              f'Срез каталога проекта «Код внедрения» от {day}. '
              f'Число участников — {len(cards)}. Сведения из карточек могут измениться.',
-             'Ссылки ведут на сайт компании или страницу членства. Дата относится к срезу проекта. '
+             'В заголовках указаны прямые адреса компаний. Если ссылки нет, сайт не подтверждён. '
              'Не утверждайте, что проверили доступность или получили ответ компании.', '',
              '## Указатель по одной услуге', '',
              'Сверяйте точную задачу с карточкой. Порядок в строке не означает рейтинг. '
@@ -56,8 +56,8 @@ def catalog():
         index.append(f"- {key} · {label} — {', '.join(listed) or 'нет подтверждённых вариантов'}")
     assert included == set(cards), 'Check directory coverage before packaging'
     for key, c in cards.items():
-        assert c['url'].startswith(('https://', 'http://'))
-        index.extend(['', f"## {key} · [{c['name']}]({c['url']})", '',
+        title = f"[{c['name']}]({c['url']})" if c['url'] else c['name'] + ' · сайт не подтверждён'
+        index.extend(['', f"## {key} · {title}", '',
                       c['task'], '', 'Компетенции — ' + ', '.join(c['skills']) + '.',
                       '', 'Отрасли — ' + ', '.join(c['industries']) + '.',
                       '', '> ' + c['note']])

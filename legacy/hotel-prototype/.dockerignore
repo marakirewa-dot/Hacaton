@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+.npm-cache
+.tls-test-*
+.env
+.env.*
+**/*.tsbuildinfo
