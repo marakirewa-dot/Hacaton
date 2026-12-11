@@ -12,6 +12,7 @@ self.onmessage=async({data:{samples,language}})=>{
     if (!(samples instanceof Float32Array)||samples.length<3200||samples.length>480000)throw Error('length');
     const names={ru:'russian',en:'english',de:'german',fr:'french',es:'spanish'};
     recognizer??=await pipeline('automatic-speech-recognition','whisper-tiny',{device:'wasm',dtype:'q8'});
+    self.postMessage({ready:true});
     // A clipped initial consonant or a very quiet recording can lose the subject.
     const pcm=new Float32Array(samples.length+8000);
     let peak=0;

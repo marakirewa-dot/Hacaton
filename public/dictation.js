@@ -1,12 +1,13 @@
 'use strict';
-function setupDictation({mic,options,offline,lang,t,feedback,insert,available}) {
+function setupDictation({mic,options,offline,lang,t,feedback,insert,available,chooseSpeechLanguage=start=>start()}) {
   const regions={ru:'ru-RU',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES'};
   const Native=window.SpeechRecognition||window.webkitSpeechRecognition;
   let current=null,worker=null,workerTimer=null,agreed=false;
   const canRecord=()=>Boolean(available()&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&window.Worker);
   function refresh() {
     mic.hidden=!Native&&!canRecord();
-    mic.setAttribute('aria-label',t('mic'));
+    mic.setAttribute('aria-label',t('mic')+' · '+regions[lang()]);
+    mic.setAttribute('data-language',lang().toUpperCase());
     mic.title=t('mic')+' · '+regions[lang()];
     offline.textContent=t('offline');
     options.hidden=true;
@@ -34,10 +35,10 @@ function setupDictation({mic,options,offline,lang,t,feedback,insert,available}) 
     if(task.recorder?.state==='recording') task.recorder.stop();
     feedback();
   }
-  function fail(task,permission=false) {
+  function fail(task,permission=false,key='unsupported') {
     if(task!==current)return;
     finish(task);
-    feedback(t(permission?'permission':'unsupported'),true);
+    feedback(t(permission?'permission':key),true);
     if(task.native && !permission && canRecord())options.hidden=false;
   }
   function recognized(task,text) {
@@ -91,17 +92,19 @@ function setupDictation({mic,options,offline,lang,t,feedback,insert,available}) 
     clearTimeout(task.timeout);
     task.pending=true;feedback(t('loading'));mic.classList.add('working');
     try {
-      if(blob.size>6*1024*1024||!blob.size)throw Error('length');
+      if(blob.size>6*1024*1024||!blob.size)return fail(task,false,'audioLimit');
       const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
       const decoded=await new Context(1,1,16000).decodeAudioData(await blob.arrayBuffer());
       if(task!==current)return;
-      if(decoded.duration>30||decoded.duration<.25)throw Error('duration');
+      if(decoded.duration>30||decoded.duration<.25)return fail(task,false,'audioLimit');
       const samples=decoded.getChannelData(0).slice();
       if(!samples.some(v=>Math.abs(v)>.008))throw Error('silence');
       clearTimeout(workerTimer);
-      worker??=new Worker('/speech-worker.js?v=6',{type:'module'});
+      if(!worker)feedback(t('startingSpeech'));
+      worker??=new Worker('/speech-worker.js?v=7',{type:'module'});
       worker.onmessage=({data})=>{
         if(task!==current)return;
+        if(data.ready){feedback(t('loading'));return;}
         if(data.error){terminate();fail(task);return;}
         workerTimer=setTimeout(terminate,90000);
         recognized(task,data.text);
@@ -131,16 +134,19 @@ function setupDictation({mic,options,offline,lang,t,feedback,insert,available}) 
     } catch(e) {fail(task,e.name==='NotAllowedError');}
   }
   mic.addEventListener('click',()=>{
-    if(!current)return Native?useBrowser():useLocal();
+    if(!current)return chooseSpeechLanguage(Native?useBrowser:useLocal);
     if(current.native)current.native.stop();
     else if(current.recorder?.state==='recording') current.recorder.stop();
     else abort();
   });
   offline.addEventListener('click',()=>{if(!current&&!mic.disabled)useLocal();});
   window.addEventListener('pagehide',()=>{abort();terminate();});
-  return {abort,refresh,async file(blob){
+  return {abort,refresh,file(blob){
     if(!available())return feedback(t('unsupported'),true);
-    if(!await consent()||mic.disabled)return;
-    abort();transcribe(startTask(),blob);
+    if(blob.size>6*1024*1024||!blob.size)return feedback(t('audioLimit'),true);
+    return chooseSpeechLanguage(async()=>{
+      if(!await consent()||mic.disabled)return;
+      abort();transcribe(startTask(),blob);
+    });
   }};
 }

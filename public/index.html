@@ -9,10 +9,10 @@
   <link rel="preload" href="/relief.jpg" as="image">
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/style.css?v=3">
-  <link rel="stylesheet" href="/account.css?v=5">
+  <link rel="stylesheet" href="/account.css?v=6">
   <script src="/account.js" defer></script>
-  <script src="/dictation.js?v=5" defer></script>
-  <script src="/app.js?v=5" defer></script>
+  <script src="/dictation.js?v=6" defer></script>
+  <script src="/app.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
@@ -94,6 +94,11 @@
     </section>
     <footer><span id="footer-title">Код внедрения</span><a href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener">Источник каталога <i class="bi bi-arrow-up-right"></i></a></footer>
   </main>
+  <dialog id="voice-picker" aria-labelledby="voice-title">
+    <button type="button" class="icon-button close-dialog" aria-label="Закрыть"><i class="bi bi-x-lg"></i></button>
+    <h2 id="voice-title">На каком языке запись?</h2>
+    <form method="dialog" class="actions"></form>
+  </dialog>
   <dialog id="speech-consent" aria-labelledby="speech-title" aria-describedby="speech-note">
     <h2 id="speech-title">Распознавание речи</h2>
     <p id="speech-note"></p>

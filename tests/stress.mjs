@@ -12,6 +12,8 @@ import assert from 'node:assert/strict';
 
 const concurrency=Number(process.argv[2]||24);
 assert(Number.isInteger(concurrency)&&concurrency>0&&concurrency<=100);
+const overloaded=process.argv[3]==='--overload';
+assert(process.argv.length<=4&&(!process.argv[3]||overloaded),'Usage: npm run stress -- 24 [--overload]');
 const jobs=[], inputs=new Set();
 for (const [i,[expected,...lines]] of cases.entries()) {
   assert.equal(lines.length,5);
@@ -30,9 +32,17 @@ for (const [i,[expected,...lines]] of cases.entries()) {
 }
 assert.equal(jobs.length,1000);
 const temp=mkdtempSync(join(tmpdir(),'navigator-stress-'));
-let external=0;
-const server=createApp({env:{AI_OFFLINE:'1'},dbPath:join(temp,'stress.sqlite'),smtp:null,
-  cloudFetch:async()=>{external++;throw Error('Network disabled');}});
+let external=0, simulated429=0, inflight=0, peak=0, fallback=0;
+const env=overloaded?{YANDEX_API_KEY:'mock',YANDEX_FOLDER_ID:'mock'}:{AI_OFFLINE:'1'};
+const server=createApp({env,dbPath:join(temp,'stress.sqlite'),smtp:null,
+  cloudFetch:async()=>{
+    if(!overloaded){external++;throw Error('Network disabled');}
+    simulated429++;
+    peak=Math.max(peak,++inflight);
+    await new Promise(resolve=>setTimeout(resolve,280));
+    inflight--;
+    return new Response(null,{status:429});
+  }});
 const times=[],sessions=new Set(),problems=[],latency=[],byLanguage={},channels={text:0,transcript:0};
 let cursor=0,passed=0,turns=0;
 server.listen(0,'127.0.0.1');
@@ -66,6 +76,7 @@ async function run(job) {
     state=next;
   };
   await post('say',text);
+  if(state.mode==='fallback')fallback++;
   assert.equal(state.language,language,'language '+state.language);
   assert(state.messages.at(-1).text?.length>2);
   if(topic==='noise') {
@@ -114,13 +125,18 @@ try {
     const p=f=>Math.round(list[Math.ceil(f*list.length)-1]);
     return {p50:p(.5),p95:p(.95),p99:p(.99),max:p(1)};
   }
-  const result={mode:'local HTTP, SQLite WAL, offline, no audio decoding',node:process.version,
+  const result={mode:'local HTTP, SQLite WAL, no audio decoding, '+(overloaded?'simulated HTTP 429':'offline'),node:process.version,
+    simulated429,peakConcurrentProviderCalls:peak,fallback,
     concurrency,scenarios:jobs.length,uniqueInputs:inputs.size,passed,failed:problems.length,byLanguage,channels,
     sessions:sessions.size,requests:times.length,turns,external,seconds:+elapsed.toFixed(2),requestsPerSecond:+(times.length/elapsed).toFixed(1),
     requestMs:stats(times),dialogMs:stats(latency)};
   console.log(JSON.stringify(result));
   mkdirSync(resolve('outputs'),{recursive:true});
-  writeFileSync(resolve('outputs/stress.json'),JSON.stringify({...result,problems},null,2)+'\n');
+  writeFileSync(resolve(overloaded?'outputs/stress-simulated-429.json':'outputs/stress.json'),JSON.stringify({...result,problems},null,2)+'\n');
+  if(overloaded) {
+    assert(simulated429>0&&fallback>=simulated429,'Check that the fallback handled simulated failures');
+    assert(peak<=6,'Provider concurrency limit exceeded');
+  }
   if(problems.length||external||sessions.size!==1000) {
     console.error(problems.slice(0,4));process.exitCode=1;
   }

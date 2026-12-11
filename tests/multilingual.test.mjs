@@ -127,3 +127,22 @@ test('Распознавание в браузере выбирает язык, 
     assert.equal(messages.length,1);
   }
 });
+test('Можно отменить выбор языка до старта микрофона и отклонить слишком большой файл до загрузки модели',()=>{
+  const code=readFileSync(new URL('../public/dictation.js',import.meta.url),'utf8');
+  let started=0,pick=null,lang='ru',status='';
+  class Recognition {start(){started++;} abort(){}}
+  const context={window:{SpeechRecognition:Recognition,addEventListener(){}},navigator:{},setTimeout,clearTimeout};
+  runInNewContext(code,context);
+  const el=()=>({setAttribute(k,v){this[k]=v;},addEventListener(k,v){this[k]=v;},classList:{remove(){}}});
+  const mic=el();
+  const controls=context.setupDictation({mic,options:el(),offline:el(),lang:()=>lang,t:x=>x,
+    feedback:msg=>status=msg,available:()=>true,chooseSpeechLanguage:cb=>pick=cb});
+  controls.file({size:6*1024*1024+1});
+  assert.equal(status,'audioLimit');
+  assert.equal(pick,null);
+  mic.click();assert.equal(started,0);
+  pick=null;mic.click();assert.equal(started,0);
+  lang='es';controls.refresh();pick();
+  assert.equal(mic['data-language'],'ES');assert.equal(started,1);
+  controls.abort();
+});

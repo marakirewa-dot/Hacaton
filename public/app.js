@@ -510,7 +510,31 @@ $('source-file').addEventListener('change', async event => {
     feedback('Не удалось прочитать файл. Используйте PDF с текстом, DOCX, XLSX, CSV или TXT до 6 МБ.', true);
   } finally { lock(false); }
 });
-const dictation=setupDictation({mic:$('dictate'),options:$('speech-options'),offline:$('offline-mic'),
+function chooseSpeechLanguage(start) {
+  // The text detector has no words to work with before the first recording.
+  const menu=$('language');
+  if(menu.value!=='auto' || state.messages.length) return start();
+  const picker=$('voice-picker');
+  if(picker.open)return;
+  picker.lang=chatLanguage();
+  picker.returnValue='';
+  $('voice-title').textContent=tr('voiceTitle');
+  picker.querySelector('.close-dialog').setAttribute('aria-label',tr('close'));
+  picker.querySelector('form').replaceChildren(...Array.from(menu.options).slice(1).map(option=>{
+    const button=el('button','choice',option.textContent);
+    button.value=button.lang=option.value;
+    button.type='submit';
+    return button;
+  }));
+  picker.addEventListener('close',()=>{
+    if(!languages.includes(picker.returnValue)||menu.disabled)return;
+    menu.value=picker.returnValue;
+    render();
+    start();
+  },{once:true});
+  picker.showModal();
+}
+const dictation=setupDictation({mic:$('dictate'),options:$('speech-options'),offline:$('offline-mic'),chooseSpeechLanguage,
   lang:chatLanguage,t:tr,feedback,insert:insertDraft,available:()=>Boolean(state?.speechReady)});
 $('composer').addEventListener('submit', event => {
   event.preventDefault();
@@ -537,7 +561,7 @@ const cabinet = setupAccount();
 async function start() {
   await navigate();
   try {
-    [state,translations]=await Promise.all([request('/api/session'),request('/messages.json?v=5')]);
+    [state,translations]=await Promise.all([request('/api/session'),request('/messages.json?v=6')]);
     selected = state.receipts.at(-1)?.company || null; render();
   }
   catch { feedback('Не удалось открыть диалог. Проверьте соединение и обновите страницу.', true); }
