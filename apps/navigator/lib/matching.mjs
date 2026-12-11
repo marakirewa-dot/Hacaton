@@ -21,8 +21,20 @@ export function publishProfile(profile) {
   catalogInfo.profileCount = profiles.length;
 }
 
+// The mailbox has to be the object of the task. An email address, a notification
+// channel, a current tool or a reference to postal delivery is not a request.
+const mailSubject = /(?:почт(?:а|е|у|ой|ы|ою)(?![а-я])|почтов[а-я]* (?:ящик|переписк|клиент)|пис(?:ьм(?:ами|ах|ам|ом|[аоесу])|ем)(?![а-я])|входящ[а-я]* (?:сообщени|корреспонденц)|электронн[а-я]* переписк|e-?mail(?![a-z]))/u;
+const mailAction = /чита(?:ть|ют|ет|ем|ю|л)|чтени|проч[те]|просматрив|просмотр|разбира|разобра|разбор|сортир|классифиц|распредел|фильтр|обработ|обрабатыв|автоматиз|сводк|резюмир|поиск|найти|находи|разыска|искать|ищ[уе]|отыска|теря|пропуск|отвечать|ответить|отслежива|завал|слишком много|не успева|без ответа|приорит|непрочитан|копятся|накаплива/u;
+const mailExclusion = /почт[а-я]* россии|почтов[а-я]* (?:отправлени|перевод|отделени)|заказн[а-я]* письм|рассылк|фишинг|(?:пришл|отправ|вышл|скин|напиш|получи).{0,30}на (?:мою |электронную )?почту/u;
+export function isMailTask(text) {
+  return normalize(text).replace(/\[почта\]/gu,' ').split(/[.!?;,\n]|\s+(?:но|зато|а)\s+/u).some(part =>
+    mailSubject.test(part) && mailAction.test(part) && !mailExclusion.test(part) &&
+    !/не (?:нуж[еннаоы]+|требуется|интересует|хотим|хочу)|отказ(?:ались|ываемся|аться) от/u.test(part));
+}
+
 // Each topic has a customer vocabulary and a separate vocabulary for evidence in a profile.
 const definitions = [
+  ['mail', 'Поиск и разбор входящих писем', {test:isMailTask}, /(?:поиск|сортировка|обработка|разбор) (?:по )?(?:входящих |электронных )?писем|обработка (?:входящей |электронной )?почты/],
   ['stock', 'Учёт товаров и остатков', /остатк|инвентаризац|пересорт|учет.{0,15}товар|складск.{0,15}учет|товар.{0,18}(склад|налич)|накладн|номенклатур/, /учет товаров|отраслевой учет|номенклатур|складск.{0,12}учет/],
   ['documents', 'Согласование документов', /договор|документооборот|согласовани.{0,12}докумен|эдо|свер.{0,20}(предложени|кп)|бумажн.{0,10}докумен/, /учет договор|согласование договор|документооборот|договоры и поручения|учет документов|эдо/],
   ['voice', 'Звонки и запись клиентов', /звон[ко]|звонят|звонить|обзвон|телефони|голосов.{0,12}(бот|помощник|ассистент)|не дозв|запис.{0,14}(прием|телефон)/, /голосов.{0,15}(бот|сценарий|помощник)|обработку звонков|запись по телефону|контакт-центр/],
@@ -66,7 +78,7 @@ const industries = [
   ['Логистика', /логистик|транспортн.{0,12}компани|служб.{0,9}доставк/, /логистик|транспорт/],
   ['Образование', /школ[аеу]|образовани|колледж|учебный центр/, /образовани|обучени/],
   ['Промышленность', /завод|фабрик|производственн.{0,12}предприяти|промышленн/, /промышленн/],
-  ['Услуги', /салон|ателье|автосервис|сфер[ае] услуг/, /услуги|автобизнес/],
+  ['Услуги', /салон|ателье|автосервис|автомо(?:йк|ек)|сфер[ае] услуг/, /услуги|автобизнес/],
   ['Финансы', /банк|кредитн.{0,12}организац/, /банк|финанс/],
   ['Энергетика', /энергетик|энергосет/, /энергетик/],
 ];
@@ -93,6 +105,28 @@ export function publicProfile(company) {
     profileUrl: site || memberUrl, hasWebsite: Boolean(site),
     memberUrl, email: company.business_email || '',
     note: company.qualification_note};
+}
+
+// The published product feature and the supplier's listing are separate sources.
+// They do not establish a completed pilot, integration, price or delivery date.
+const mailProduct = {
+  text:'В «1С:Документообороте» есть поиск писем по теме, тексту и вложениям, а также правила обработки входящих.',
+  url:'https://v8.1c.ru/doc8/funktsionalnyy-pochtovyy-klient/',
+  offerUrl:'https://portal-yug.ru/catalog/catalog-1s/1s-dokumentooborot/element/1s-dokumentooborot-8-korp/',
+};
+function mailCriterion(company, records, taskText, topic) {
+  const declines1C=/(?:без|кроме|не (?:хочу|хотим|нужна|нужен|предлагать|предлагайте))\s+1с|1с.{0,18}не (?:подходит|нужн|предлагать)/u.test(taskText);
+  const product=company.id==='m10' && company.skills.includes('1С') && !declines1C;
+  const direct=records.find(r=>topic.evidence.test(normalize(r.text)));
+  if (product || direct) return {
+    source:product ? mailProduct : direct, met:true, partial:false,
+    detail:product ? '«Портал-Юг» предлагает «1С:Документооборот». Встроенная почта ищет по тексту писем и вложениям. Уточните, можно ли подключить ваш ящик и сколько будут стоить лицензия и настройка.' : direct.text,
+  };
+  const semantic=records.find(r=>/семантическ[а-я]* поиск/u.test(normalize(r.text)));
+  if (!semantic) return {met:false,partial:false};
+  return {met:false,partial:true,partialLabel:'семантический поиск',
+    source:{text:semantic.text,url:company.evidence.find(e=>/ассистент поддержки/iu.test(e.project))?.source_url || semantic.url},
+    detail:'В каталоге указан поиск по смыслу. Подключение к почте и поиск по старым письмам нужно проверить на демонстрации.'};
 }
 
 function sources(company) {
@@ -125,13 +159,15 @@ export function rankCompanies(brief, needIds) {
   for (const company of members) {
     const records = sources(company);
     const criteria = requested.map(t => {
+      if (t.id==='mail') return {id:t.id,label:t.label,weight:5,...mailCriterion(company,records,taskText,t)};
       // These catalog products are vertical solutions. Their feature lists alone
       // do not establish that the vendor develops an arbitrary app or training course.
       const outsideProduct = (company.id === 'm9' && t.id === 'mobile' && !needIds.includes('charging')) ||
         (company.id === 'm12' && t.id === 'learning' && !/медицин|врач|пациент/.test(taskText));
       const source = outsideProduct ? null : records.find(r => t.evidence.test(normalize(r.text)));
       const partial = Boolean(source && t.id === 'crm' && !records.some(r => /битрикс24|привлечение обращений/.test(normalize(r.text))));
-      return {label: t.label, weight: 5, met: Boolean(source) && !partial, partial, source};
+      return {id:t.id,label:t.label,weight:5,met:Boolean(source) && !partial,partial,source,
+        ...(partial ? {partialLabel:'интеграция с CRM',detail:'У компании есть опыт интеграции с CRM. Возможность вести весь поток заявок нужно уточнить.'} : {})};
     });
     if (!criteria.some(c => c.met || c.partial)) continue;
     for (const [label, pattern] of systems) {

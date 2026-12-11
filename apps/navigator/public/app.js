@@ -183,8 +183,9 @@ function detailsFor(match) {
   details.append(el('summary', '', 'Почему подходит · ' + match.earned + ' из ' + match.total + ' баллов'));
   const list = el('ul');
   for (const c of match.criteria) {
-    const li = el('li', '', c.label + ' — ' + (c.met ? '+' + c.weight : c.partial ? '+2 из 5, есть опыт интеграции с CRM' : 'нет подтверждения'));
-    if (c.source?.url) li.append(' · ', link('основание', c.source.url));
+    const li = el('li', '', c.label + ' — ' + (c.met ? '+' + c.weight : c.partial ? '+2 из 5, '+c.partialLabel : 'нет подтверждения'));
+    if (c.source?.offerUrl) li.append(' · ', link('продукт у поставщика',c.source.offerUrl));
+    if (c.source?.url) li.append(' · ', link(c.source.offerUrl ? 'функции почты' : 'основание', c.source.url));
     list.append(li);
   }
   details.append(list);
@@ -241,10 +242,17 @@ function renderResults() {
     if (!match.hasWebsite) name.append(el('small','','Каталог ассоциации'));
     site.append(companyMark(match),name);
     top.append(site,score);
-    const reason = match.criteria.find(c => c.met && c.source);
-    card.append(top, el('p', '', match.task));
-    if (reason) card.append(el('p', '', 'По вашему запросу подтверждено направление «' + reason.label + '».'));
-    else if (match.criteria.some(c => c.partial)) card.append(el('p', '', 'У компании есть опыт интеграции с CRM. Возможность вести весь поток заявок нужно уточнить.'));
+    const explanation=match.criteria.find(c=>c.id==='mail' && c.detail);
+    const reason=match.criteria.find(c=>c.met && c.weight===5);
+    card.append(top);
+    if (explanation) {
+      card.append(el('p','match-kind',explanation.met ? 'Поиск писем в продукте' : 'Смежный опыт · поиск по смыслу'),
+        el('p','',explanation.detail));
+    } else card.append(el('p','',match.task));
+    if (reason && reason!==explanation) card.append(el('p', '', 'По вашему запросу подтверждено направление «' + reason.label + '».'));
+    for (const criterion of match.criteria) {
+      if (criterion!==explanation && criterion.partial && criterion.detail) card.append(el('p','',criterion.detail));
+    }
     card.append(detailsFor(match));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);

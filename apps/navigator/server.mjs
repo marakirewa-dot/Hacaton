@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync, createReadStream} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {publicInterview, cleanMessage, applyAnswer, beginRevision, showMatches, labels} from './lib/interview.mjs';
+import {publicInterview, cleanMessage, applyAnswer, beginRevision, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
 import {members, catalogInfo, publicProfile, rankCompanies} from './lib/matching.mjs';
 import {understand} from './lib/yandex.mjs';
 import {createAdmin} from './lib/admin.mjs';
@@ -149,6 +149,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         ctx=await accounts.authenticate(ctx,req,res,body,path==='/api/account/register',cloudReady);
       if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
       const session=ctx.chat, state=accounts.session(ctx);
+      refreshEmptySelection(state);
       const snapshot = (session, state) => ({...publicInterview(state), labels, catalog:catalogInfo, site:admin.publicSite(),
         chatId:session, account:accounts.profile(ctx), mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady,
         receipts:outbox.list(session, state.resultRevision ?? state.revision)});
@@ -175,13 +176,15 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if (!pilot && (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800))
             throw httpError(400, 'Введите вопрос длиной до 1800 символов.');
           const question = pilot ? 'Как проверить решение до внедрения?' : cleanMessage(body.text);
-          const quick = !pilot && serviceReply(state,question);
-          const answer = quick ? {text:quick,mode:state.mode} :
-            (pilot && state.pilot) || await advise(settings,state,question,pilot,cloudFetch);
-          if (pilot && answer.mode === 'yandex') state.pilot = answer;
-          state.resultRevision ??= state.revision;
-          state.mode = answer.mode;
-          state.messages.push({role:'user',text:question}, {role:'assistant',text:answer.text});
+          if (pilot || !importBrief(state,question)) {
+            const quick = !pilot && serviceReply(state,question);
+            const answer = quick ? {text:quick,mode:state.mode} :
+              (pilot && state.pilot) || await advise(settings,state,question,pilot,cloudFetch);
+            if (pilot && answer.mode === 'yandex') state.pilot = answer;
+            state.resultRevision ??= state.revision;
+            state.mode = answer.mode;
+            state.messages.push({role:'user',text:question}, {role:'assistant',text:answer.text});
+          }
         }
         else if (body.action === 'say' && state.stage === 'intake') {
           if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800) throw httpError(400, 'Введите сообщение длиной до 1800 символов.');

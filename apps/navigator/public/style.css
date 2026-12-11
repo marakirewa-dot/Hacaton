@@ -122,6 +122,7 @@ dd{font-size:13px;margin-top:2px}
 .score{white-space:nowrap;background:#e7f2d9;color:#2d5736;font-size:16px;font-weight:680;padding:3px 9px;border-radius:8px}
 .result>p,.catalog-card p,.handoff>p{font-size:13px;line-height:1.6;color:#41554c;margin:8px 0}
 .result .actions{margin-top:12px}
+.result .match-kind{font-size:12px;font-weight:650;color:var(--green);margin:14px 0 0}
 details{border-top:1px solid var(--line);margin-top:12px;padding-top:9px;font-size:12px;color:#44584c}
 summary{cursor:pointer;font-size:13px;color:var(--green);font-weight:600}
 details ul{padding-left:17px;margin:9px 0}

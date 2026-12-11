@@ -1,4 +1,4 @@
-import { detectTopics, industryLabel, normalize, rankCompanies, topics } from './matching.mjs';
+import { detectTopics, industryLabel, isMailTask, normalize, rankCompanies, topics } from './matching.mjs';
 
 export const labels = {problem: 'Задача', business: 'Сфера бизнеса', goal: 'Желаемый результат',
   tools: 'Как работаете сейчас', budget: 'Бюджет', timing: 'Сроки'};
@@ -52,6 +52,14 @@ function question(state, field, model) {
     let answers = options;
     if (field === 'goal' && state.needs.includes('voice')) answers = ['Записывать клиентов', 'Отвечать на частые вопросы', 'Передавать звонок администратору'];
     if (field === 'goal' && state.needs.includes('stock')) answers = ['Точнее видеть остатки', 'Быстрее проводить приёмку', 'Сократить ручной ввод'];
+    if (state.needs.includes('mail') && field==='goal') {
+      prompt='Что сейчас отнимает больше всего времени при работе с письмами?';
+      answers=['Долго ищем нужное письмо','Разбираем входящие вручную','Пропускаем важные письма'];
+    }
+    if (state.needs.includes('mail') && field==='tools') {
+      prompt='Как сотрудники сейчас разбирают входящие и находят переписку?';
+      answers=['Ищем вручную в общем ящике','У каждого свой ящик','Используем папки и фильтры'];
+    }
     choices = answers.map(text => ({label: text, text}));
   }
   state.generatedChoices = false;
@@ -85,23 +93,72 @@ function extractLocal(brief, text, field) {
   if (date) brief.timing = date[0];
 }
 
-export function showMatches(state, addUserMessage = false) {
-  if (addUserMessage) state.messages.push({role: 'user', text: 'Показать варианты'});
-  const matches = rankCompanies(state.brief, state.needs);
-  state.stage = 'results';
-  delete state.pendingQuestion;
-  state.field = null;
-  state.choices = [];
+const previousEmpty='В каталоге пока нет подтверждённого решения по этому описанию. Можно уточнить задачу или скопировать бриф для самостоятельного поиска.';
+function recommendation(state,matches) {
   const top = matches[0];
   const coversAll = top && top.criteria.filter(c => c.weight === 5).every(c => c.met);
-  const answer = !top
-    ? 'В каталоге пока нет подтверждённого решения по этому описанию. Можно уточнить задачу или скопировать бриф для самостоятельного поиска.'
+  if (state.needs.length===1 && state.needs[0]==='mail' && top) {
+    const example=/автомо(?:йк|ек)|салон|автосервис|клиник|запис[ьи]/iu.test([state.brief.business,state.brief.problem].join(' '))
+      ? 'Например, клиент перенёс запись. Сможет ли сотрудник быстро найти последнее подтверждённое время, если тема письма не изменилась?'
+      : 'Проверьте, сможет ли сотрудник найти последнюю договорённость в длинной цепочке писем.';
+    const route=coversAll ? 'У компании «'+top.name+'» стоит запросить демонстрацию поиска писем.' :
+      'У компании «'+top.name+'» есть смежный опыт. Возможность поиска именно в почте ещё нужно подтвердить.';
+    return 'Сначала проверьте поиск в вашем почтовом ящике. '+example+' '+route+' Попросите отдельно оценить стоимость и срок пробного запуска.';
+  }
+  return !top
+    ? 'Пока не нашёл подтверждённого решения в каталоге. Уточните, что сотрудник получает на входе и какой результат должен получить. Остальные условия останутся в брифе.'
     : coversAll ? 'Я бы начал с компании «' + top.name + '». В каталоге подтверждено ' +
       (state.needs.length === 1 ? 'направление «' : 'несколько направлений — «') +
       top.criteria.filter(c => c.weight === 5).map(c => c.label).join('», «') +
       '». Перед выбором можно обсудить условия или составить план проверки.'
     : 'В каталоге есть частичные совпадения. Перед выбором проверьте, кто закроет каждую часть задачи. Я могу подсказать, что спросить.';
-  state.messages.push({role: 'assistant', text: answer});
+}
+
+export function showMatches(state, addUserMessage = false) {
+  if (addUserMessage) state.messages.push({role: 'user', text: 'Показать варианты'});
+  state.stage = 'results';
+  delete state.pendingQuestion;
+  state.field = null;
+  state.choices = [];
+  state.messages.push({role:'assistant',text:recommendation(state,rankCompanies(state.brief,state.needs))});
+}
+
+// Re-evaluate only older, unsuccessful searches. Never replace a client's words
+// or change the chat id, revision, or the association between a lead and a chat.
+export function refreshEmptySelection(state) {
+  if (state.stage!=='results' || state.needs.length || !state.messages.some(m=>m.role==='assistant' && m.text===previousEmpty)) return;
+  if (!isMailTask([state.brief.problem,state.brief.goal].join('\n'))) return;
+  if (state.messages.some(m=>m.role==='user' && /(?:не нуж|не хот|отказ).{0,35}(?:почт|писем)|(?:почт|писем).{0,20}не нуж/iu.test(m.text))) return;
+  const matches=rankCompanies(state.brief,['mail']);
+  if (!matches.length) return;
+  state.needs=['mail'];
+  delete state.pilot;
+  const old=state.messages.findLast(m=>m.role==='assistant' && m.text===previousEmpty);
+  old.text=recommendation(state,matches);
+}
+
+// Accept the exact format produced by the site's copy button. Use the actual
+// problem and goal as evidence, never a pasted company name or a score.
+export function importBrief(state,text) {
+  const lines=text.replace(/\\[ \t]*(?=\r?\n|$)/g,'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if (lines[0]!=='Бриф на подбор исполнителя') return false;
+  const entries=Object.entries(labels);
+  if (lines.length!==entries.length+1 && !(lines.length===entries.length+2 && lines.at(-1).startsWith('Направления — '))) return false;
+  const brief={};
+  for (const [i,[field,label]] of entries.entries()) {
+    const prefix=label+' — ', line=lines[i+1];
+    if (!line.startsWith(prefix) || !line.slice(prefix.length).trim()) return false;
+    const value=line.slice(prefix.length).trim();
+    if (value!=='Уточнить') brief[field]=value;
+  }
+  if (!brief.problem) return false;
+  state.messages.push({role:'user',text});
+  state.brief=brief;
+  state.needs=detectTopics([brief.problem,brief.goal].join('\n'));
+  delete state.resultRevision;
+  delete state.pilot;
+  showMatches(state);
+  return true;
 }
 export function beginRevision(state) {
   delete state.resultRevision;
@@ -124,12 +181,20 @@ export function applyAnswer(state, text, model = null) {
     state.needs = [];
   }
   const askingProblem = field === 'problem' || field === 'refine';
+  const mailRequest = (askingProblem || field==='goal') && isMailTask(text);
   if (model) {
     // An empty field can be deliberate, e.g. monthly losses are not a budget.
     // Keep only verified quotes and intents on a successful model turn.
     Object.assign(brief, model.facts);
+    if (mailRequest && askingProblem && !brief.problem) brief.problem=text;
     if (skipped && !askingProblem && field) brief[field] = unknown;
-    if (brief.problem) state.needs = [...new Set([...state.needs, ...model.needs])];
+    const inferred=model.needs.filter(id=>{
+      if (id==='mail') return mailRequest;
+      // Generic question answering or CRM are different from looking up a letter.
+      if (mailRequest && ['knowledge','crm','documents'].includes(id)) return detectTopics(text).includes(id);
+      return true;
+    });
+    if (brief.problem) state.needs = [...new Set([...state.needs, ...inferred])];
   } else {
     const previous = {...brief};
     extractLocal(brief, text, field);
@@ -154,10 +219,12 @@ export function applyAnswer(state, text, model = null) {
     }
     if (askingProblem || field === 'goal') state.needs = [...new Set([...state.needs, ...intentIds])];
   }
+  if (mailRequest && brief.problem && !state.needs.includes('mail')) state.needs.push('mail');
   // Withdraw a service the customer has explicitly ruled out in a later reply.
   for (const part of text.split(/[,.!?;\n]|\s+(?:но|зато|а)\s+/iu)) {
     if (/не (?:нуж[неноаы]+|требуется|интересует|хотим|хочу)|отказываемся от/iu.test(part)) {
       const excluded = detectTopics(part.replace(/не |отказываемся от/giu, ''));
+      if (/почт[ауые]|писем|письм[ао]/iu.test(part)) excluded.push('mail');
       state.needs = state.needs.filter(id => !excluded.includes(id));
     }
   }
