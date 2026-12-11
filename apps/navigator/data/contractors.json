@@ -1,0 +1,3000 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2026-12-11",
+  "language": "ru",
+  "association": "Ассоциация цифрового развития Краснодарского края (АЦРКК)",
+  "scope": {
+    "description": "Именованные организации из открытых разделов членов и учредителей на двух сайтах АЦРКК. В записи хранится основание включения. Статус действующего договора или готовность взять заказ по этим страницам установить нельзя.",
+    "members_url": "https://ackk-landing.layero.app/#members",
+    "additional_directory_url": "https://digitalkuban.ru/members",
+    "solutions_url": "https://ackk-landing.layero.app/#solutions",
+    "association_contact_url": "https://ackk-landing.layero.app/#contacts",
+    "landing_snapshot_source": "https://ackk-landing.layero.app/assets/index-SxKpV36s.js",
+    "reported_association_size": {
+      "relation": ">",
+      "value": 30,
+      "unit": "компаний",
+      "reported_on": "2026-08-28",
+      "publisher": "Ведомости Юг",
+      "source_url": "https://south.vedomosti.ru/south/articles/2026/08/28/1224457-defitsit-it-direktorov"
+    },
+    "catalog_screening": {
+      "all_cards": 90,
+      "regional_government_system_cards": 33,
+      "base_solution_cards": 23,
+      "map_solution_cards": 34,
+      "unmatched_product_owners": {
+        "АЦР КК": [
+          "s25"
+        ],
+        "ООО «Вин Солюшенс»": [
+          "s20",
+          "s21",
+          "s22"
+        ],
+        "ООО «АТИСС АйТи»": [
+          "digi-1614-pmi"
+        ],
+        "ООО «ВИНТЕО»": [
+          "digi-1938-software",
+          "digi-1938-hardware"
+        ],
+        "МАВИИ (MAVII)": [
+          "digi-6052-agents",
+          "digi-6052-vilk"
+        ]
+      },
+      "note": "Из витрины взяты только карточки с однозначным совпадением поставщика и профиля. У государственных систем в этой выборке идентифицирован оператор. АЦР КК указана владельцем собственного решения. АО «АТИСС» и ООО «АТИСС АйТи» учтены как разные юридические лица."
+    }
+  },
+  "statistics": {
+    "profiles": 24,
+    "landing_member_cards": 19,
+    "additional_directory_members": 3,
+    "additional_directory_founders": 2,
+    "catalog_solution_cards_matched": 48,
+    "companies_with_matched_solution_cards": 20,
+    "case_and_contract_records": 13,
+    "individual_review_records": 28,
+    "companies_with_any_individual_review": 12,
+    "organization_review_records": 22,
+    "companies_with_organization_reviews": 7,
+    "other_professional_references": 1,
+    "user_review_records": 5,
+    "numeric_observations": 33,
+    "profiles_by_primary_group": {
+      "Образование и медицина": 2,
+      "ИТ-инфраструктура и безопасность": 6,
+      "Прикладное ПО и ИИ": 7,
+      "Промышленность и энергетика": 4,
+      "Транспорт и видеоаналитика": 2,
+      "Строительство и ЖКХ": 3
+    }
+  },
+  "interpretation": {
+    "listing_category": {
+      "landing_member": "Раздел «Члены Ассоциации» на витрине.",
+      "directory_member": "Дополнительная компания из раздела членов на digitalkuban.ru.",
+      "directory_founder": "Дополнительная организация из блока учредителей. Текущее членство уточняется у АЦРКК."
+    },
+    "counts": "sample_counts отражают число записей, разобранных при подготовке базы. Ноль означает, что в выборке нет записи данного типа. Полные счётчики внешних площадок хранятся отдельно в metrics.",
+    "reviews": "Пересказы отзывов привязаны к автору или заказчику и конкретной услуге. Цифра в rating воспроизводит оценку в источнике. null означает, что числовая оценка отсутствует или не установлена.",
+    "cases": "Один опубликованный кейс может включать несколько площадок или клиентов. Число карточек продукта, количество клиентов и число внедрений измеряют разные вещи.",
+    "metrics": "Знак relation относится к числу value. Показатели воспроизводят единицы и охват из scope. Дата проверки источников указана в as_of. У оценок на площадках есть собственная шкала и выборка.",
+    "matching": "Искать по задаче, отрасли, требуемым интеграциям и формату поставки. Сравнивать похожий выполненный проект и отзыв именно об этой работе. В ответе приводить company_id, причину выбора, ссылку на доказательство и требующее уточнения условие.",
+    "unknowns": "В этой выборке для проектов не подтверждена конкретная российская языковая модель. Бюджет нового проекта, свободная команда, сроки и точность на клиентском ТЗ требуют уточнения. При обязательном, пока непроверенном условии выдавать кандидата для уточнения.",
+    "primary_group": "Аналитическая группировка по одному основному направлению для подсчёта компаний. Для поиска по нескольким направлениям предназначены skills, industries, catalog_solutions и evidence.",
+    "evidence_types": {
+      "organization_review": "Отзыв заказчика о работах",
+      "professional_reference": "Рекомендация представителя бизнеса",
+      "user_review": "Отзыв пользователя или частного клиента",
+      "customer_case": "Отчёт заказчика об эксплуатации",
+      "vendor_case": "Кейс исполнителя",
+      "directory_case": "Опыт по данным АЦРКК",
+      "contract_completed": "Исполненный контракт",
+      "contract_in_progress": "Контракт на исполнении"
+    }
+  },
+  "matching_examples": [
+    {
+      "request": "Клиент описывает задачу своими словами. Найти в каталоге подходящего исполнителя и объяснить выбор ссылками. Модель должна быть российской.",
+      "candidates": [
+        {
+          "company_id": "m11",
+          "role": "Ассистент и поиск по каталогу",
+          "reason": "У компании есть описанный проект подбора продуктов по потребности с поиском по базе знаний и интеграцией с CRM. В другом проекте ответы сопровождались ссылками.",
+          "evidence_ids": [
+            "m11-rag",
+            "m11-support",
+            "m11-bss"
+          ],
+          "verify": "Какая российская модель будет обрабатывать ТЗ и как измерить качество первых трёх рекомендаций на задачах ассоциации?"
+        },
+        {
+          "company_id": "dk-cortex",
+          "role": "Обработка входных документов",
+          "reason": "Заказчик описывает автоматизацию обработки массива отчётов. Это близко к разбору загруженного ТЗ.",
+          "evidence_ids": [
+            "dk-cortex-reports"
+          ],
+          "verify": "Подтвердить актуальное членство для строгой выборки, выбранную российскую модель и качество извлечения требований из ТЗ."
+        }
+      ]
+    },
+    {
+      "request": "Отелю нужно сравнивать КП поставщиков по артикулам, НДС и доставке и передавать результат закупщику в 1С.",
+      "candidates": [
+        {
+          "company_id": "dk-cortex",
+          "role": "Кандидат для проверки разбора документов",
+          "reason": "Есть отзыв об обработке большого объёма отчётов. На примерах КП предстоит проверить извлечение строк и обнаружение подмены артикула.",
+          "evidence_ids": [
+            "dk-cortex-reports"
+          ],
+          "verify": "Попросить прогон по образцам PDF и XLSX с замерами точности и подтверждение актуального членства."
+        },
+        {
+          "company_id": "m10",
+          "role": "Интеграция с 1С и маршруты согласования",
+          "reason": "Заказчики описали введённый в эксплуатацию документооборот и использование системы сотрудниками.",
+          "evidence_ids": [
+            "m10-soyuz",
+            "m10-stroytrans"
+          ],
+          "verify": "Уточнить конфигурацию 1С, состав справочников и наличие готового модуля сверки КП."
+        }
+      ]
+    },
+    {
+      "request": "Фитнес-центру нужен бот, который принимает звонки и записывает клиентов.",
+      "candidates": [
+        {
+          "company_id": "m3",
+          "role": "Голосовой канал",
+          "reason": "Для этого типа заказчика есть продукт Selena и отзыв директора фитнес-центра о настройке сценария.",
+          "evidence_ids": [
+            "m3-fitness"
+          ],
+          "verify": "Проверить интеграцию с расписанием и телефонией, согласовать перевод звонка оператору."
+        }
+      ]
+    },
+    {
+      "request": "УК хочет перенести лицевые счета, считать платежи и выгружать данные в ГИС ЖКХ.",
+      "candidates": [
+        {
+          "company_id": "m20",
+          "role": "Биллинг и обмен с ГИС ЖКХ",
+          "reason": "В витрине есть АРКУС, а отраслевое описание ТПП указывает на обмен с ГИС ЖКХ и 1С. Пользовательский отзыв называет удобной работу с данными.",
+          "evidence_ids": [
+            "m20-arcus"
+          ],
+          "support_urls": [
+            "https://kuban.tpprf.ru/ru/news/578211/"
+          ],
+          "verify": "Попросить пример переноса с исходной программы и проверить начисления на обезличенной выборке лицевых счетов."
+        }
+      ]
+    }
+  ],
+  "companies": [
+    {
+      "id": "m1",
+      "name": "Академия Топ",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Обучение",
+      "task": "Организовать дистанционное обучение сотрудников и вести учёт успеваемости.",
+      "skills": [
+        "корпоративное обучение",
+        "LMS",
+        "дистанционные курсы",
+        "учебная аналитика"
+      ],
+      "industries": [
+        "образование",
+        "корпоративное обучение"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://krd.top-academy.ru/education/corporate-training"
+      ],
+      "website_url": "https://krd.top-academy.ru/",
+      "contact_url": "https://krd.top-academy.ru/",
+      "business_email": "krd@top-academy.ru",
+      "business_email_source": "https://krd.top-academy.ru/",
+      "qualification_note": "Отзыв слушателя относится к занятиям. Для внедрения LMS у внешнего заказчика нужен отдельный референс.",
+      "catalog_solutions": [
+        {
+          "id": "s1",
+          "name": "Платформа дистанционного обучения (LMS)",
+          "listed_provider": "АКАДЕМИЯ ТОП, АНО ДПО",
+          "task": "Организация онлайн-курсов с заданиями и учётом результатов.",
+          "industries": [
+            "образование",
+            "корпоративное обучение"
+          ],
+          "delivery": "Веб-платформа",
+          "usage_in_catalog": "Собственное очное и дистанционное обучение академии.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m1-lms",
+          "type": "directory_case",
+          "type_label": "Опыт по данным АЦРКК",
+          "customer": "Академия ТОП",
+          "author": null,
+          "project": "Обучение на собственной LMS",
+          "summary": "В карточке описано использование платформы самой академией в смешанном и дистанционном обучении.",
+          "attribution": "собственное использование",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "date_kind": null
+        },
+        {
+          "id": "m1-class",
+          "type": "user_review",
+          "type_label": "Отзыв пользователя или частного клиента",
+          "customer": null,
+          "author": "Валентин Решетнев, слушатель",
+          "project": "Занятия краснодарского филиала",
+          "summary": "Слушатель положительно оценил объяснения преподавателей и аудитории. Отзыв относится к учебной услуге филиала на Красной.",
+          "attribution": "обучение в филиале",
+          "date": "2024-02-15",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/kompiuternaia_akademiia_top/132376671217/reviews/?page=3",
+          "date_kind": "Дата отзыва или письма"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Средняя оценка филиала",
+          "value": 5,
+          "relation": "=",
+          "unit": "балла из 5",
+          "scope": "Учебный филиал в Краснодаре. Учтены все оценки карточки.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/kompiuternaia_akademiia_top/132376671217/reviews/?page=3"
+        },
+        {
+          "label": "Оценки филиала",
+          "value": 845,
+          "relation": "=",
+          "unit": "оценок",
+          "scope": "Тот же филиал. Сюда входят оценки без текста.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/kompiuternaia_akademiia_top/132376671217/reviews/?page=3"
+        },
+        {
+          "label": "Текстовые отзывы о филиале",
+          "value": 618,
+          "relation": "=",
+          "unit": "отзывов",
+          "scope": "Все темы отзывов об учебном филиале на момент просмотра.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/kompiuternaia_akademiia_top/132376671217/reviews/?page=3"
+        }
+      ],
+      "primary_group": "Образование и медицина",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 1,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m2",
+      "name": "Айти Новация",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        },
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Информационная безопасность",
+      "task": "Подготовить документацию по защите персональных данных или организовать сопровождение ИБ.",
+      "skills": [
+        "DocShell",
+        "персональные данные",
+        "документация по ИБ",
+        "мониторинг событий",
+        "системная интеграция",
+        "GoTalent"
+      ],
+      "industries": [
+        "здравоохранение",
+        "госсектор",
+        "образование",
+        "финансы"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://itnovation.pro/",
+        "https://tenderdata.net/contract/3234801594824000286"
+      ],
+      "website_url": "https://itnovation.pro/",
+      "contact_url": "https://itnovation.pro/",
+      "business_email": "hello@itnovation.pro",
+      "business_email_source": "https://itnovation.pro/",
+      "qualification_note": "Для DocShell и для услуг мониторинга искать подтверждения по соответствующему продукту.",
+      "catalog_solutions": [
+        {
+          "id": "s2",
+          "name": "ДокШелл",
+          "listed_provider": "Айти Новация, ООО",
+          "task": "Подготовка комплекта документов для работы с персональными данными.",
+          "industries": [
+            "госсектор",
+            "здравоохранение",
+            "образование",
+            "финансы"
+          ],
+          "delivery": "Лицензия на ПО и сопровождение",
+          "usage_in_catalog": "Показатель охвата в каталоге относится к нескольким продуктам разработчика.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "id": "digi-1617-gotalent",
+          "name": "GoTalent",
+          "listed_provider": "ООО «АйТи Новация»",
+          "task": "Оценка компетенций сотрудников и подготовка отчётов.",
+          "industries": [],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m2-hospital",
+          "type": "contract_completed",
+          "type_label": "Исполненный контракт",
+          "customer": "ГБУЗ «Северская ЦРБ»",
+          "author": null,
+          "project": "Сопровождение средств защиты информации",
+          "summary": "По данным реестра, исполнитель завершил контракт на сопровождение средств защиты, продление сертификатов и мониторинг событий. Сумма относится к этому договору.",
+          "attribution": "дата завершения контракта",
+          "date": "2026-01-23",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "TenderData по данным ЕИС",
+          "source_url": "https://tenderdata.net/contract/3234801594824000286",
+          "date_kind": "Завершение контракта"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Подразделения, в которых используются продукты компании",
+          "value": 50000,
+          "relation": ">",
+          "unit": "подразделений",
+          "scope": "DocShell и другие продукты компании в совокупности, по данным витрины. Период не указан.",
+          "publisher": "АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "label": "Цена исполненного контракта",
+          "value": 2129343.09,
+          "relation": "=",
+          "unit": "₽",
+          "scope": "Северская ЦРБ. Контракт № 3234801594824000286. Завершение 23.01.2026.",
+          "publisher": "TenderData по данным ЕИС",
+          "source_url": "https://tenderdata.net/contract/3234801594824000286"
+        }
+      ],
+      "primary_group": "ИТ-инфраструктура и безопасность",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 2,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m3",
+      "name": "Айти Спектр",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Голосовые технологии",
+      "task": "Автоматизировать обработку звонков, запись клиентов и обзвон по сценарию.",
+      "skills": [
+        "Selena",
+        "голосовой бот",
+        "горячая линия",
+        "запись по телефону",
+        "контакт-центр"
+      ],
+      "industries": [
+        "фитнес",
+        "услуги",
+        "банки",
+        "медицина"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://www.it-spectrum.tech/",
+        "https://reestr.registration.group/po/28683-golosovoy-pomoshchnik-selena/"
+      ],
+      "website_url": "https://www.it-spectrum.tech/",
+      "contact_url": "https://www.it-spectrum.tech/",
+      "business_email": "cto@it-spectrum.tech",
+      "qualification_note": "Для пилота уточнить телефонию, язык звонков и долю обращений, которые разрешено закрыть автоматически.",
+      "catalog_solutions": [
+        {
+          "id": "s3",
+          "name": "Selena (система голосового помощника)",
+          "listed_provider": "Айти Спектр, ООО",
+          "task": "Обработка звонков на горячей линии и подключение бота к контакт-центру.",
+          "industries": [
+            "фитнес",
+            "банки",
+            "услуги",
+            "медицина"
+          ],
+          "delivery": "Внедрение и интеграция",
+          "usage_in_catalog": "«Солярис», «Железо».",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m3-fitness",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Фитнес-центр «Железо»",
+          "author": "Михаил Сергеев, директор",
+          "project": "Голосовой сценарий для фитнес-центра",
+          "summary": "Заказчик сообщил, что команда учла правки к сценарию. По его оценке, согласование, проверка и внедрение версии занимали до часа.",
+          "attribution": "отзыв об услуге",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://www.it-spectrum.tech/",
+          "date_kind": null
+        },
+        {
+          "id": "m3-contact-center",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Контакт-центр «Солярис»",
+          "author": "Анна Колесникова, руководитель контакт-центра",
+          "project": "Голосовой помощник",
+          "summary": "Руководитель пишет, что помощник решил поставленные бизнес-задачи и у центра появились сценарии для продолжения работы. Повтор текста на странице учтён один раз.",
+          "attribution": "отзыв об услуге",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://www.it-spectrum.tech/",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Согласование, тестирование и внедрение версии",
+          "value": 1,
+          "relation": "≤",
+          "unit": "час",
+          "scope": "Только сценарий фитнес-центра «Железо», оценка директора. Дата не указана.",
+          "publisher": "Сайт исполнителя, отзыв клиента",
+          "source_url": "https://www.it-spectrum.tech/"
+        }
+      ],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 2,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m4",
+      "name": "АТИСС",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Промышленная автоматизация",
+      "task": "Запрограммировать контроллеры и модернизировать систему управления производственной линией.",
+      "skills": [
+        "АСУ ТП",
+        "ПЛК",
+        "SCADA",
+        "промышленные контроллеры",
+        "пусконаладка",
+        "ASTRA IDE"
+      ],
+      "industries": [
+        "промышленность",
+        "энергетика",
+        "нефтегаз"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://atiss.ru/",
+        "https://static.tildacdn.com/tild6433-3037-4964-a165-663266363962/__032022_001.png"
+      ],
+      "website_url": "https://atiss.ru/",
+      "contact_url": "https://atiss.ru/",
+      "business_email": "sales@gk-atiss.ru",
+      "business_email_source": "https://atiss.ru/",
+      "qualification_note": "В продуктовых карточках указано АО «АТИСС». Письма заказчиков адресованы ООО «АТИСС» той же группы. Для договора уточнить юрлицо.",
+      "catalog_solutions": [
+        {
+          "id": "s4",
+          "name": "ATISS Application FB (библиотеки ПО ПЛК)",
+          "listed_provider": "АТИСС, АО",
+          "task": "Библиотеки функций для промышленных контроллеров и операторских рабочих мест.",
+          "industries": [
+            "энергетика",
+            "нефтегаз",
+            "химическая промышленность"
+          ],
+          "delivery": "ПО в составе проекта автоматизации",
+          "usage_in_catalog": "Использование в проектах АТИСС без названия объекта.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "id": "s5",
+          "name": "ASTRA IDE",
+          "listed_provider": "АТИСС, АО",
+          "task": "Настройка и программирование контроллеров REGUL и AstraRegul.",
+          "industries": [
+            "энергетика",
+            "нефтегаз",
+            "промышленность"
+          ],
+          "delivery": "Лицензируемая среда разработки",
+          "usage_in_catalog": "В каталоге упомянуты проекты интеграции ПЛК без названия заказчика.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m4-mill",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ООО «Абинский ЭлектроМеталлургический завод»",
+          "author": "Заместитель главного электрика по автоматике",
+          "project": "Модернизация системы L1 стана 350",
+          "summary": "Завод описал переход на новую систему с короткими остановками производства и рекомендовал подрядчика. Письмо адресовано ООО «АТИСС».",
+          "attribution": "другая компания группы",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Скан письма на сайте группы АТИСС",
+          "source_url": "https://static.tildacdn.com/tild6433-3037-4964-a165-663266363962/__032022_001.png",
+          "date_kind": null
+        },
+        {
+          "id": "m4-lanit",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "АО «ЛАНИТ»",
+          "author": "Управляющий директор",
+          "project": "Расширение АСУ ТП на месторождении «Новое»",
+          "summary": "Заказчик положительно оценил качество работ и оперативность команды при проектировании, монтаже и пусконаладке. Адресат письма — ООО «АТИСС».",
+          "attribution": "другая компания группы",
+          "date": "2021-03-24",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Скан письма на сайте группы АТИСС",
+          "source_url": "https://static.tildacdn.com/tild6665-3431-4335-b733-396536323037/___2.png",
+          "date_kind": "Дата отзыва или письма"
+        }
+      ],
+      "metrics": [],
+      "primary_group": "Промышленность и энергетика",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 2,
+        "organization_reviews": 2,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m5",
+      "name": "ВИНАВТО",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Транспортная телематика",
+      "task": "Отслеживать автопарк по ГЛОНАСС/GPS и получать телеметрию со спецтехники.",
+      "skills": [
+        "мониторинг транспорта",
+        "ГЛОНАСС",
+        "GPS",
+        "телематика",
+        "спецтехника"
+      ],
+      "industries": [
+        "логистика",
+        "сельское хозяйство",
+        "ЖКХ"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "website_url": null,
+      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "business_email": null,
+      "qualification_note": "Именной кейс СМП «Автопарк» и сайт разработчика требуют подтверждения у АЦРКК.",
+      "catalog_solutions": [
+        {
+          "id": "s6",
+          "name": "СМП «Автопарк» (Система телематики)",
+          "listed_provider": "ВИНАВТО, ООО",
+          "task": "Спутниковое наблюдение за транспортом и параметрами работы техники.",
+          "industries": [
+            "логистика",
+            "сельское хозяйство",
+            "ЖКХ"
+          ],
+          "delivery": "Облачный сервис с бортовым оборудованием",
+          "usage_in_catalog": null,
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [],
+      "metrics": [],
+      "primary_group": "Транспорт и видеоаналитика",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m6",
+      "name": "Краснодаргражданпроект",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Проектирование зданий",
+      "task": "Создать BIM-модель здания с архитектурой, конструкциями и инженерными сетями.",
+      "skills": [
+        "BIM",
+        "ТИМ",
+        "информационное моделирование",
+        "параметрические модели",
+        "инженерные сети"
+      ],
+      "industries": [
+        "строительство",
+        "девелопмент",
+        "госсектор"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://krgp.ru/about",
+        "https://itim.krgp.ru/project/3"
+      ],
+      "website_url": "https://krgp.ru/",
+      "contact_url": "https://krgp.ru/",
+      "business_email": "krgp@krgp.ru",
+      "business_email_source": "https://krgp.ru/contacts",
+      "qualification_note": "Кейс школы опубликован ООО «Институт ТИМ», которое входит в ГК KRGP вместе с АО «Краснодаргражданпроект».",
+      "catalog_solutions": [
+        {
+          "id": "s7",
+          "name": "Модули параметрического BIM-проектирования",
+          "listed_provider": "Краснодаргражданпроект, АО ТИЖГП (Институт ТИМ)",
+          "task": "Построение цифровых моделей зданий и подготовка проектной документации.",
+          "industries": [
+            "строительство",
+            "девелопмент"
+          ],
+          "delivery": "BIM-модели в составе проекта",
+          "usage_in_catalog": "Бассейн в станице Староминской, детсад в Туапсе, школа на 1 550 мест.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m6-school",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": null,
+          "author": null,
+          "project": "Школа на 1 550 мест в Краснодаре",
+          "summary": "Институт ТИМ описал проектирование конструкций и инженерных сетей в BIM, включая согласование вариантов фасада с заказчиком.",
+          "attribution": "кейс группы компаний",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Институт ТИМ, группа KRGP",
+          "source_url": "https://itim.krgp.ru/project/3",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Проектная вместимость школы",
+          "value": 1550,
+          "relation": "=",
+          "unit": "мест",
+          "scope": "Школа в Краснодаре, объект из BIM-портфолио Института ТИМ.",
+          "publisher": "Институт ТИМ, группа KRGP",
+          "source_url": "https://itim.krgp.ru/project/3"
+        }
+      ],
+      "primary_group": "Строительство и ЖКХ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m7",
+      "name": "КТМ Групп",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Инженерные системы",
+      "task": "Автоматизировать освещение и инженерное оборудование здания, собрать щиты управления.",
+      "skills": [
+        "умный дом",
+        "BIM",
+        "DALI",
+        "Modbus",
+        "коммутация",
+        "Smart KTM",
+        "диспетчеризация"
+      ],
+      "industries": [
+        "строительство",
+        "промышленность",
+        "недвижимость"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://ktm-gr.ru/home"
+      ],
+      "website_url": "https://ktm-gr.ru/",
+      "contact_url": "https://ktm-gr.ru/",
+      "business_email": null,
+      "qualification_note": "Отзывы о монтаже жилья относятся к этому типу работ. Для серверного ПО запросить референс у владельца инфраструктуры.",
+      "catalog_solutions": [
+        {
+          "id": "s8",
+          "name": "Управляющее ПО для серверного оборудования",
+          "listed_provider": "КТМ Групп, ООО",
+          "task": "Удалённое управление физическими серверами и контроль состояния оборудования.",
+          "industries": [
+            "ЦОД",
+            "системная интеграция"
+          ],
+          "delivery": "Установка ПО в инфраструктуре заказчика",
+          "usage_in_catalog": null,
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "id": "digi-1618-gateways",
+          "name": "Шлюзы автоматизации DALI и Modbus",
+          "listed_provider": "ООО «КТМ ГРУПП»",
+          "task": "Связь оборудования через DALI и Modbus.",
+          "industries": [
+            "Автоматизация инженерных систем"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1618-relays",
+          "name": "Релейные модули автоматизации",
+          "listed_provider": "ООО «КТМ ГРУПП»",
+          "task": "Коммутация нагрузок в инженерных системах.",
+          "industries": [
+            "Автоматизация инженерных систем"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1618-interfaces",
+          "name": "Модуль входов и универсальный ИК-интерфейс",
+          "listed_provider": "ООО «КТМ ГРУПП»",
+          "task": "Подключение входных датчиков и управление ИК-устройствами.",
+          "industries": [
+            "Автоматизация инженерных систем"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1618-leaks",
+          "name": "Датчики протечки воды",
+          "listed_provider": "ООО «КТМ ГРУПП»",
+          "task": "Обнаружение протечек проводными и беспроводными датчиками.",
+          "industries": [
+            "Автоматизация инженерных систем",
+            "строительство"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1618-android",
+          "name": "Smart KTM — серверное и клиентское ПО",
+          "listed_provider": "ООО «КТМ ГРУПП»",
+          "task": "Управление инженерными устройствами через сервер и Android-клиент.",
+          "industries": [
+            "Автоматизация инженерных систем"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m7-flat",
+          "type": "user_review",
+          "type_label": "Отзыв пользователя или частного клиента",
+          "customer": null,
+          "author": "Алексей Старченко, заказчик",
+          "project": "Автоматизация квартиры",
+          "summary": "Автор описал управление отоплением, освещением и другими системами с телефона и отметил помощь подрядчика после монтажа.",
+          "attribution": "частный заказ",
+          "date": "2025-07-04",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/ktm_group/226798273090/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m7-panels",
+          "type": "user_review",
+          "type_label": "Отзыв пользователя или частного клиента",
+          "customer": null,
+          "author": "Андрей Я., заказчик",
+          "project": "Сборка щитов по проекту",
+          "summary": "Автор сообщил, что подрядчик скорректировал проект, собрал шкафы в срок и передал их на отправку. Организация заказчика в отзыве не названа.",
+          "attribution": "заказ оборудования",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/ktm_group/226798273090/reviews/",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Средняя оценка карточки организации",
+          "value": 4.5,
+          "relation": "=",
+          "unit": "балла из 5",
+          "scope": "Все темы карточки, включая монтажные работы.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/ktm_group/226798273090/reviews/"
+        },
+        {
+          "label": "Оценки карточки организации",
+          "value": 39,
+          "relation": "=",
+          "unit": "оценок",
+          "scope": "Тот же профиль КТМ. Сюда входят оценки без текста.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/ktm_group/226798273090/reviews/"
+        },
+        {
+          "label": "Текстовые отзывы карточки",
+          "value": 17,
+          "relation": "=",
+          "unit": "отзывов",
+          "scope": "Все темы отзывов на момент просмотра.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/ktm_group/226798273090/reviews/"
+        }
+      ],
+      "primary_group": "Строительство и ЖКХ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 6,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 2,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m8",
+      "name": "НПП «МВС»",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        },
+        {
+          "section": "Учредители Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Видеоаналитика",
+      "task": "Организовать видеоаналитику и автоматизированный контроль дорожного движения.",
+      "skills": [
+        "видеонаблюдение",
+        "компьютерное зрение",
+        "безопасность дорожного движения",
+        "экзаменационный класс"
+      ],
+      "industries": [
+        "транспорт",
+        "госсектор",
+        "обучение вождению"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://npp-mvs.ru/projects/"
+      ],
+      "website_url": "https://npp-mvs.ru/",
+      "contact_url": "https://npp-mvs.ru/",
+      "business_email": "ooomvs@rambler.ru",
+      "qualification_note": "Для подбора уточнить тип объекта, оборудование и назначение видеопотока.",
+      "catalog_solutions": [
+        {
+          "id": "s9",
+          "name": "АПК «Безопасный город» и Видеоаналитика",
+          "listed_provider": "НПП «МВС», ООО",
+          "task": "Обработка видеопотока и объединение данных для городских служб.",
+          "industries": [
+            "муниципальное управление",
+            "транспорт",
+            "промышленность"
+          ],
+          "delivery": "Аппаратно-программный комплекс",
+          "usage_in_catalog": "Каталог связывает оборудование предприятия с мероприятиями в Сочи. Конкретный модуль не указан.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "id": "digi-1619-exam",
+          "name": "Экзамен-класс",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Подготовка водителей и проведение теоретического экзамена.",
+          "industries": [
+            "Транспорт",
+            "обучение"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-virage1",
+          "name": "Вираж-1",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Автоматизация учебного автодрома.",
+          "industries": [
+            "Транспорт",
+            "обучение"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-virage2a",
+          "name": "Вираж-2А",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Поддержка этапа практического экзамена по вождению.",
+          "industries": [
+            "Транспорт",
+            "обучение"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-virage2p",
+          "name": "Вираж-2П",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Цифровое рабочее место инспектора.",
+          "industries": [
+            "Транспорт",
+            "безопасность"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-dozor",
+          "name": "Дозор",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Проверка подлинности документов.",
+          "industries": [
+            "Безопасность"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-checkpoint",
+          "name": "Передвижной КПМ «Рубеж ЮГ»",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Мобильный контрольный пункт.",
+          "industries": [
+            "Безопасность"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-mobile",
+          "name": "Мобильный пост «Рубеж-Юг»",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Мобильный пост для работы с данными о транспорте.",
+          "industries": [
+            "Безопасность"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1619-station",
+          "name": "Опорный пункт «Рубеж-Юг»",
+          "listed_provider": "ООО «НПП «МВС»",
+          "task": "Стационарный опорный пункт.",
+          "industries": [
+            "Безопасность"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m8-sochi",
+          "type": "directory_case",
+          "type_label": "Опыт по данным АЦРКК",
+          "customer": null,
+          "author": null,
+          "project": "Применение оборудования в Сочи",
+          "summary": "АЦРКК указывает на применение оборудования предприятия при подготовке и проведении Олимпийских и Паралимпийских игр. Модель оборудования и оценка заказчика не приведены.",
+          "attribution": "упоминание на витрине",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "date_kind": null
+        }
+      ],
+      "metrics": [],
+      "primary_group": "Транспорт и видеоаналитика",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 9,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m9",
+      "name": "ПКИ",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Зарядная инфраструктура",
+      "task": "Подключить зарядные станции к единому сервису с тарифами, платежами и мобильным приложением.",
+      "skills": [
+        "ЭЗС",
+        "зарядные станции",
+        "биллинг",
+        "Электро Порт",
+        "мобильное приложение"
+      ],
+      "industries": [
+        "энергетика",
+        "транспорт",
+        "парковки"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://www.dataprovider.ru/ezs-service/",
+        "https://www.nesk.ru/upload/%D0%93%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9_%D0%BE%D1%82%D1%87%D0%B5%D1%82_2024_%D0%BD%D0%B0_%D1%81%D0%B0%D0%B9%D1%82.pdf#page=45"
+      ],
+      "website_url": "https://www.dataprovider.ru/",
+      "contact_url": "https://www.dataprovider.ru/",
+      "business_email": "office@dataprovider.ru",
+      "qualification_note": "Число пользователей относится к приложению за конкретный год. Совместимость с моделями станций уточняется под проект.",
+      "catalog_solutions": [
+        {
+          "id": "s10",
+          "name": "ПО для электрозарядных станций",
+          "listed_provider": "ПКИ, ООО",
+          "task": "Управление зарядными сессиями, тарифами и состоянием станций.",
+          "industries": [
+            "зарядная инфраструктура",
+            "парковки",
+            "транспорт"
+          ],
+          "delivery": "Сервис с веб-панелью и приложением",
+          "usage_in_catalog": "Сервис и приложение «Электро Порт».",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m9-nesk",
+          "type": "customer_case",
+          "type_label": "Отчёт заказчика об эксплуатации",
+          "customer": "АО «НЭСК»",
+          "author": null,
+          "project": "Сеть ЭЗС и приложение «Электро Порт»",
+          "summary": "НЭСК в годовом отчёте описывает совместное с ПКИ создание серверов управления и приложения. В 2024 году число зарегистрированных пользователей приложения достигло 23 088.",
+          "attribution": "отчётный год",
+          "date": "2024",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Годовой отчёт АО «НЭСК» за 2024 год",
+          "source_url": "https://www.nesk.ru/upload/%D0%93%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9_%D0%BE%D1%82%D1%87%D0%B5%D1%82_2024_%D0%BD%D0%B0_%D1%81%D0%B0%D0%B9%D1%82.pdf#page=45",
+          "date_kind": "Отчётный год"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Зарегистрированные пользователи «Электро Порт»",
+          "value": 23088,
+          "relation": "=",
+          "unit": "пользователей",
+          "scope": "По итогам 2024 года. Совместное приложение НЭСК и ПКИ.",
+          "publisher": "Годовой отчёт заказчика",
+          "source_url": "https://www.nesk.ru/upload/%D0%93%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9_%D0%BE%D1%82%D1%87%D0%B5%D1%82_2024_%D0%BD%D0%B0_%D1%81%D0%B0%D0%B9%D1%82.pdf#page=45"
+        }
+      ],
+      "primary_group": "Промышленность и энергетика",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m10",
+      "name": "Портал-Юг",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Учёт и документооборот",
+      "task": "Перевести согласование договоров, учёт товаров и работу подразделений в 1С.",
+      "skills": [
+        "1С",
+        "ERP",
+        "ЭДО",
+        "учёт договоров",
+        "закупки",
+        "номенклатура",
+        "интеграция"
+      ],
+      "industries": [
+        "торговля",
+        "строительство",
+        "промышленность",
+        "госсектор"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://v8.1c.ru/partner/9532/",
+        "https://solutions.1c.ru/projects/1469420/",
+        "https://solutions.1c.ru/projects/1455220/"
+      ],
+      "website_url": "https://portal-yug.ru/",
+      "contact_url": "https://portal-yug.ru/",
+      "business_email": "mail_1c@portal-yug.ru",
+      "business_email_source": "https://consulting.1c.ru/partners/14493.html",
+      "qualification_note": "Для сверки коммерческих предложений отдельно проверить извлечение строк и работу с заменами артикулов.",
+      "catalog_solutions": [
+        {
+          "id": "s11",
+          "name": "Отраслевые конфигурации платформы 1С",
+          "listed_provider": "Портал-Юг, ООО",
+          "task": "Настройка и доработка 1С под отраслевой учёт и процессы предприятия.",
+          "industries": [
+            "торговля",
+            "строительство",
+            "госсектор",
+            "промышленность"
+          ],
+          "delivery": "Лицензирование, облачный сервис или внедрение",
+          "usage_in_catalog": null,
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m10-stroytrans",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ООО «СТРОЙТРАНС»",
+          "author": null,
+          "project": "Учёт документов в 1С",
+          "summary": "Заказчик сообщает о запуске 30 августа 2024 года и работе 12 сотрудников. Упоминает трудности при внедрении и положительно оценивает итог и дальнейшее сопровождение.",
+          "attribution": "дата запуска",
+          "date": "2024-08-30",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Фирма «1С», раздел отзыва клиента",
+          "source_url": "https://solutions.1c.ru/projects/1469420/",
+          "date_kind": "Ввод в эксплуатацию"
+        },
+        {
+          "id": "m10-soyuz",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "АО «СОЮЗ-М»",
+          "author": null,
+          "project": "Договоры и поручения в 1С",
+          "summary": "Заказчик описывает запуск доработок в мае 2026 года для одного пользователя, настройку почты и консультации. Упоминает сложности и желание продолжить сотрудничество.",
+          "attribution": "месяц ввода в эксплуатацию",
+          "date": "2026-05",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Фирма «1С», раздел отзыва клиента",
+          "source_url": "https://solutions.1c.ru/projects/1455220/",
+          "date_kind": "Ввод в эксплуатацию"
+        },
+        {
+          "id": "m10-print",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": "АО «Краснодарбланкиздат»",
+          "author": null,
+          "project": "Управление заказами полиграфического предприятия",
+          "summary": "В кейсе 1С указаны ускорение обработки заказов на 7% и сокращение трудозатрат подразделений на 15% после внедрения 1С для полиграфии.",
+          "attribution": "проектные показатели",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Фирма «1С», кейс партнёра",
+          "source_url": "https://v8.1c.ru/metod/cases/kak-ao-krasnodarblankizdat-otkazalsya-ot-individualnoj-razrabotki-v-polzu-avtomatizacii-i-povysil-proizvoditelnost.htm",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Опубликованные внедрения в профиле партнёра 1С",
+          "value": 11617,
+          "relation": "=",
+          "unit": "внедрений",
+          "scope": "Карточка партнёра № 9532 на 11.12.2026, все направления в профиле.",
+          "publisher": "Фирма «1С»",
+          "source_url": "https://v8.1c.ru/partner/9532/"
+        },
+        {
+          "label": "Опубликованные отзывы в профиле партнёра 1С",
+          "value": 5990,
+          "relation": "=",
+          "unit": "отзывов",
+          "scope": "Карточка партнёра № 9532 на 11.12.2026, все направления в профиле.",
+          "publisher": "Фирма «1С»",
+          "source_url": "https://v8.1c.ru/partner/9532/"
+        },
+        {
+          "label": "Отзывы о 1С:ERP в рамках ЦКЕРП",
+          "value": 20,
+          "relation": "=",
+          "unit": "отзывов",
+          "scope": "В той же карточке № 9532, подмножество по направлению ERP.",
+          "publisher": "Фирма «1С»",
+          "source_url": "https://v8.1c.ru/partner/9532/"
+        },
+        {
+          "label": "Пользователи в проекте «СТРОЙТРАНС»",
+          "value": 12,
+          "relation": "=",
+          "unit": "сотрудников",
+          "scope": "1С:Документооборот. Запуск в августе 2024 года, число из отзыва.",
+          "publisher": "Заказчик на площадке 1С",
+          "source_url": "https://solutions.1c.ru/projects/1469420/"
+        },
+        {
+          "label": "Ускорение обработки заказов",
+          "value": 7,
+          "relation": "=",
+          "unit": "%",
+          "scope": "Только проект АО «Краснодарбланкиздат» с 1С для полиграфии.",
+          "publisher": "Фирма «1С», кейс партнёра",
+          "source_url": "https://v8.1c.ru/metod/cases/kak-ao-krasnodarblankizdat-otkazalsya-ot-individualnoj-razrabotki-v-polzu-avtomatizacii-i-povysil-proizvoditelnost.htm"
+        }
+      ],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 2,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m11",
+      "name": "Пятый Элемент",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Прикладной ИИ",
+      "task": "Создать ассистента, который находит варианты в базе знаний и формирует персональные рекомендации.",
+      "skills": [
+        "RAG",
+        "LLM",
+        "рекомендательные системы",
+        "семантический поиск",
+        "CRM",
+        "ИИ-ассистент",
+        "геймификация HR"
+      ],
+      "industries": [
+        "финансы",
+        "корпоративные сервисы",
+        "HR",
+        "ритейл"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://5-element.tech/cases/AIMessenger",
+        "https://5-element.tech/cases/AISupport",
+        "https://novorossiysk.tpprf.ru/ru/news/615318/"
+      ],
+      "website_url": "https://5-element.tech/",
+      "contact_url": "https://5-element.tech/",
+      "business_email": "info@5-element.tech",
+      "qualification_note": "В кейсе подбора продуктов указаны локальные модели. Конкретную российскую модель для хакатона нужно подтвердить.",
+      "catalog_solutions": [
+        {
+          "id": "s12",
+          "name": "Платформа игровой корпоративной валюты",
+          "listed_provider": "Пятый Элемент, ООО",
+          "task": "Поощрение персонала с помощью внутренней игровой валюты.",
+          "industries": [
+            "HR",
+            "ритейл",
+            "промышленность",
+            "финансы"
+          ],
+          "delivery": "Веб-сервис или установка у заказчика",
+          "usage_in_catalog": "В каталоге указаны Antara и «Водокомфорт».",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m11-rag",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": "Сбер и Альфа-Банк по данным исполнителя",
+          "author": null,
+          "project": "RAG-ассистент для подбора финансового продукта",
+          "summary": "Исполнитель описывает подбор по клиентской истории, интеграцию с CRM и локальное развёртывание LLM. Он сообщает о сокращении времени подбора на 60%. Название модели в кейсе не указано.",
+          "attribution": "самооценка исполнителя",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://5-element.tech/cases/AIMessenger",
+          "date_kind": null
+        },
+        {
+          "id": "m11-support",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": null,
+          "author": null,
+          "project": "Ассистент поддержки розничного банка",
+          "summary": "Исполнитель описал ответы со ссылками на регламенты и создание заявок по запросу клиента. Банк в кейсе не назван.",
+          "attribution": "клиент анонимизирован",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://5-element.tech/cases/AISupport",
+          "date_kind": null
+        },
+        {
+          "id": "m11-hr",
+          "type": "directory_case",
+          "type_label": "Опыт по данным АЦРКК",
+          "customer": "Antara и «Водокомфорт» по данным каталога",
+          "author": null,
+          "project": "Игровая валюта для мотивации сотрудников",
+          "summary": "Компании приведены в карточке HR-платформы как примеры внедрений. Числа и клиентская оценка в карточке отсутствуют.",
+          "attribution": "упоминание на витрине",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "date_kind": null
+        },
+        {
+          "id": "m11-lanit",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ООО «ЛАНИТ ЭКСПЕРТИЗА»",
+          "author": "Генеральный директор",
+          "project": "Подбор и сопровождение команд корпоративной разработки",
+          "summary": "Заказчик сообщает о сотрудничестве свыше шести лет, положительно оценивает отбор специалистов и возможность менять состав команды без срыва релизов.",
+          "attribution": "письмо о работах",
+          "date": "2026-08-14",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Скан подписанного письма на сайте исполнителя",
+          "source_url": "https://www.5-element.tech/assets/files/LanitRecomadation-CfmEg4wA.pdf",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m11-bss",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ООО «БСС Инжиниринг»",
+          "author": "Генеральный директор",
+          "project": "Развитие систем дистанционного банковского обслуживания",
+          "summary": "В письме заказчик подтверждает выполнение задач в срок и рекомендует команду для разработки банковских и смежных корпоративных сервисов.",
+          "attribution": "письмо о работах",
+          "date": "2026-10-29",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Скан подписанного письма на сайте исполнителя",
+          "source_url": "https://5-element.tech/assets/files/BSSRecomendation-CD3NG-z2.pdf",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m11-antara",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ООО «Антара»",
+          "author": "Генеральный директор",
+          "project": "Формирование проектных команд для корпоративных заказчиков",
+          "summary": "Партнёр описал более шести лет сотрудничества, включая совместные проекты для финансового сектора, и рекомендовал команду. Письмо посвящено проектным командам.",
+          "attribution": "письмо о работах",
+          "date": "2026-07-27",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Скан подписанного письма на сайте исполнителя",
+          "source_url": "https://5-element.tech/assets/files/AntaraRecomendation-C96PtLyv.pdf",
+          "date_kind": "Дата отзыва или письма"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Сокращение времени подбора финансового продукта",
+          "value": 60,
+          "relation": "=",
+          "unit": "%",
+          "scope": "Заявлено исполнителем для банковского RAG-ассистента. Размер выборки и метод измерения не указаны.",
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://5-element.tech/cases/AIMessenger"
+        }
+      ],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 3,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 3
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m12",
+      "name": "С.К.А.Т.",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        },
+        {
+          "section": "Учредители Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Медицинское обучение и госуслуги",
+      "task": "Организовать обучение на виртуальном пациенте или автоматизировать очередь и рабочие места МФЦ.",
+      "skills": [
+        "NeuroDoc",
+        "виртуальный пациент",
+        "симуляционное обучение",
+        "МФЦ",
+        "электронная очередь",
+        "ГосКод"
+      ],
+      "industries": [
+        "медицинское образование",
+        "госсектор"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://www.skat-vending.com/NeuroDoc.php",
+        "https://www.skat-vending.com/customers.php"
+      ],
+      "website_url": "https://www.skat-vending.com/",
+      "contact_url": "https://www.skat-vending.com/",
+      "business_email": null,
+      "qualification_note": "Для медицинского ТЗ уточнить, нужен ли тренажёр или система учёта. Материалы по МФЦ относятся к другой линейке.",
+      "catalog_solutions": [
+        {
+          "id": "s13",
+          "name": "NeuroDoc (медицинская образовательная платформа на базе ИИ)",
+          "listed_provider": "С.К.А.Т, ООО",
+          "task": "Тренировка клинического мышления студентов на виртуальных пациентах.",
+          "industries": [
+            "медицинское образование"
+          ],
+          "delivery": "Веб-платформа по годовой лицензии",
+          "usage_in_catalog": null,
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "id": "digi-1613-sport",
+          "name": "Олимпийские резервы",
+          "listed_provider": "ООО «С.К.А.Т»",
+          "task": "Поддержка проведения спортивных соревнований.",
+          "industries": [],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1613-mfc",
+          "name": "АИС МФЦ-ГосКод",
+          "listed_provider": "ООО «С.К.А.Т»",
+          "task": "Автоматизация работы многофункционального центра.",
+          "industries": [
+            "Государственные услуги"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1613-quality",
+          "name": "ГосКод-КАЧЕСТВО",
+          "listed_provider": "ООО «С.К.А.Т»",
+          "task": "Сбор отзывов посетителей о предоставлении услуг.",
+          "industries": [],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1613-operator",
+          "name": "ТАБЛО ОПЕРАТОРА",
+          "listed_provider": "ООО «С.К.А.Т»",
+          "task": "Табло для обслуживания очереди.",
+          "industries": [],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1613-infoprint",
+          "name": "ГосКод-ИНФОПРИНТ",
+          "listed_provider": "ООО «С.К.А.Т»",
+          "task": "Поиск информации и печать документов в киоске.",
+          "industries": [],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-1613-graph",
+          "name": "Социальный Граф",
+          "listed_provider": "ООО «С.К.А.Т»",
+          "task": "Управление проектами.",
+          "industries": [
+            "Управление проектами"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m12-mfc",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": "Краснодарский городской МФЦ",
+          "author": null,
+          "project": "Рабочие места и электронная очередь МФЦ",
+          "summary": "Разработчик сообщает о поставке комплексов для 150 рабочих мест в трёх МФЦ и создании дополнительных программ для заказчика.",
+          "attribution": "кейс исполнителя",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя, перечень заказчиков",
+          "source_url": "https://www.skat-vending.com/customers.php",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Автоматизированные рабочие места городского МФЦ",
+          "value": 150,
+          "relation": "=",
+          "unit": "рабочих мест",
+          "scope": "Поставка в три краснодарских МФЦ по перечню заказчиков разработчика.",
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://www.skat-vending.com/customers.php"
+        }
+      ],
+      "primary_group": "Образование и медицина",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 7,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m13",
+      "name": "Электротайм",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Энергетическая диспетчеризация",
+      "task": "Собирать телеметрию энергосети и показывать диспетчеру состояние объектов.",
+      "skills": [
+        "SCADA",
+        "энергосети",
+        "диспетчеризация",
+        "телеметрия"
+      ],
+      "industries": [
+        "энергетика",
+        "промышленность"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "website_url": null,
+      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "business_email": null,
+      "qualification_note": "Именной проект по SCADA и контакт разработчика требуют подтверждения у АЦРКК.",
+      "catalog_solutions": [
+        {
+          "id": "s14",
+          "name": "SCADA-системы мониторинга энергосетей",
+          "listed_provider": "ЭЛЕКТРОТАЙМ, ООО",
+          "task": "Сбор данных и диспетчерское управление объектами электросети.",
+          "industries": [
+            "энергетика",
+            "промышленность"
+          ],
+          "delivery": "Внедрение в инфраструктуре заказчика",
+          "usage_in_catalog": null,
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [],
+      "metrics": [],
+      "primary_group": "Промышленность и энергетика",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m15",
+      "name": "ConvertMe",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Веб-разработка и маркетинг",
+      "task": "Разработать клиентский сайт или интерфейс, связать привлечение обращений с CRM.",
+      "skills": [
+        "веб-разработка",
+        "SPA",
+        "Битрикс24",
+        "SEO",
+        "недвижимость",
+        "AR/VR"
+      ],
+      "industries": [
+        "недвижимость",
+        "автобизнес",
+        "услуги"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://convertme.ru/"
+      ],
+      "website_url": "https://convertme.ru/",
+      "contact_url": "https://convertme.ru/",
+      "business_email": "hello@convertme.ru",
+      "business_email_source": "https://convertme.ru/",
+      "qualification_note": "АР и VR указаны в профиле АЦРКК. В разобранных отзывах описаны веб-разработка, CRM и продвижение.",
+      "catalog_solutions": [
+        {
+          "id": "s16",
+          "name": "Компоненты клиентских Single Page Applications",
+          "listed_provider": "Convertme",
+          "task": "Создание веб-интерфейсов из переиспользуемых компонентов.",
+          "industries": [
+            "недвижимость",
+            "автобизнес",
+            "услуги"
+          ],
+          "delivery": "Заказная веб-разработка",
+          "usage_in_catalog": "В каталоге указаны ГК «ТОЧНО», SPA Seasons и Expocar.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m15-tochno",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ГК «ТОЧНО»",
+          "author": null,
+          "project": "Корпоративный сайт девелопера",
+          "summary": "В отзыве заказчик отметил оперативную работу при смене команды со своей стороны и возможность развивать сайт после запуска.",
+          "attribution": "отзыв об услуге",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://convertme.ru/",
+          "date_kind": null
+        },
+        {
+          "id": "m15-magnit",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Розничная сеть «Магнит»",
+          "author": null,
+          "project": "Поисковое продвижение сайта",
+          "summary": "Заказчик отметил регулярную координацию и то, что агентство обосновывало доработки сайта и оценивало их возможный эффект.",
+          "attribution": "отзыв об услуге",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://convertme.ru/",
+          "date_kind": null
+        },
+        {
+          "id": "m15-quasar",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Автосалон «Квазар»",
+          "author": null,
+          "project": "Внедрение и сопровождение Битрикс24",
+          "summary": "По отзыву автосалона, команда согласовала требования и этапы внедрения CRM и оставалась доступной для консультаций.",
+          "attribution": "отзыв об услуге",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://convertme.ru/",
+          "date_kind": null
+        },
+        {
+          "id": "m15-4d",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Застройщик «4D»",
+          "author": null,
+          "project": "Работа по ЖК «Гранд Квартал»",
+          "summary": "Заказчик отметил соблюдение договорённостей и сроков обратной связи при работе команд из разных регионов.",
+          "attribution": "отзыв об услуге",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://convertme.ru/",
+          "date_kind": null
+        }
+      ],
+      "metrics": [],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 4,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m16",
+      "name": "Qstep",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Серверная инфраструктура",
+      "task": "Масштабировать серверы и хранилища распределённой сети или внедрить виртуализацию.",
+      "skills": [
+        "виртуализация",
+        "HCI",
+        "облако",
+        "хранилище",
+        "серверы",
+        "видеонаблюдение"
+      ],
+      "industries": [
+        "ритейл",
+        "промышленность",
+        "корпоративные сервисы"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://www.qstep.ru/",
+        "https://www.qstep.ru/kejsy/tander/"
+      ],
+      "website_url": "https://www.qstep.ru/",
+      "contact_url": "https://www.qstep.ru/",
+      "business_email": "qstep@qstep.ru",
+      "qualification_note": "Уточнить число площадок и объём хранения. Показатели проекта «Тандер» относятся к видеонаблюдению.",
+      "catalog_solutions": [
+        {
+          "id": "s17",
+          "name": "B2B платформы для управления проектами",
+          "listed_provider": "Кюстеп (Qstep), ООО",
+          "task": "Совместная работа и поддержка процессов в распределённой ИТ-среде.",
+          "industries": [
+            "ритейл",
+            "промышленность",
+            "корпоративные сервисы"
+          ],
+          "delivery": "Проектное внедрение",
+          "usage_in_catalog": "В каталоге указаны Сочи-2014 и «Тандер». Сайт Qstep описывает инфраструктурные работы.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m16-tander",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": "Тандер",
+          "author": null,
+          "project": "Хранение видео в магазинах и распределительных центрах",
+          "summary": "По отчёту Qstep, за два года установили 347 серверов. Проект охватил 82 магазина в 23 регионах и 11 распределительных центров.",
+          "attribution": "кейс исполнителя",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://www.qstep.ru/kejsy/tander/",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Серверы в проекте «Тандер»",
+          "value": 347,
+          "relation": "=",
+          "unit": "серверов",
+          "scope": "Развёртывание инфраструктуры для видеонаблюдения.",
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://www.qstep.ru/kejsy/tander/"
+        },
+        {
+          "label": "Магазины в проекте «Тандер»",
+          "value": 82,
+          "relation": "=",
+          "unit": "магазина",
+          "scope": "Кроме магазинов, в проект вошли 11 распределительных центров.",
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://www.qstep.ru/kejsy/tander/"
+        }
+      ],
+      "primary_group": "ИТ-инфраструктура и безопасность",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m17",
+      "name": "Russian Robotics",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        },
+        {
+          "section": "Учредители Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Веб-платформы и ЖКХ",
+      "task": "Разработать клиентский личный кабинет, интегрировать каталоги или построить портал для ЖКХ.",
+      "skills": [
+        "личный кабинет",
+        "интеграция каталогов",
+        "CMS",
+        "ЖКХ",
+        "веб-платформа",
+        "SEO"
+      ],
+      "industries": [
+        "ЖКХ",
+        "финансы",
+        "торговля",
+        "госсектор"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://rusrobots.ru/",
+        "https://cmsmagazine.ru/agencies/rusrobots/reviews/"
+      ],
+      "website_url": "https://rusrobots.ru/",
+      "contact_url": "https://rusrobots.ru/",
+      "business_email": "info@rusrobots.ru",
+      "business_email_source": "https://rusrobots.ru/",
+      "qualification_note": "Отзывы JetLend и «Лед-групп» относятся к веб-проектам. Для АСУ ЖКХ нужен отдельный референс.",
+      "catalog_solutions": [
+        {
+          "id": "s18",
+          "name": "АСУ «ЖКХ Платформа» и CMS-модули",
+          "listed_provider": "Рашн Роботикс, ООО",
+          "task": "Сбор данных о жилом фонде и автоматизация процессов управления недвижимостью.",
+          "industries": [
+            "ЖКХ",
+            "госсектор"
+          ],
+          "delivery": "Платформа с личными кабинетами",
+          "usage_in_catalog": null,
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m17-jetlend",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "JetLend",
+          "author": null,
+          "project": "Редизайн личного кабинета клиента",
+          "summary": "Заказчик отметил учёт специфики продукта, несколько вариантов реализации и удовлетворённость результатом.",
+          "attribution": "отзыв о проекте",
+          "date": "2022-10-27",
+          "rating": 5,
+          "rating_scale_max": 5,
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m17-fire",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ПОЖИНДУСТРИЯ",
+          "author": null,
+          "project": "Проект pznd.ru",
+          "summary": "В отзыве отмечены скорость ответов на новые задачи и предложение нескольких вариантов реализации.",
+          "attribution": "отзыв о проекте",
+          "date": "2022-10-12",
+          "rating": 5,
+          "rating_scale_max": 5,
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m17-led",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Лед-групп",
+          "author": null,
+          "project": "Интеграция интернет-каталога с каталогом поставщика",
+          "summary": "Заказчик описал создание сайта, синхронизацию большого каталога товаров и дальнейшее поисковое продвижение.",
+          "attribution": "отзыв о проекте",
+          "date": "2018-10-30",
+          "rating": 5,
+          "rating_scale_max": 5,
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m17-almaks",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "АЛМАКС-СТРОЙ",
+          "author": null,
+          "project": "Проект almaks-kr.ru",
+          "summary": "Заказчик положительно оценил оперативность и соблюдение сроков по задачам.",
+          "attribution": "отзыв о проекте",
+          "date": "2018-10-30",
+          "rating": 5,
+          "rating_scale_max": 5,
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "m17-ais",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "ООО «АИС Роботикс»",
+          "author": null,
+          "project": "SEO для aicrobotics.ru",
+          "summary": "Заказчик сообщил, что доволен работой SEO-специалистов, и рекомендовал команду.",
+          "attribution": "отзыв о проекте",
+          "date": "2017-12-05",
+          "rating": 5,
+          "rating_scale_max": 5,
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Средняя оценка опубликованных отзывов",
+          "value": 5,
+          "relation": "=",
+          "unit": "баллов из 5",
+          "scope": "Пять отзывов 2017–2022 годов о разных веб-проектах.",
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/"
+        },
+        {
+          "label": "Текстовые отзывы в профиле",
+          "value": 5,
+          "relation": "=",
+          "unit": "отзывов",
+          "scope": "Пять отзывов на площадке. Их тексты учтены в выборке.",
+          "publisher": "CMS Magazine",
+          "source_url": "https://cmsmagazine.ru/agencies/rusrobots/reviews/"
+        }
+      ],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 5,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m18",
+      "name": "Технопарк РЭП",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Радиоэлектроника",
+      "task": "Подобрать площадку и инженерную кооперацию для разработки и производства электроники.",
+      "skills": [
+        "инжиниринг",
+        "радиоэлектроника",
+        "контрактное производство",
+        "аппаратно-программные комплексы"
+      ],
+      "industries": [
+        "электроника",
+        "промышленность"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://technopark-krd.ru/"
+      ],
+      "website_url": "https://technopark-krd.ru/",
+      "contact_url": "https://technopark-krd.ru/",
+      "business_email": "info@technopark-krd.ru",
+      "business_email_source": "https://technopark-krd.ru/",
+      "qualification_note": "Технопарк описывает инфраструктуру и резидентов. Для заказа уточнить конкретного изготовителя и готовность площадки.",
+      "catalog_solutions": [],
+      "evidence": [],
+      "metrics": [
+        {
+          "label": "Потенциальные резиденты",
+          "value": 4,
+          "relation": "=",
+          "unit": "компании",
+          "scope": "Число заявлено в описании проекта технопарка. Это перспективные резиденты.",
+          "publisher": "Сайт технопарка",
+          "source_url": "https://technopark-krd.ru/"
+        }
+      ],
+      "primary_group": "Промышленность и энергетика",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 0,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m19",
+      "name": "Окос Интеллект",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Сетевое оборудование",
+      "task": "Подобрать управляемые коммутаторы и Wi-Fi для корпоративной сети.",
+      "skills": [
+        "L3",
+        "коммутатор",
+        "Wi-Fi",
+        "сетевое оборудование",
+        "ЯдрОС"
+      ],
+      "industries": [
+        "ритейл",
+        "телеком",
+        "промышленность",
+        "госсектор"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://okosint.ru/",
+        "https://tenderdata.net/contract/2231023889626000058"
+      ],
+      "website_url": "https://okosint.ru/",
+      "contact_url": "https://okosint.ru/",
+      "business_email": "info@okosint.ru",
+      "business_email_source": "https://okosint.ru/",
+      "qualification_note": "По госконтракту есть запись о приёмке. На момент проверки карточка показывала этап исполнения.",
+      "catalog_solutions": [
+        {
+          "id": "s23",
+          "name": "L3-управляемые коммутаторы с неблокируемой архитектурой и собственной операционной системой",
+          "listed_provider": "ООО «Окос Интеллект»",
+          "task": "Коммутация трафика корпоративной сети на третьем сетевом уровне.",
+          "industries": [
+            "телеком",
+            "ритейл",
+            "промышленность"
+          ],
+          "delivery": "Оборудование с собственным ПО",
+          "usage_in_catalog": "Федеральная торговая сеть без названия.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "id": "digi-3933-wifi",
+          "name": "Wi-Fi точки доступа",
+          "listed_provider": "Окос Интеллект",
+          "task": "Организация Wi-Fi на оборудовании с ОС ЯдрОС.",
+          "industries": [
+            "ИТ-инфраструктура"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m19-switch",
+          "type": "contract_in_progress",
+          "type_label": "Контракт на исполнении",
+          "customer": "ГКУ КК «Интеллектуальные технологии Кубани»",
+          "author": null,
+          "project": "Поставка коммутаторов",
+          "summary": "Договор от 20 октября 2026 года на 191 192 ₽. Указана приёмка 12 ноября 2026 года. На странице источника отображается статус исполнения.",
+          "attribution": "дата последней приёмки в источнике",
+          "date": "2026-11-12",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "TenderData по данным ЕИС",
+          "source_url": "https://tenderdata.net/contract/2231023889626000058",
+          "date_kind": "Последняя приёмка по карточке"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Цена контракта на поставку коммутаторов",
+          "value": 191192,
+          "relation": "=",
+          "unit": "₽",
+          "scope": "ГКУ «Интеллектуальные технологии Кубани», договор от 20.10.2026, стадия исполнения.",
+          "publisher": "TenderData по данным ЕИС",
+          "source_url": "https://tenderdata.net/contract/2231023889626000058"
+        }
+      ],
+      "primary_group": "ИТ-инфраструктура и безопасность",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 2,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "m20",
+      "name": "ЖилфондСервис",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://ackk-landing.layero.app/#members"
+        }
+      ],
+      "specialization": "Биллинг ЖКХ",
+      "task": "Перенести лицевые счета УК, рассчитывать квартплату и обмениваться данными с ГИС ЖКХ и 1С.",
+      "skills": [
+        "АРКУС",
+        "ЖКХ",
+        "ГИС ЖКХ",
+        "1С",
+        "квитанции",
+        "лицевые счета",
+        "биллинг"
+      ],
+      "industries": [
+        "ЖКХ",
+        "управляющие организации"
+      ],
+      "profile_sources": [
+        "https://ackk-landing.layero.app/#members",
+        "https://kuban.tpprf.ru/ru/news/578211/",
+        "https://platforms.su/platform/3476"
+      ],
+      "website_url": "https://jfservice.ru/",
+      "contact_url": "https://jfservice.ru/",
+      "business_email": "sales@jfservice.ru",
+      "business_email_source": "https://jfservice.ru/",
+      "qualification_note": "Для пилота уточнить число лицевых счетов и формат выгрузки из действующей программы.",
+      "catalog_solutions": [
+        {
+          "id": "s24",
+          "name": "ПК «АРКУС»",
+          "listed_provider": "ООО «ЖИЛФОНДСЕРВИС»",
+          "task": "Начисление коммунальных платежей, перенос данных и учёт по лицевым счетам.",
+          "industries": [
+            "ЖКХ"
+          ],
+          "delivery": "Установка, обучение и сопровождение",
+          "usage_in_catalog": "Каталог указывает охват УК, ТСЖ и ресурсоснабжающих организаций.",
+          "source": "Каталог АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "m20-arcus",
+          "type": "user_review",
+          "type_label": "Отзыв пользователя или частного клиента",
+          "customer": null,
+          "author": "Станислав Волков, пользователь",
+          "project": "Работа с данными в ПК «АРКУС»",
+          "summary": "Автор отметил удобство управления данными. Функциональность оценил на 4 из 5, поддержку на 5 из 5. Организацию и параметры внедрения он не указал.",
+          "attribution": "отзыв о продукте",
+          "date": "2025-07-02",
+          "rating": 4.8,
+          "rating_scale_max": 5,
+          "publisher": "Цифровой маркетплейс",
+          "source_url": "https://platforms.su/platform/3476",
+          "date_kind": "Дата отзыва или письма"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Клиенты АРКУС, указанные в каталоге",
+          "value": 1200,
+          "relation": "≥",
+          "unit": "организаций",
+          "scope": "УК, ТСЖ и ресурсоснабжающие организации. Период подсчёта не указан.",
+          "publisher": "АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions"
+        },
+        {
+          "label": "Средняя оценка АРКУС по отзыву на площадке",
+          "value": 4.8,
+          "relation": "=",
+          "unit": "балла из 5",
+          "scope": "Один пользовательский отзыв от 02.07.2025, организация автора не указана.",
+          "publisher": "Цифровой маркетплейс",
+          "source_url": "https://platforms.su/platform/3476"
+        },
+        {
+          "label": "Текстовые отзывы о ПК АРКУС на площадке",
+          "value": 1,
+          "relation": "=",
+          "unit": "отзыв",
+          "scope": "Размер выборки на странице продукта.",
+          "publisher": "Цифровой маркетплейс",
+          "source_url": "https://platforms.su/platform/3476"
+        },
+        {
+          "label": "Регионы присутствия по сообщению ТПП",
+          "value": 50,
+          "relation": ">",
+          "unit": "регионов",
+          "scope": "География сотрудничества компании с организациями ЖКХ.",
+          "publisher": "ТПП Краснодарского края",
+          "source_url": "https://kuban.tpprf.ru/ru/news/578211/"
+        }
+      ],
+      "primary_group": "Строительство и ЖКХ",
+      "listing_category": "landing_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 1,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "dk-isa",
+      "name": "ИСА",
+      "membership_sources": [
+        {
+          "section": "Учредители Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Информационная безопасность",
+      "task": "Организовать техническую защиту информации и сопровождение инфраструктуры.",
+      "skills": [
+        "техническая защита информации",
+        "ИТ-аутсорсинг",
+        "аттестация объектов"
+      ],
+      "industries": [
+        "госсектор",
+        "корпоративные сервисы"
+      ],
+      "profile_sources": [
+        "https://digitalkuban.ru/members",
+        "https://infotecs.ru/partners/isa-ooo/",
+        "https://itprostore.ru/company/125"
+      ],
+      "website_url": "https://isoit.ru/",
+      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "business_email": null,
+      "qualification_note": "В блоке учредителей указан бренд ИСА. Перед приглашением подтвердить через АЦРКК актуальное юрлицо и контакт.",
+      "catalog_solutions": [],
+      "evidence": [],
+      "metrics": [],
+      "primary_group": "ИТ-инфраструктура и безопасность",
+      "listing_category": "directory_founder",
+      "sample_counts": {
+        "catalog_solution_cards": 0,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "dk-cortex",
+      "name": "Кортекс",
+      "membership_sources": [
+        {
+          "section": "Учредители Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Заказная разработка и ИИ",
+      "task": "Автоматизировать обработку документов, построить рекомендательную систему или платформу телемедицины.",
+      "skills": [
+        "обработка отчётов",
+        "ИИ",
+        "NLP",
+        "интеграция",
+        "телемедицина",
+        "платформы"
+      ],
+      "industries": [
+        "корпоративные сервисы",
+        "медицина",
+        "финансы",
+        "госсектор"
+      ],
+      "profile_sources": [
+        "https://digitalkuban.ru/members",
+        "https://cortex.ooo/company/",
+        "https://cortex.ooo/company/reviews/",
+        "https://russoft.org/participant/korteks/"
+      ],
+      "website_url": "https://cortex.ooo/",
+      "contact_url": "https://cortex.ooo/",
+      "business_email": "info@cortex.ooo",
+      "qualification_note": "Указан в блоке учредителей. В отзыве о файловом учёте описаны отчёты. Сверку цен и артикулов нужно проверить на образцах КП.",
+      "catalog_solutions": [
+        {
+          "id": "digi-616-sport",
+          "name": "Интегрированная платформа учёта спортивных объектов",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Учёт спортивных сооружений и подготовка отчётности.",
+          "industries": [
+            "Спорт"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-616-quattroplex",
+          "name": "Quattroplex LAB GUI",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Обработка результатов иммунофлуоресцентного анализа.",
+          "industries": [
+            "Медицина",
+            "лабораторная диагностика"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-616-genome",
+          "name": "Система секвенирования генома",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Учёт и обработка данных секвенирования.",
+          "industries": [
+            "Медицина",
+            "биотехнологии"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-616-vascular",
+          "name": "Система учёта пациентов сосудистой хирургии",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Учёт пациентов сосудистого отделения.",
+          "industries": [
+            "Медицина"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-616-micro",
+          "name": "Система учёта пациентов микрохирургии",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Учёт пациентов отделения микрохирургии.",
+          "industries": [
+            "Медицина"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-616-prediction",
+          "name": "Система прогнозирования инфарктов и инсультов",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Прогнозирование риска инфаркта и инсульта.",
+          "industries": [
+            "Медицина"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        },
+        {
+          "id": "digi-616-lung",
+          "name": "Регистр рака лёгких",
+          "listed_provider": "ООО «Кортекс»",
+          "task": "Ведение регистра по онкологии лёгких.",
+          "industries": [
+            "Медицина"
+          ],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "dk-cortex-reports",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "INTELLCAM ELECTRONIC SPARE PARTS TRADING L.L.C",
+          "author": "Вадим Присяжнюк, директор",
+          "project": "Автоматизация обработки отчётов",
+          "summary": "Заказчик описал задачу обработки массива из 70 000 отчётов, соблюдение бюджета и срока, ускорение рутинной работы. Измеренное время обработки и точность не приведены.",
+          "attribution": "отзыв о проекте",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://cortex.ooo/company/reviews/",
+          "date_kind": null
+        },
+        {
+          "id": "dk-cortex-edoctor",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "eDoctor Africa",
+          "author": "Тони Смит, технический директор",
+          "project": "Платформа телемедицины",
+          "summary": "Заказчик описал веб- и мобильные приложения, платежи и видеосвязь. Отметил быстрые ответы и качество взаимодействия.",
+          "attribution": "отзыв о проекте",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://cortex.ooo/company/reviews/",
+          "date_kind": null
+        },
+        {
+          "id": "dk-cortex-bit2lend",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Bit2Lend",
+          "author": "Гильермо Солано, технический директор",
+          "project": "MVP платформы займов",
+          "summary": "Технический директор отметил соблюдение бюджета и работу команды с внешними интеграциями при сжатом сроке.",
+          "attribution": "отзыв о проекте",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://cortex.ooo/company/reviews/",
+          "date_kind": null
+        },
+        {
+          "id": "dk-cortex-bond",
+          "type": "organization_review",
+          "type_label": "Отзыв заказчика о работах",
+          "customer": "Bond Group",
+          "author": "Руководитель проекта со стороны заказчика",
+          "project": "Разработка на Solana",
+          "summary": "Заказчик отмечает поэтапную организацию работ и соблюдение бюджета. Упоминает небольшие задержки внутри проекта и продолжение сотрудничества.",
+          "attribution": "отзыв о проекте",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://cortex.ooo/company/reviews/",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Объём отчётов в постановке задачи",
+          "value": 70000,
+          "relation": "=",
+          "unit": "отчётов",
+          "scope": "INTELLCAM. Заказчик указал масштаб задачи. Число принятых системой документов не приведено.",
+          "publisher": "Сайт исполнителя, отзыв клиента",
+          "source_url": "https://cortex.ooo/company/reviews/"
+        }
+      ],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "directory_founder",
+      "sample_counts": {
+        "catalog_solution_cards": 7,
+        "organization_reviews": 4,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "dk-avanta",
+      "name": "Аванта Телеком",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Телекоммуникации",
+      "task": "Подключить интернет, публичный Wi-Fi и видеонаблюдение на объекте.",
+      "skills": [
+        "интернет",
+        "оптика",
+        "публичный Wi-Fi",
+        "видеонаблюдение"
+      ],
+      "industries": [
+        "телеком",
+        "ЖКХ",
+        "услуги"
+      ],
+      "profile_sources": [
+        "https://digitalkuban.ru/members",
+        "https://avanta-telecom.ru/"
+      ],
+      "website_url": "https://avanta-telecom.ru/",
+      "contact_url": "https://avanta-telecom.ru/",
+      "business_email": "info@avanta-telecom.ru",
+      "business_email_source": "https://avanta-telecom.ru/contacts/",
+      "qualification_note": "Покрытие проверяется по адресу. Отзывы домашних абонентов характеризуют потребительскую услугу.",
+      "catalog_solutions": [],
+      "evidence": [
+        {
+          "id": "dk-avanta-install",
+          "type": "user_review",
+          "type_label": "Отзыв пользователя или частного клиента",
+          "customer": null,
+          "author": "Рита, абонент в Краснодаре",
+          "project": "Подключение домашнего интернета",
+          "summary": "Абонент положительно оценила скорость подключения и качество монтажа. Сообщила о проблеме в личном кабинете.",
+          "attribution": "домашнее подключение",
+          "date": "2026-11-25",
+          "rating": 4.6,
+          "rating_scale_max": 5,
+          "publisher": "ДомИнтернет",
+          "source_url": "https://dominternet.ru/krasnodar/providers/avanta-telecom/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        }
+      ],
+      "metrics": [],
+      "primary_group": "ИТ-инфраструктура и безопасность",
+      "listing_category": "directory_member",
+      "sample_counts": {
+        "catalog_solution_cards": 0,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 1,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "dk-ssbs",
+      "name": "SSBS",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "ИТ-аутсорсинг",
+      "task": "Передать сопровождение ИТ, автоматизацию бизнеса и веб-разработку на аутсорсинг.",
+      "skills": [
+        "системная интеграция",
+        "автоматизация бизнеса",
+        "веб-разработка",
+        "аутсорсинг"
+      ],
+      "industries": [
+        "корпоративные сервисы"
+      ],
+      "profile_sources": [
+        "https://digitalkuban.ru/members"
+      ],
+      "website_url": "http://ssbs.ru/",
+      "contact_url": "https://ackk-landing.layero.app/#contacts",
+      "business_email": null,
+      "qualification_note": "На странице АЦРКК указан бренд SSBS. Актуальный контакт и юрлицо стоит получить у ассоциации.",
+      "catalog_solutions": [],
+      "evidence": [],
+      "metrics": [],
+      "primary_group": "ИТ-инфраструктура и безопасность",
+      "listing_category": "directory_member",
+      "sample_counts": {
+        "catalog_solution_cards": 0,
+        "organization_reviews": 0,
+        "professional_references": 0,
+        "user_reviews": 0,
+        "case_or_contract_records": 0
+      },
+      "verified_russian_llm_in_referenced_project": null
+    },
+    {
+      "id": "dk-alpa",
+      "name": "АЛЬПА",
+      "membership_sources": [
+        {
+          "section": "Члены Ассоциации",
+          "url": "https://digitalkuban.ru/members"
+        }
+      ],
+      "specialization": "Веб- и мобильная разработка",
+      "task": "Создать сервис для курьеров, веб-продукт для стартапа или мобильное приложение.",
+      "skills": [
+        "веб-сервис",
+        "мобильное приложение",
+        "MVP",
+        "автоматизация доставки",
+        "TaskelAI"
+      ],
+      "industries": [
+        "логистика",
+        "образование",
+        "медицина",
+        "торговля"
+      ],
+      "profile_sources": [
+        "https://digitalkuban.ru/members",
+        "https://alpa.studio/",
+        "https://yandex.com/maps/org/alpa/46307598296/reviews/"
+      ],
+      "website_url": "https://alpa.studio/",
+      "contact_url": "https://alpa.studio/",
+      "business_email": "hello@alpa.studio",
+      "qualification_note": "Для интеграции с российской LLM уточнить опыт команды и посмотреть пример ответа на данных заказчика.",
+      "catalog_solutions": [
+        {
+          "id": "digi-1615-taskel",
+          "name": "TaskelAI",
+          "listed_provider": "АЛЬПА",
+          "task": "Функции продукта в карточке не раскрыты.",
+          "industries": [],
+          "delivery": null,
+          "usage_in_catalog": null,
+          "source": "Digi-map на витрине АЦРКК",
+          "source_url": "https://ackk-landing.layero.app/#solutions",
+          "upstream_url": "https://www.digi-map.ru/map/"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "dk-alpa-winsee",
+          "type": "professional_reference",
+          "type_label": "Рекомендация представителя бизнеса",
+          "customer": null,
+          "author": "Константин К., участник проекта Winsee",
+          "project": "Разработка онлайн-кинотеатра Winsee",
+          "summary": "Автор описал совместную работу от подготовки ТЗ до реализации, быструю обратную связь и продолжение сотрудничества. Юрлицо заказчика не указано.",
+          "attribution": "отзыв участника проекта",
+          "date": "2024-07-01",
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/alpa/46307598296/reviews/",
+          "date_kind": "Дата отзыва или письма"
+        },
+        {
+          "id": "dk-alpa-delivery",
+          "type": "vendor_case",
+          "type_label": "Кейс исполнителя",
+          "customer": "ДАДОСТАВКА",
+          "author": null,
+          "project": "Автоматизация службы доставки",
+          "summary": "Студия указывает в портфолио веб-сервис и мобильное приложение для команды курьеров.",
+          "attribution": "кейс исполнителя",
+          "date": null,
+          "rating": null,
+          "rating_scale_max": null,
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://alpa.studio/",
+          "date_kind": null
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Выполненные проекты, заявленные студией",
+          "value": 70,
+          "relation": "≥",
+          "unit": "проектов",
+          "scope": "Оценка из портфолио АЛЬПЫ, период не указан.",
+          "publisher": "Сайт исполнителя",
+          "source_url": "https://alpa.studio/"
+        },
+        {
+          "label": "Средняя оценка карточки студии",
+          "value": 4.8,
+          "relation": "=",
+          "unit": "балла из 5",
+          "scope": "Все темы карточки студии в Краснодаре.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/alpa/46307598296/reviews/"
+        },
+        {
+          "label": "Оценки карточки студии",
+          "value": 22,
+          "relation": "=",
+          "unit": "оценки",
+          "scope": "Сюда входят оценки без текста.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/alpa/46307598296/reviews/"
+        },
+        {
+          "label": "Текстовые отзывы карточки",
+          "value": 8,
+          "relation": "=",
+          "unit": "отзывов",
+          "scope": "Все темы отзывов о студии на момент просмотра.",
+          "publisher": "Яндекс Карты",
+          "source_url": "https://yandex.com/maps/org/alpa/46307598296/reviews/"
+        }
+      ],
+      "primary_group": "Прикладное ПО и ИИ",
+      "listing_category": "directory_member",
+      "sample_counts": {
+        "catalog_solution_cards": 1,
+        "organization_reviews": 0,
+        "professional_references": 1,
+        "user_reviews": 0,
+        "case_or_contract_records": 1
+      },
+      "verified_russian_llm_in_referenced_project": null
+    }
+  ]
+}

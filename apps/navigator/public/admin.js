@@ -1,0 +1,297 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const state = { data: null };
+if (location.hostname.startsWith('admin.')) {
+  const site = new URL('/',location.origin);
+  site.hostname = location.hostname.slice('admin.'.length);
+  $('#open-site').href = site.href;
+}
+
+function esc(s) {
+  return String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+}
+
+function showAlert(el, ok, text) {
+  el.hidden = false;
+  el.className = 'alert ' + (ok ? 'alert-ok' : 'alert-err');
+  el.textContent = text;
+}
+
+async function loadAdminState() {
+  const r = await fetch('/api/admin/state');
+  if (r.status === 401) {
+    state.data = null;
+    $('#leads-list').replaceChildren();
+    $('#companies-list').replaceChildren();
+    for (const form of document.querySelectorAll('#view-app form')) form.reset();
+    $('#view-login').hidden = false;
+    $('#view-app').hidden = true;
+    return;
+  }
+  const data = await r.json();
+  state.data = data;
+  $('#view-login').hidden = true;
+  $('#view-app').hidden = false;
+
+  const yReady = data.config.yandex.configured;
+  $('#st-yandex').textContent = yReady ? 'Подключён' : 'Автономный';
+  $('#top-api-pill').textContent = yReady ? `Yandex API: ${data.config.yandex.model}` : 'Автономный режим';
+  $('#top-api-pill').className = 'pill ' + (yReady ? 'pill-ok' : 'pill-warn');
+  $('#st-leads').textContent = data.leads.length;
+  $('#tab-leads-cnt').textContent = data.leads.length;
+  $('#st-companies').textContent = data.companies.length;
+  $('#tab-comp-cnt').textContent = data.companies.length;
+  $('#st-sessions').textContent = data.activeChatSessions;
+  $('#top-meta').textContent = `Сервер запущен: ${new Date(data.startedAt).toLocaleString('ru-RU')} · База АЦРКК: ${data.companies.length} профилей`;
+
+  // Fill Yandex form
+  $('#y-key').value = '';
+  $('#y-key').placeholder = yReady ? 'Ключ сохранён' : 'Введите API-ключ';
+  $('#y-folder').value = data.config.yandex.folderId || '';
+  $('#y-model').value = data.config.yandex.model || 'deepseek-v4.1-flash';
+  $('#y-agent').value = data.config.yandex.agentId || '';
+  $('#y-prompt').value = data.config.yandex.customSystemPrompt || '';
+
+  // Fill Site form
+  $('#s-title').value = data.config.site.brandTitle || '';
+  $('#s-sub').value = data.config.site.brandSub || '';
+  $('#s-meta').value = data.config.site.brandMeta || '';
+  $('#s-welcome').value = data.config.site.welcomeTitle || '';
+  $('#s-contact').value = data.config.site.associationContact || '';
+  $('#s-tg-token').value = '';
+  $('#s-tg-token').placeholder = data.config.site.hasToken ? 'Токен сохранён' : 'Введите токен';
+  $('#s-tg-chat').value = data.config.site.telegramChatId || '';
+
+  renderLeads(data.leads);
+  renderCompanies(data.companies);
+}
+
+function renderLeads(leads) {
+  const box = $('#leads-list');
+  if (!leads.length) {
+    box.innerHTML = '<p class="card-desc">Заявок пока нет. Как только клиент отправит бриф на сайте — он появится здесь.</p>';
+    return;
+  }
+  box.innerHTML = leads.map(l => `
+    <div class="lead-item">
+      <div class="item-head">
+        <div>
+          <strong>${esc(l.leadId)}</strong> · ${esc(l.contact?.name || 'Без имени')}
+          ${l.contact?.company ? `<span class="pill">${esc(l.contact.company)}</span>` : ''}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill">${new Date(l.createdAt).toLocaleString('ru-RU')}</span>
+          <button class="btn btn-outline btn-sm" type="button" data-dl-lead="${esc(l.leadId)}">Скачать JSON</button>
+          <button class="btn btn-danger btn-sm" type="button" data-del-lead="${esc(l.leadId)}">Удалить</button>
+        </div>
+      </div>
+      <div class="meta-line">
+        <strong>Контакты:</strong> ${esc([l.contact?.phone, l.contact?.email].filter(Boolean).join(' · '))}<br>
+        <strong>Отрасль</strong> · ${esc(l.brief.business || '—')} · <strong>Системы</strong> · ${esc(l.brief.tools || '—')}<br>
+        <strong>Задача</strong> · ${esc(l.brief.problem || '—')}<br>
+        <strong>Результат</strong> · ${esc(l.brief.goal || '—')}<br>
+        <strong>Бюджет</strong> · ${esc(l.brief.budget || '—')} · <strong>Срок</strong> · ${esc(l.brief.timing || '—')}<br>
+        <strong>Почта</strong> · ${esc(({queued:'В очереди',awaiting_address:'Нет адреса исполнителя',accepted:'Принято сервером',sending:'Отправка',verify:'Требуется проверка',rejected:'Отклонено'})[l.status])}<br>
+        <strong>Выбранные подрядчики:</strong> ${esc((l.selectedCompanies||[]).map(c => c.name + ' (' + c.matchPercent + '%)').join(', ') || '—')}
+      </div>
+      <details style="margin-top:8px">
+        <summary style="cursor:pointer;font-size:12.5px;color:#5eead4">Показать данные заявки в JSON</summary>
+        <pre class="json-view">${esc(JSON.stringify(l, null, 2))}</pre>
+      </details>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('[data-dl-lead]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = leads.find(x => x.leadId === btn.dataset.dlLead);
+      if (!item) return;
+      const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = item.leadId + '.json';
+      a.click();
+    });
+  });
+
+  box.querySelectorAll('[data-del-lead]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Удалить заявку ' + btn.dataset.delLead + '?')) return;
+      await fetch('/api/admin/lead/' + encodeURIComponent(btn.dataset.delLead), { method: 'DELETE' });
+      loadAdminState();
+    });
+  });
+}
+
+function renderCompanies(companies) {
+  const box = $('#companies-list');
+  box.innerHTML = companies.map(c => `
+    <div class="company-item">
+      <div class="item-head">
+        <div>
+          <strong>${esc(c.name)}</strong> <span class="pill">${esc(c.id)}</span>
+          <span class="pill pill-ok">${esc(c.specialization)}</span>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" data-edit-co="${esc(c.id)}">Редактировать</button>
+      </div>
+      <div class="meta-line">
+        <strong>Задача:</strong> ${esc(c.task)}<br>
+        <strong>Навыки:</strong> ${esc((c.skills||[]).join(', '))}<br>
+        <strong>Отрасли:</strong> ${esc((c.industries||[]).join(', '))}
+      </div>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('[data-edit-co]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = companies.find(x => x.id === btn.dataset.editCo);
+      if (!c) return;
+      $('#comp-form-title').textContent = 'Редактирование: ' + c.name;
+      $('#co-id').value = c.id;
+      $('#co-name').value = c.name || '';
+      $('#co-spec').value = c.specialization || '';
+      $('#co-group').value = c.primary_group || 'Прикладное ПО и ИИ';
+      $('#co-site').value = c.website_url || '';
+      $('#co-task').value = c.task || '';
+      $('#co-skills').value = (c.skills || []).join(', ');
+      $('#co-ind').value = (c.industries || []).join(', ');
+      $('#co-email').value = c.business_email || '';
+      $('#co-note').value = c.qualification_note || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+// Login
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#login-err').hidden = true;
+  const r = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: $('#login-pass').value })
+  });
+  const d = await r.json();
+  if (!r.ok) return showAlert($('#login-err'), false, d.error || 'Ошибка входа');
+  $('#login-pass').value = '';
+  loadAdminState();
+});
+
+$('#btn-logout').addEventListener('click', async () => {
+  await fetch('/api/admin/logout', { method: 'POST' });
+  loadAdminState();
+});
+$('#btn-refresh').addEventListener('click', loadAdminState);
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-pane').forEach(p => p.hidden = p.id !== 'pane-' + btn.dataset.tab);
+  });
+});
+
+// Save Yandex config
+$('#yandex-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/admin/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      yandex: {
+        apiKey: $('#y-key').value,
+        folderId: $('#y-folder').value,
+        model: $('#y-model').value,
+        agentId: $('#y-agent').value,
+        customSystemPrompt: $('#y-prompt').value
+      }
+    })
+  });
+  const d = await r.json();
+  showAlert($('#yandex-msg'), r.ok, r.ok ? 'Настройки Yandex AI Studio сохранены на сервере!' : (d.error || 'Ошибка сохранения'));
+  if (r.ok) loadAdminState();
+});
+
+// Test Yandex API
+$('#btn-test-yandex').addEventListener('click', async () => {
+  showAlert($('#yandex-msg'), true, 'Отправляю тестовый запрос в Yandex AI Studio...');
+  const r = await fetch('/api/admin/test-yandex', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      apiKey: $('#y-key').value,
+      folderId: $('#y-folder').value,
+      model: $('#y-model').value,
+      agentId: $('#y-agent').value
+    })
+  });
+  const d = await r.json();
+  if (r.ok) {
+    showAlert($('#yandex-msg'), true, `Успешно (${d.latencyMs} мс, ${d.provider}): ${d.reply}`);
+  } else {
+    showAlert($('#yandex-msg'), false, `Ошибка API (${d.latencyMs || 0} мс): ${d.error}`);
+  }
+});
+
+// Save Site & Telegram
+$('#site-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/admin/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      site: {
+        brandTitle: $('#s-title').value,
+        brandSub: $('#s-sub').value,
+        brandMeta: $('#s-meta').value,
+        welcomeTitle: $('#s-welcome').value,
+        associationContact: $('#s-contact').value,
+        telegramBotToken: $('#s-tg-token').value,
+        telegramChatId: $('#s-tg-chat').value
+      }
+    })
+  });
+  const d = await r.json();
+  showAlert($('#site-msg'), r.ok, r.ok ? 'Настройки сайта и Telegram сохранены!' : (d.error || 'Ошибка'));
+  if (r.ok) loadAdminState();
+});
+
+$('#btn-test-tg').addEventListener('click', async () => {
+  const r = await fetch('/api/admin/test-telegram', { method: 'POST' });
+  const d = await r.json();
+  showAlert($('#site-msg'), r.ok, r.ok ? 'Тестовое сообщение отправлено в Telegram!' : ('Ошибка Telegram: ' + (d.error || r.status)));
+});
+
+// Save Company
+$('#company-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/admin/company', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id: $('#co-id').value || undefined,
+      name: $('#co-name').value,
+      specialization: $('#co-spec').value,
+      primary_group: $('#co-group').value,
+      website_url: $('#co-site').value,
+      task: $('#co-task').value,
+      skills: $('#co-skills').value,
+      industries: $('#co-ind').value,
+      business_email: $('#co-email').value,
+      qualification_note: $('#co-note').value
+    })
+  });
+  const d = await r.json();
+  showAlert($('#co-msg'), r.ok, r.ok ? `Сохранено! Всего компаний в базе: ${d.count}` : (d.error || 'Ошибка'));
+  if (r.ok) {
+    $('#btn-clear-co').click();
+    loadAdminState();
+  }
+});
+
+$('#btn-clear-co').addEventListener('click', () => {
+  $('#comp-form-title').textContent = 'Добавить или редактировать компанию АЦРКК';
+  $('#co-id').value = '';
+  $('#company-form').reset();
+});
+
+loadAdminState();

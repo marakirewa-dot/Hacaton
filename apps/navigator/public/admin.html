@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Админ-панель · Код внедрения АЦРКК</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-soft: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --amber: #f59e0b;
+      --radius: 14px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    /* LOGIN VIEW */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .login-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+
+    /* DASHBOARD */
+    .shell { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .topbar h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    .topbar-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .topbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 800; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(20, 184, 166, 0.14);
+      border-color: var(--primary);
+      color: #5eead4;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; }
+    .card-desc { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: #cbd5e1; }
+    .field input, .field select, .field textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+    .field textarea { resize: vertical; min-height: 110px; line-height: 1.45; }
+    .field-hint { font-size: 11.5px; color: var(--muted); }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #042f2e; }
+    .btn-primary:hover { background: #2dd4bf; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--panel-soft); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 12px;
+    }
+    .alert-ok { background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(20, 184, 166, 0.35); color: #5eead4; }
+    .alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+    .lead-item, .company-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--panel-soft);
+      color: #cbd5e1;
+    }
+    .pill-ok { background: rgba(20, 184, 166, 0.16); color: #5eead4; }
+    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .meta-line { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .meta-line strong { color: var(--text); }
+    pre.json-view {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      color: #93c5fd;
+      max-height: 280px;
+    }
+    [hidden] { display: none !important; }
+    @media (max-width: 820px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="view-login" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <div class="login-badge">Закрытый доступ</div>
+      <h1>Админ-панель АЦРКК</h1>
+      <p>Управление ключами Yandex AI Studio, системным промптом, базой компаний и входящими заявками клиентов.</p>
+      <div class="field">
+        <label for="login-pass">Пароль администратора</label>
+        <input id="login-pass" type="password" placeholder="Введите пароль" required autofocus>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Войти в панель</button>
+      <div id="login-err" class="alert alert-err" hidden></div>
+    </form>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="view-app" class="shell" hidden>
+    <header class="topbar">
+      <div>
+        <h1>Админ-панель · Код внедрения <span id="top-api-pill" class="pill pill-warn">Автономный режим</span></h1>
+        <div class="topbar-sub" id="top-meta">Загрузка состояния сервера...</div>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline btn-sm" id="open-site" href="/" target="_blank" rel="noopener">Открыть сайт ↗</a>
+        <button id="btn-refresh" class="btn btn-outline btn-sm" type="button">Обновить</button>
+        <button id="btn-logout" class="btn btn-danger btn-sm" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Статус Yandex AI Studio</div>
+        <div class="stat-val" id="st-yandex">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Заявок (лидов)</div>
+        <div class="stat-val" id="st-leads">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Компаний в базе</div>
+        <div class="stat-val" id="st-companies">24</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Диалогов за сутки</div>
+        <div class="stat-val" id="st-sessions">0</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="yandex" type="button">1. Yandex AI Studio и Промпт</button>
+      <button class="tab-btn" data-tab="leads" type="button">2. Заявки клиентов (<span id="tab-leads-cnt">0</span>)</button>
+      <button class="tab-btn" data-tab="site" type="button">3. Сайт и Telegram-уведомления</button>
+      <button class="tab-btn" data-tab="companies" type="button">4. База компаний (<span id="tab-comp-cnt">24</span>)</button>
+    </nav>
+
+    <!-- TAB 1: YANDEX AI STUDIO -->
+    <section class="tab-pane" id="pane-yandex">
+      <form id="yandex-form" class="card">
+        <h2>Подключение Yandex AI Studio API</h2>
+        <p class="card-desc">Пустое поле сохраняет текущий ключ. Для замены введите новый ключ и проверьте, что модель может заполнить бриф. Если подключение прервётся, подбор продолжится по каталогу.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="y-key">API-ключ (Api-Key сервисного аккаунта)</label>
+            <input id="y-key" type="password" placeholder="AQVN...">
+            <span class="field-hint">Сервисный аккаунт с ролью ai.languageModels.user</span>
+          </div>
+          <div class="field">
+            <label for="y-folder">Folder ID (идентификатор каталога Yandex Cloud)</label>
+            <input id="y-folder" type="text" placeholder="b1g...">
+          </div>
+          <div class="field">
+            <label for="y-model">Модель нейросети</label>
+            <select id="y-model">
+              <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
+              <option value="aliceai-llm">Alice AI LLM</option>
+              <option value="yandexgpt-5.1">YandexGPT 5.1 Pro</option>
+              <option value="qwen3-235b-a22b-fp8">Qwen 3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="y-agent">ID Агента в Agent Atelier (опционально)</label>
+            <input id="y-agent" type="text" placeholder="Оставьте пустым для прямого вызова модели">
+            <span class="field-hint">Для готового агента в опросе будут действовать его собственные инструкции.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="y-prompt">Дополнительные правила опроса при прямом вызове модели</label>
+          <textarea id="y-prompt" placeholder="При упоминании 1С уточняй конфигурацию"></textarea>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit">Сохранить настройки Yandex</button>
+          <button class="btn btn-outline" type="button" id="btn-test-yandex">Проверить подключение к API</button>
+        </div>
+        <div id="yandex-msg" class="alert" hidden></div>
+      </form>
+    </section>
+
+    <!-- TAB 2: LEADS -->
+    <section class="tab-pane" id="pane-leads" hidden>
+      <div class="card">
+        <h2>Входящие заявки клиентов (брифы)</h2>
+        <p class="card-desc">Здесь хранятся подтверждённые заявки с контактами, брифом и выбранным исполнителем. Переписка остаётся в диалоге клиента.</p>
+        <div id="leads-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SITE & TELEGRAM -->
+    <section class="tab-pane" id="pane-site" hidden>
+      <form id="site-form" class="card">
+        <h2>Оформление сайта и уведомления в Telegram</h2>
+        <p class="card-desc">Бот сообщает только номер новой заявки. Контакты и бриф доступны здесь. Чтобы отключить уведомления, очистите Chat ID.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="s-title">Название сервиса в шапке</label>
+            <input id="s-title" type="text">
+          </div>
+          <div class="field">
+            <label for="s-sub">Подзаголовок (акцент)</label>
+            <input id="s-sub" type="text">
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-meta">Описание под шапкой</label>
+          <input id="s-meta" type="text">
+        </div>
+        <div class="field">
+          <label for="s-welcome">Главный заголовок приветствия в чате</label>
+          <input id="s-welcome" type="text">
+        </div>
+        <div class="field">
+          <label for="s-contact">Контакты АЦРКК (для подвала/заявок)</label>
+          <input id="s-contact" type="text">
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+        <div class="grid-2">
+          <div class="field">
+            <label for="s-tg-token">Telegram Bot Token (от @BotFather)</label>
+            <input id="s-tg-token" type="password" placeholder="123456:ABC-DEF...">
+          </div>
+          <div class="field">
+            <label for="s-tg-chat">Telegram Chat ID (куда слать заявки)</label>
+            <input id="s-tg-chat" type="text" placeholder="-1001234567890 или 123456789">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit">Сохранить настройки сайта</button>
+          <button class="btn btn-outline" type="button" id="btn-test-tg">Отправить тест в Telegram</button>
+        </div>
+        <div id="site-msg" class="alert" hidden></div>
+      </form>
+    </section>
+
+    <!-- TAB 4: COMPANIES -->
+    <section class="tab-pane" id="pane-companies" hidden>
+      <form id="company-form" class="card">
+        <h2 id="comp-form-title">Добавить или редактировать компанию АЦРКК</h2>
+        <p class="card-desc">Изменения сохраняются в базе сервиса. В подборе участвуют профили из разделов членства АЦРКК, если их описание подтверждает подходящую услугу.</p>
+        <input id="co-id" type="hidden">
+        <div class="grid-2">
+          <div class="field">
+            <label for="co-name">Название компании *</label>
+            <input id="co-name" type="text" placeholder="ООО «Пример-Тех»" required>
+          </div>
+          <div class="field">
+            <label for="co-spec">Специализация *</label>
+            <input id="co-spec" type="text" placeholder="Прикладной ИИ / 1С / Веб-разработка">
+          </div>
+          <div class="field">
+            <label for="co-group">Основная группа</label>
+            <select id="co-group">
+              <option>Прикладное ПО и ИИ</option>
+              <option>ИТ-инфраструктура и безопасность</option>
+              <option>Промышленность и энергетика</option>
+              <option>Строительство и ЖКХ</option>
+              <option>Транспорт и видеоаналитика</option>
+              <option>Образование и медицина</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="co-site">Сайт компании</label>
+            <input id="co-site" type="url" placeholder="https://example.ru">
+          </div>
+        </div>
+        <div class="field">
+          <label for="co-task">Типовая задача, которую решает компания *</label>
+          <input id="co-task" type="text" placeholder="Создать ИИ-ассистента для продаж и интегрировать его с 1С" required>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="co-skills">Навыки / стек (через запятую)</label>
+            <input id="co-skills" type="text" placeholder="LLM, RAG, 1С, Битрикс24, Telegram">
+          </div>
+          <div class="field">
+            <label for="co-ind">Отрасли (через запятую)</label>
+            <input id="co-ind" type="text" placeholder="торговля, ритейл, услуги, медицина">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="co-email">Рабочий Email</label>
+            <input id="co-email" type="email" placeholder="info@example.ru">
+          </div>
+          <div class="field">
+            <label for="co-note">Что уточнить на созвоне (qualification_note)</label>
+            <input id="co-note" type="text" placeholder="Уточнить сроки пилота и стек моделей">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit">Сохранить компанию</button>
+          <button class="btn btn-outline" type="button" id="btn-clear-co">Сбросить форму (новая)</button>
+        </div>
+        <div id="co-msg" class="alert" hidden></div>
+      </form>
+
+      <div class="card">
+        <h2>Текущие компании в базе</h2>
+        <div id="companies-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

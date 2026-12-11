@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f37">
+  <title>Навигатор решений · Код внедрения</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/relief.jpg" as="image">
+  <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="#chat" aria-label="Код внедрения, перейти к подбору">
+      <span class="brand-symbol" aria-hidden="true"><i class="bi bi-signpost-split-fill"></i></span>
+      <span id="brand-title">Код внедрения</span>
+    </a>
+    <nav aria-label="Основная навигация">
+      <a id="nav-chat" href="#chat" aria-current="page">Подбор решения</a>
+      <a id="nav-catalog" href="#catalog">Каталог участников</a>
+    </nav>
+    <a class="association" href="https://ackk-landing.layero.app/" target="_blank" rel="noopener">АЦРКК <i class="bi bi-arrow-up-right"></i></a>
+  </div></header>
+  <main class="shell" id="content">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="region"><i class="bi bi-geo-alt"></i> Краснодарский край</div>
+      <h1 id="page-title">Навигатор решений</h1>
+      <p id="hero-text">Найдите исполнителя для задачи вашего бизнеса среди участников Ассоциации цифрового развития.</p>
+    </section>
+    <div id="chat-page" class="layout">
+      <section class="panel conversation" aria-labelledby="chat-title">
+        <header class="panel-head">
+          <div class="agent-mark" aria-hidden="true"><i class="bi bi-compass"></i></div>
+          <div><h2 id="chat-title">Помощник по подбору</h2><span class="mode" id="mode">Подключение…</span></div>
+          <button type="button" class="icon-button reset" id="new" title="Начать новый подбор" aria-label="Начать новый подбор" disabled><i class="bi bi-arrow-counterclockwise"></i></button>
+        </header>
+        <div id="chat-interior">
+          <div id="log" class="log" role="log" aria-label="Диалог" aria-live="polite">
+            <section id="welcome" class="welcome"><h3>Что хочется упростить в работе?</h3>
+              <p>Опишите, где теряете время или клиентов. Я подберу компании из каталога, соберу бриф и помогу проверить решение до оплаты.</p>
+            </section>
+            <div id="messages"></div>
+          </div>
+          <div id="choices-wrap" class="choices-wrap"><div id="choices-label" class="choice-label">Можно начать с примера</div><div id="choices" class="choices"></div></div>
+          <p id="feedback" class="feedback" role="status" hidden></p>
+          <form id="composer" class="composer">
+            <input id="source-file" type="file" accept=".txt,.md,.csv,.docx,.xlsx,.pdf,.json,.log" hidden>
+            <div class="input-shell">
+              <button type="button" class="input-tool" id="attach" title="Прочитать текст файла до 6 МБ. Поддерживаются PDF, DOCX, XLSX, TXT, CSV, MD" aria-label="Вставить текст из файла" disabled><i class="bi bi-paperclip"></i></button>
+              <textarea id="message" rows="2" maxlength="1800" aria-label="Сообщение помощнику" placeholder="Напишите о своей задаче…" disabled></textarea>
+              <button type="button" class="input-tool" id="dictate" title="Продиктовать текст" aria-label="Продиктовать текст" hidden><i class="bi bi-mic"></i></button>
+              <button type="submit" class="send" id="send" aria-label="Отправить сообщение" title="Отправить сообщение" disabled><i class="bi bi-arrow-up"></i></button>
+            </div>
+            <div class="composer-meta"><span><i class="bi bi-lock"></i> Контакты понадобятся после выбора компании</span><span class="enter-hint">Enter <i class="bi bi-arrow-return-left"></i></span></div>
+          </form>
+          <div id="results"></div>
+          <div id="handoff"></div>
+        </div>
+      </section>
+      <aside class="side" aria-label="Ход подбора">
+        <section class="panel route"><h2><i class="bi bi-signpost-split"></i> Ваш маршрут</h2>
+          <ol id="steps">
+            <li class="current"><span class="step-no">1</span><div><strong>Описание задачи</strong><small>Уточним, что нужно бизнесу</small></div></li>
+            <li><span class="step-no">2</span><div><strong>Подбор компаний</strong><small>До пяти вариантов с объяснением</small></div></li>
+            <li><span class="step-no">3</span><div><strong>Заявка исполнителю</strong><small>Передадим бриф и контакты</small></div></li>
+          </ol>
+        </section>
+        <section class="panel brief"><div class="brief-head"><h2><i class="bi bi-file-earmark-text"></i> Ваш бриф</h2><span id="brief-count" class="count">0 / 6</span></div>
+          <p id="brief-empty">Здесь появятся детали, которые вы укажете в диалоге.</p><dl id="brief-fields"></dl>
+          <button class="primary wide" id="early" type="button" hidden>Показать варианты <i class="bi bi-arrow-right"></i></button>
+          <button class="secondary wide" id="copy-brief" type="button" hidden><i class="bi bi-copy"></i> Скопировать бриф</button>
+        </section>
+        <button type="button" id="how" class="method"><i class="bi bi-info-circle"></i> Как считается совпадение</button>
+      </aside>
+    </div>
+    <section id="catalog-page" class="panel directory" hidden aria-labelledby="directory-title">
+      <div class="directory-head"><div><h2 id="directory-title">Компании ассоциации</h2><p id="catalog-count"></p></div>
+        <label class="search"><i class="bi bi-search"></i><input id="catalog-search" type="search" placeholder="Компания или услуга" aria-label="Поиск по каталогу"></label>
+      </div>
+      <div id="catalog-list" class="catalog-list"></div>
+    </section>
+    <footer><span id="footer-title">Код внедрения</span><a href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener">Источник каталога <i class="bi bi-arrow-up-right"></i></a></footer>
+  </main>
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <button class="icon-button close-dialog" type="button" aria-label="Закрыть"><i class="bi bi-x-lg"></i></button>
+    <h2 id="method-title">Как считается совпадение</h2>
+    <p>Процент показывает, какую долю критериев подтверждает каталог. Каждая нужная услуга даёт 5 баллов. При запросе на учёт заявок опыт интеграции с CRM даёт 2 из 5. Опыт в вашей отрасли, указанная вами интеграция и похожий опубликованный проект дают по 2 балла.</p>
+    <p>Участники с одинаковой суммой сравниваются по наличию отзывов о похожей работе и оценкам в этих отзывах. Общую оценку площадки показываем отдельно с источником и размером выборки, когда он известен.</p>
+    <p>100% означает, что подтверждены все критерии расчёта. Возможность уложиться в ваш бюджет и срок исполнитель подтвердит при обсуждении брифа.</p>
+    <a class="text-link" href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener">Витрина ассоциации <i class="bi bi-arrow-up-right"></i></a>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">Начать новый подбор?</h2><p>Откроется пустой бриф. Заявки, которые вы уже оформили, сохранятся.</p>
+    <div class="actions"><button type="button" class="secondary close-dialog">Продолжить диалог</button><button type="button" class="primary" id="confirm-new">Начать заново</button></div>
+  </dialog>
+  <noscript>Для диалога включите JavaScript в браузере.</noscript>
+</body>
+</html>

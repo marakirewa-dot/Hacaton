@@ -1,0 +1,36 @@
+[Unit]
+Description=Kod Vnedreniya - ACRKK Navigator
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=80
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=acrkk-nav
+Group=acrkk-nav
+WorkingDirectory=/opt/acrkk-navigator/current
+ExecStart=/usr/bin/node --max-old-space-size=320 server.mjs
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3091 COOKIE_SECURE=true DB_PATH=/var/lib/acrkk-navigator/navigator.sqlite
+EnvironmentFile=/etc/acrkk-navigator/secrets.env
+StateDirectory=acrkk-navigator
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+MemoryMax=512M
+TasksMax=64
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
