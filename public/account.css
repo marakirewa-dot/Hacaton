@@ -49,7 +49,9 @@ body:has(#account-dialog[open]){overflow:hidden}
 .identity{overflow-wrap:anywhere}
 #identity-email{display:block;color:#5733d7;font-size:12px;margin-top:2px}
 #guest-actions p,#auth-intro,.history-empty{color:var(--muted);line-height:1.55;font-size:13px}
-#guest-actions .actions button{flex:auto}
+#guest-actions .actions button,#admin-actions .actions button{flex:auto}
+#admin-actions{margin-top:16px}
+#admin-actions .actions{display:flex;flex-wrap:wrap;gap:8px}
 #profile-section{border-bottom:1px solid var(--line);margin:8px 0 22px}
 #profile-section summary{padding:14px 0 17px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
 #profile-section summary::-webkit-details-marker{display:none}

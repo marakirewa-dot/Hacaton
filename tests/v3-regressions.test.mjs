@@ -318,12 +318,12 @@ test('Главная запрашивает каждый статический 
   const markup=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const versioned=[...markup.matchAll(/(["'])([^"'\s]+\?v=[^"'\s]+)\1/gu)].map(match=>match[2]);
   assert.deepEqual(versioned.sort(),[
-    '/style.css?v=28','/account.css?v=28','/account.js?v=28','/dictation.js?v=9','/app.js?v=28',
+    '/style.css?v=28','/account.css?v=29','/account.js?v=29','/dictation.js?v=9','/app.js?v=28',
   ].sort());
 });
 
-test('Админка запрашивает статические ассеты с версией 10',()=>{
+test('Админка запрашивает статические ассеты с версией 11',()=>{
   const markup=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');
-  for(const name of ['admin','admin-mail']) assert.ok(markup.includes('"/'+name+'.js?v=10"'),name);
-  assert.doesNotMatch(markup,/\?v=(?!10")\d+/);
+  for(const name of ['admin','admin-mail']) assert.ok(markup.includes('"/'+name+'.js?v=11"'),name);
+  assert.doesNotMatch(markup,/\?v=(?!11")\d+/);
 });

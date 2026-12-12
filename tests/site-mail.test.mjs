@@ -37,7 +37,7 @@ async function app(t) {
   const origin = 'http://127.0.0.1:' + server.address().port;
   const send = (path,body,cookie='',source=origin) => fetch(origin + path,{method:body ? 'POST':'GET',
     headers:{origin:source,cookie,'content-type':'application/json'},body:JSON.stringify(body)});
-  const login = await send('/api/admin/login',{password:env.ADMIN_PASSWORD});
+  const login = await send('/api/account/login',{email:'admin',password:env.ADMIN_PASSWORD});
   const session = login.headers.get('set-cookie').split(';')[0];
   const mail = (action,body={},cookie=session,source) => send('/api/admin/mail/'+action,body,cookie,source);
   return {mail,send,session,calls,setLetter:m=>{letter=m;}};

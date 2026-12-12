@@ -45,19 +45,6 @@
       padding: 28px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .login-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      background: rgba(20, 184, 166, 0.12);
-      border: 1px solid rgba(20, 184, 166, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
     .login-card h1 { margin: 0 0 6px; font-size: 20px; }
     .login-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 
@@ -228,19 +215,12 @@
   </style>
 </head>
 <body>
-  <!-- LOGIN SCREEN -->
   <div id="view-login" class="login-wrap">
-    <form id="login-form" class="login-card">
-      <div class="login-badge">Закрытый доступ</div>
-      <h1>Админ-панель АЦРКК</h1>
-      <p>Управление ключами Yandex AI Studio, системным промптом, базой компаний и входящими заявками клиентов.</p>
-      <div class="field">
-        <label for="login-pass">Пароль администратора</label>
-        <input id="login-pass" type="password" placeholder="Введите пароль" required autofocus>
-      </div>
-      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Войти в панель</button>
-      <div id="login-err" class="alert alert-err" hidden></div>
-    </form>
+    <div class="login-card">
+      <h1>Панель администратора</h1>
+      <p id="access-status" role="status">Проверяем доступ…</p>
+      <a class="btn btn-primary" id="site-login" href="/#login">Войти через личный кабинет</a>
+    </div>
   </div>
 
   <!-- DASHBOARD -->
@@ -251,7 +231,7 @@
         <div class="topbar-sub" id="top-meta">Загрузка состояния сервера...</div>
       </div>
       <div class="topbar-right">
-        <a class="btn btn-outline btn-sm" id="open-site" href="/" target="_blank" rel="noopener">Открыть сайт ↗</a>
+        <a class="btn btn-outline btn-sm" id="open-site" href="/">← На основной сайт</a>
         <button id="btn-refresh" class="btn btn-outline btn-sm" type="button">Обновить</button>
         <button id="btn-logout" class="btn btn-danger btn-sm" type="button">Выйти</button>
       </div>
@@ -533,7 +513,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=10"></script>
-  <script src="/admin.js?v=10"></script>
+  <script src="/admin-mail.js?v=11"></script>
+  <script src="/admin.js?v=11"></script>
 </body>
 </html>

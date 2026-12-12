@@ -7,23 +7,54 @@ function setupAccount() {
   const date = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   let mode='home', pending=false, loadNumber=0, contacts=null;
 
+  let adminActive=false, adminCheck=0;
+  async function checkAdmin() {
+    if (!state.inbox) return;
+    const check=++adminCheck;
+    try {
+      const session=await request('/api/admin/session');
+      if (check!==adminCheck || !dialog.open) return;
+      adminActive=session.authenticated;
+      if (adminActive && mode==='login' && !auth.elements.email.value && !auth.elements.password.value) show('home');
+      else refresh();
+    } catch {
+      if (check===adminCheck) {
+        adminActive=false;
+        refresh();
+      }
+    }
+  }
+  function updateCarry() {
+    const email=auth.elements.email.value.trim();
+    $('carry-label').hidden=mode!=='login' || !state.account.guest || !state.account.hasHistory || email.toLowerCase()==='admin';
+    $('carry-warning').hidden=$('carry-label').hidden || auth.elements.carry.checked;
+  }
   function notice(text='') {
     messages.hidden=!text;
     messages.textContent=text;
     if (text) messages.scrollIntoView({block:'nearest'});
   }
   function refresh() {
+    if (location.hash==='#login') {
+      history.replaceState(history.state,'',location.pathname+location.search);
+      queueMicrotask(()=>open('login'));
+    }
     const user=state.account, avatar=$('account-trigger');
     const initials=(user.name || user.email).split(/\s+/).slice(0,2).map(p=>p.charAt(0)).join('').toUpperCase();
     $('face').replaceChildren(user.guest ? icon('person') : initials);
-    avatar.classList.toggle('signed-in',!user.guest);
+    avatar.classList.toggle('signed-in',adminActive || !user.guest);
     $('history-shortcut').hidden=!state.revision;
     $('contact-hint').hidden=Boolean(state.revision);
     $('history-shortcut').querySelector('span').textContent=tr(user.guest?'saveChatHistory':'chatHistory');
-    $('avatar').replaceChildren(initials || icon('person'));
+    $('avatar').replaceChildren(adminActive && user.guest ? 'А' : initials || icon('person'));
     $('identity-title').textContent=user.name || (user.guest ? 'Гостевой профиль' : 'Мой профиль');
     $('identity-email').textContent=user.email || 'Без привязки почты';
-    $('guest-actions').hidden=!user.guest;
+    $('admin-actions').hidden=!adminActive;
+    if (adminActive && user.guest) {
+      $('identity-title').textContent='Администратор';
+      $('identity-email').textContent='Доступ к панели открыт';
+    }
+    $('guest-actions').hidden=!user.guest || adminActive;
     $('logout').hidden=user.guest;
     profile.elements.name.value=user.name;
     profile.elements.phone.value=user.phone;
@@ -50,12 +81,18 @@ function setupAccount() {
       return;
     }
     $('auth-intro').textContent=register ? 'Укажите почту и придумайте пароль. Ваши чаты и брифы сохранятся в этом аккаунте.' :
-      'Войдите, чтобы продолжить подбор и открыть сохранённые чаты.';
+      'Введите почту или логин и пароль от вашего аккаунта.';
+    const identity=auth.elements.email;
+    $('auth-identity').textContent=register ? 'Электронная почта' : 'Почта или логин';
+    identity.type=register ? 'email' : 'text';
+    identity.placeholder=register ? 'name@company.ru' : 'Почта или логин';
+    if (register && identity.value.trim().toLowerCase()==='admin') identity.value='';
     $('auth-password').autocomplete=register ? 'new-password' : 'current-password';
+    $('auth-password').minLength=register ? 10 : 1;
+    $('auth-password').placeholder=register ? 'От 10 символов' : 'Введите пароль';
     $('auth-submit').textContent=register ? 'Зарегистрироваться' : 'Войти';
     $('auth-switch').textContent=register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
-    $('carry-label').hidden=register || !state.account.hasHistory;
-    $('carry-warning').hidden=$('carry-label').hidden || auth.elements.carry.checked;
+    updateCarry();
     $('reuse-label').hidden=!register || !contacts || !(contacts.name || contacts.phone);
     (auth.elements.email.value ? $('auth-password') : auth.elements.email).focus();
   }
@@ -70,6 +107,7 @@ function setupAccount() {
     $('profile-section').open=false;
     dialog.showModal();
     show(next);
+    checkAdmin();
   }
   function resume() {
     dialog.close();
@@ -121,6 +159,19 @@ function setupAccount() {
     dialog.querySelectorAll('button,input').forEach(node=>node.disabled=true);
     try {
       const updated=await request(path,data);
+      if (path==='/api/account/login' && updated.redirect==='/admin') {
+        auth.reset();
+        dialog.close();
+        location.assign('/admin');
+        return;
+      }
+      if (path==='/api/admin/logout') {
+        ++adminCheck;
+        adminActive=false;
+        refresh();
+        changes?.postMessage('admin-logout');
+        return;
+      }
       const sameChat=updated.chatId===state.chatId;
       const draft=document.querySelector('#handoff .contact-form');
       const keep=sameChat && draft && (register || editing);
@@ -166,9 +217,12 @@ function setupAccount() {
   $('auth-switch').addEventListener('click',()=>show(mode==='register' ? 'login' : 'register'));
   $('show-password').addEventListener('click',()=>passwordVisible($('auth-password').type==='password'));
   $('logout').addEventListener('click',()=>change('/api/account/logout'));
+  $('open-admin').addEventListener('click',()=>location.assign('/admin'));
+  $('logout-admin').addEventListener('click',()=>change('/api/admin/logout'));
   $('history-new').addEventListener('click',()=>change('/api/new'));
   $('history-more').addEventListener('click',()=>historyPage(list.childElementCount));
-  auth.elements.carry.addEventListener('change',()=>{ $('carry-warning').hidden=auth.elements.carry.checked; });
+  auth.elements.carry.addEventListener('change',updateCarry);
+  auth.elements.email.addEventListener('input',updateCarry);
   profile.addEventListener('submit',event=>{
     event.preventDefault();
     change('/api/account/profile',Object.fromEntries(new FormData(profile)));
@@ -177,7 +231,7 @@ function setupAccount() {
   auth.addEventListener('submit',event=>{
     event.preventDefault();
     const data={email:auth.elements.email.value,password:auth.elements.password.value};
-    if (mode==='login' && state.account.hasHistory) data.importChats=auth.elements.carry.checked;
+    if (mode==='login' && !$('carry-label').hidden) data.importChats=auth.elements.carry.checked;
     if (mode==='register' && contacts && auth.elements.reuse.checked) data.contacts=contacts;
     change('/api/account/'+mode,data);
   });
@@ -194,7 +248,12 @@ function setupAccount() {
     contacts=null;
     list.replaceChildren();
   });
-  changes?.addEventListener('message',()=>location.reload());
+  changes?.addEventListener('message',event=>{
+    if (event.data!=='admin-logout') return location.reload();
+    ++adminCheck;
+    adminActive=false;
+    if (state) refresh();
+  });
   window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
   return {open,refresh,go:id=>change('/api/account/open',{id})};
 }

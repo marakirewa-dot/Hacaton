@@ -153,6 +153,11 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
             req.headers['content-type']?.split(';')[0] !== 'application/json') throw httpError(403, 'Откройте форму на сайте.');
       }
       const body = reading ? {} : await readBody(req);
+      // The panel has its own cookie. Do not claim or transfer the visitor's chats.
+      if (admin.enabled && path==='/api/account/login' && typeof body.email==='string' && body.email.trim().toLowerCase()==='admin') {
+        await accounts.verifyAdmin(req,body.password);
+        return admin.startSession(res,json);
+      }
       let ctx = accounts.read(req);
       if (!ctx && (path==='/api/session' || (path==='/api/new' && !body.chatId))) ctx=accounts.start(req,res,cloudReady);
       if (!ctx) throw httpError(401, 'Сессия истекла. Обновите страницу.');

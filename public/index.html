@@ -9,8 +9,8 @@
 
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/style.css?v=28">
-  <link rel="stylesheet" href="/account.css?v=28">
-  <script src="/account.js?v=28" defer></script>
+  <link rel="stylesheet" href="/account.css?v=29">
+  <script src="/account.js?v=29" defer></script>
   <script src="/dictation.js?v=9" defer></script>
   <script src="/app.js?v=28" defer></script>
 </head>
@@ -151,6 +151,12 @@
       <div id="account-home">
         <section class="account-intro">
           <div class="identity"><span class="avatar" id="avatar"></span><div><h3 id="identity-title"></h3><span id="identity-email"></span></div></div>
+          <div id="admin-actions" hidden>
+            <div class="actions">
+              <button type="button" class="primary" id="open-admin">Открыть админку</button>
+              <button type="button" class="secondary" id="logout-admin">Выйти из админки</button>
+            </div>
+          </div>
           <div id="guest-actions">
             <p>Гостевые чаты доступны в этом браузере до 7 дней. Создайте аккаунт, чтобы сохранить их и продолжить с другого устройства.</p>
             <div class="actions"><button type="button" class="primary" id="register">Создать аккаунт</button><button type="button" class="secondary" id="login">Войти</button></div>
@@ -175,7 +181,7 @@
       </div>
       <form class="account-form" id="auth-form" method="post" hidden>
         <p id="auth-intro"></p>
-        <label>Электронная почта<input type="email" name="email" maxlength="254" autocomplete="username" required placeholder="name@company.ru"></label>
+        <label><span id="auth-identity">Почта или логин</span><input type="text" name="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Почта или логин"></label>
         <div><label for="auth-password">Пароль</label><div class="password-field">
           <input type="password" id="auth-password" name="password" minlength="10" maxlength="256" placeholder="От 10 символов" autocomplete="new-password" required>
           <button type="button" id="show-password" aria-label="Показать пароль"><i class="bi bi-eye"></i></button>

@@ -6,11 +6,12 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createApp} from '../server.mjs';
+import {hashAdminPassword} from '../lib/accounts.mjs';
 
 const password = randomUUID();
 const key = randomUUID();
-async function open(t, dbPath=':memory:') {
-  const server = createApp({env:{ADMIN_PASSWORD:password, COOKIE_SECURE:'true', YANDEX_API_KEY:key},
+async function open(t, dbPath=':memory:', overrides={}) {
+  const server = createApp({env:{ADMIN_PASSWORD:password, COOKIE_SECURE:'true', YANDEX_API_KEY:key,...overrides},
     dbPath, smtp:null, cloudFetch:async () => { throw Error('offline'); }});
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
@@ -19,14 +20,55 @@ async function open(t, dbPath=':memory:') {
   const call = (path, body, cookie='', method=body ? 'POST':'GET', source=origin) =>
     fetch(origin + path,{method,headers:{cookie,origin:source,'content-type':'application/json'},body:JSON.stringify(body)});
   const login = async () => {
-    const r = await call('/api/admin/login',{password});
+    const r = await call('/api/account/login',{email:'admin',password});
     assert.equal(r.status,200);
+    assert.deepEqual(await r.json(),{ok:true,redirect:'/admin'});
     const token = r.headers.get('set-cookie');
     assert.match(token,/HttpOnly; SameSite=Strict; Max-Age=28800; Secure/);
     return token.split(';')[0];
   };
   return {call,login,server};
 }
+
+test('Общий вход отделяет доступ администратора от профиля, переписки и регистрации', async t=>{
+  const secret=randomUUID();
+  const {call}=await open(t,':memory:',{ADMIN_PASSWORD_HASH:await hashAdminPassword(secret)});
+  const session=await call('/api/session');
+  const visitor=session.headers.get('set-cookie').split(';')[0];
+  const before=await session.json();
+  const credentials={email:'admin',password:secret,chatId:before.chatId,importChats:true};
+  assert.equal((await call('/api/account/register',credentials,visitor)).status,422);
+  assert.equal((await call('/api/account/login',credentials,visitor,'POST','https://example.net')).status,403);
+  assert.equal((await call('/api/admin/login',{password:secret})).status,401);
+  assert.deepEqual(await (await call('/api/admin/session',undefined,visitor)).json(),{authenticated:false});
+  const bad=await call('/api/account/login',{...credentials,password},visitor);
+  assert.equal(bad.status,401);
+  assert.equal(bad.headers.get('set-cookie'),null);
+  const r=await call('/api/account/login',credentials,visitor);
+  assert.deepEqual(await r.json(),{ok:true,redirect:'/admin'});
+  const header=r.headers.get('set-cookie');
+  assert.match(header,/^acrkk_admin_sid=[a-f0-9]{64}; Path=\/api\/admin; HttpOnly; SameSite=Strict; Max-Age=28800; Secure$/);
+  const token=header.split(';')[0];
+  assert.deepEqual(await (await call('/api/admin/session',undefined,token)).json(),{authenticated:true});
+  assert.equal((await call('/api/admin/state',undefined,token)).status,200);
+  assert.equal((await call('/api/admin/state',undefined,visitor)).status,401);
+  const after=await (await call('/api/session',undefined,visitor)).json();
+  assert.equal(after.chatId,before.chatId);
+  assert.deepEqual(after.account,before.account);
+  await call('/api/admin/logout',{},token);
+  assert.deepEqual(await (await call('/api/admin/session',undefined,token)).json(),{authenticated:false});
+  assert.equal((await call('/api/admin/state',undefined,token)).status,401);
+});
+
+test('Для входа в панель и кабинет действует общий лимит попыток', async t=>{
+  const {call}=await open(t);
+  const r=await call('/api/session');
+  const cookie=r.headers.get('set-cookie').split(';')[0];
+  for (let i=0;i<10;i++) {
+    await call('/api/account/login',{email:i%2 ? 'admin':'user@example.org',password:''},cookie);
+  }
+  assert.equal((await call('/api/account/login',{email:'admin',password},cookie)).status,429);
+});
 
 test('Панель требует авторизацию и скрывает ключи даже после входа', async t => {
   const {call,login} = await open(t);

@@ -7,6 +7,15 @@ if (location.hostname.startsWith('admin.')) {
   $('#open-site').href = site.href;
 }
 
+const siteUrl = $('#open-site').href;
+const loginUrl = new URL('#login',siteUrl).href;
+$('#site-login').href = loginUrl;
+const changes = 'BroadcastChannel' in window ? new BroadcastChannel('navigator-session') : null;
+changes?.addEventListener('message',event=>{
+  if (event.data==='admin-logout') location.replace(siteUrl);
+});
+window.addEventListener('pageshow', event=>{ if (event.persisted) location.reload(); });
+
 function esc(s) {
   return String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 }
@@ -18,8 +27,8 @@ function showAlert(el, ok, text) {
 }
 
 async function loadAdminState() {
-  const r = await fetch('/api/admin/state');
-  if (r.status === 401) {
+  const r = await fetch('/api/admin/state',{cache:'no-store'}).catch(()=>null);
+  if (!r?.ok) {
     state.data = null;
     siteMail.reset();
     $('#leads-msg').hidden = true;
@@ -28,6 +37,8 @@ async function loadAdminState() {
     for (const form of document.querySelectorAll('#view-app form')) form.reset();
     $('#view-login').hidden = false;
     $('#view-app').hidden = true;
+    if (r?.status===401) location.replace(loginUrl);
+    else $('#access-status').textContent='Не удалось проверить доступ. Обновите страницу.';
     return;
   }
   const data = await r.json();
@@ -177,24 +188,17 @@ function renderCompanies(companies) {
   });
 }
 
-// Login
-$('#login-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  $('#login-err').hidden = true;
-  const r = await fetch('/api/admin/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password: $('#login-pass').value })
-  });
-  const d = await r.json();
-  if (!r.ok) return showAlert($('#login-err'), false, d.error || 'Ошибка входа');
-  $('#login-pass').value = '';
-  loadAdminState();
-});
-
 $('#btn-logout').addEventListener('click', async () => {
-  await fetch('/api/admin/logout', { method: 'POST' });
-  loadAdminState();
+  const r = await fetch('/api/admin/logout', { method: 'POST' }).catch(()=>null);
+  if (!r?.ok) {
+    $('#top-meta').textContent='Не удалось выйти. Проверьте соединение и повторите попытку.';
+    return;
+  }
+  $('#view-app').hidden = true;
+  state.data=null;
+  siteMail.reset();
+  changes?.postMessage('admin-logout');
+  location.replace(siteUrl);
 });
 $('#btn-refresh').addEventListener('click', loadAdminState);
 
