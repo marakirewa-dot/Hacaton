@@ -28,7 +28,11 @@
 #dk-bar>.dk-line,#sales-bar>.dk-line{margin-bottom:12px}
 .dk-composer{display:flex;align-items:flex-end;border:1px solid #d5d1e4;border-radius:15px;padding:8px;gap:8px;background:#fff}
 .dk-composer:focus-within{outline:2px solid #9279ed}
-.dk-composer textarea{min-width:0;border:0;outline:none!important;resize:vertical;flex:1;padding:8px;max-height:210px;color:var(--ink);font:inherit}
+.dk-composer textarea{
+  flex:1;min-width:0;field-sizing:content;resize:none;overflow-wrap:anywhere;scrollbar-width:thin;
+  min-height:calc(2lh + 16px);max-height:min(calc(8lh + 16px),35dvh);
+  border:0;outline:none!important;padding:8px;color:var(--ink);font:inherit
+}
 .dk-composer .primary{width:44px;height:44px}
 .dk-channel .bubble,.dk-chat .bubble{display:grid;gap:4px;white-space:pre-wrap;max-width:90%}
 .dk-by{font-size:11.5px;font-weight:580;opacity:.85}
