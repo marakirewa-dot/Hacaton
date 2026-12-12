@@ -18,6 +18,13 @@ import {createGateway} from './lib/gateway.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
+  ['/deal', ['public/deal.html', 'text/html; charset=utf-8']],
+  ['/deal.html', ['public/deal.html', 'text/html; charset=utf-8']],
+  ['/deal.js', ['public/deal.js', 'text/javascript; charset=utf-8']],
+  ['/deal.css', ['public/deal.css', 'text/css; charset=utf-8']],
+  ['/brand.css', ['public/brand.css', 'text/css; charset=utf-8']],
+  ...['svyazka','deal-client','deal-shield','deal-provider','deal-document'].map(name =>
+    ['/'+name+'.svg', ['public/'+name+'.svg', 'image/svg+xml']]),
   ['/manager',['public/manager.html','text/html; charset=utf-8']],
   ['/deals.js',['public/deals.js','text/javascript; charset=utf-8']],
   ['/deals.css',['public/deals.css','text/css; charset=utf-8']],
@@ -134,7 +141,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         (path === '/' && req.headers.host?.startsWith('admin.')));
       if (['GET','HEAD'].includes(req.method) && (assets.has(path) || adminPage)) {
         const [file, type] = adminPage ? ['public/admin.html','text/html; charset=utf-8'] : assets.get(path);
-        if (type === 'image/svg+xml') res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+        if (file === 'public/svyazka.svg') res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; sandbox");
+        else if (type === 'image/svg+xml') res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
         if (signingPage) {
           // Only the signing page can load CryptoPro's native messaging bridge.
           res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; " +

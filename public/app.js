@@ -65,7 +65,7 @@ function updateLanguage() {
   $('confirm-new').textContent=tr('continue');
   $('language').setAttribute('aria-label',tr('lang'));
   $('language').options[0].textContent=(language==='ru'?'Авто':'Auto')+' · '+language.toUpperCase();
-  document.querySelector('.brief-head h2').replaceChildren(icon('file-earmark-text'),' '+(language==='ru'?'Что уже знаем':tr('title')));
+  document.querySelector('.brief-head h2').replaceChildren(el('i','deal-icon document'),' '+(language==='ru'?'Что уже знаем':tr('title')));
   $('brief-empty').textContent=tr('briefEmpty');
   $('send').title=tr('send');$('send').setAttribute('aria-label',tr('send'));
   $('message').setAttribute('aria-label',tr(state.stage==='results'?'follow':'type'));
@@ -771,7 +771,7 @@ async function start() {
   await navigate();
   try {
     const [session,strings,matchCopy]=await Promise.all([
-      request('/api/session'),request('/messages.json?v=42'),import('/match-copy.js?v=14'),
+      request('/api/session'),request('/messages.json?v=43'),import('/match-copy.js?v=14'),
     ]);
     state=session;
     translations=strings;

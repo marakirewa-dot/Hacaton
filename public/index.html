@@ -3,43 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123f37">
+  <meta name="theme-color" content="#6942f7">
+  <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/brand.css?v=1">
   <title>Бизнес-ассистент · Связка</title>
-  <link rel="icon" href="data:,">
-  <link rel="preload" href="/relief.jpg" as="image">
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/style.css?v=16">
-  <link rel="stylesheet" href="/account.css?v=41">
+  <link rel="stylesheet" href="/style.css?v=17">
+  <link rel="stylesheet" href="/account.css?v=42">
   <script src="/account.js?v=deals1" defer></script>
   <script src="/dictation.js?v=11" defer></script>
   <!-- KV DEALS -->
-  <link rel="stylesheet" href="/deals.css?v=1">
-  <script src="/deals.js?v=3" defer></script>
-  <script src="/app.js?v=deals2" defer></script>
+  <link rel="stylesheet" href="/deals.css?v=2">
+  <script src="/deals.js?v=4" defer></script>
+  <script src="/app.js?v=deals3" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
   <header class="topbar"><div class="top-inner">
     <a class="brand" href="#chat" aria-label="Связка, перейти к подбору">
-      <span class="brand-symbol" aria-hidden="true"><i class="bi bi-signpost-split-fill"></i></span>
+      <img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">
       <span id="brand-title">Связка</span>
     </a>
     <nav id="main-nav" aria-label="Основная навигация">
       <a id="nav-chat" href="#chat" aria-current="page" data-chat-copy="navSearch">Подбор решения</a>
       <a id="nav-catalog" href="#catalog" data-chat-copy="navDirectory">Каталог участников</a>
+      <a href="/deal" data-chat-copy="navDeal">Схема сделки</a>
       <a id="nav-sign" hidden href="/sign" lang="ru" aria-label="Электронная подпись" title="Электронная подпись"><span>Электронная подпись</span><span>УКЭП</span></a>
     </nav>
-    <a class="association" href="https://ackk-landing.layero.app/" target="_blank" rel="noopener">АЦРКК <i class="bi bi-arrow-up-right"></i></a>
-    <button id="notice-open" type="button" aria-label="Уведомления" title="Уведомления" aria-haspopup="dialog" disabled><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 21h4"/></svg><span id="notice-count" hidden></span></button>
-    <button class="account-trigger" id="account-trigger" type="button" aria-label="Личный кабинет" title="Личный кабинет" aria-haspopup="dialog" aria-controls="account-dialog" disabled><i class="bi bi-person" aria-hidden="true"></i></button>
+    <div class="profile-tools">
+      <a class="association" href="https://ackk-landing.layero.app/" target="_blank" rel="noopener">АЦРКК <i class="bi bi-arrow-up-right"></i></a>
+      <button id="notice-open" type="button" aria-label="Уведомления" title="Уведомления" aria-haspopup="dialog" disabled><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 21h4"/></svg><span id="notice-count" hidden></span></button>
+      <button class="account-trigger" id="account-trigger" type="button" aria-label="Личный кабинет" title="Личный кабинет" aria-haspopup="dialog" aria-controls="account-dialog" disabled><i class="bi bi-person" aria-hidden="true"></i></button>
+    </div>
   </div></header>
   <main class="shell" id="content">
     <section class="hero" aria-labelledby="page-title">
-      <div class="region"><i class="bi bi-geo-alt"></i> Краснодарский край</div>
       <h1 id="page-title">Бизнес-ассистент</h1>
       <p id="hero-text">От задачи до результата в одном чате. Бизнес-ассистент составит ТЗ и подберёт исполнителя из каталога АЦРКК.</p>
     </section>
     <div id="chat-page" class="layout">
+      <section class="route"><h2 class="sr-only"><i class="bi bi-signpost-split"></i> <span data-chat-copy="routeHeading">Ваш маршрут</span></h2>
+        <ol id="steps" class="flow">
+          <li class="box current"><span class="deal-icon client" aria-hidden="true"></span><span class="step-no">1</span><div><small data-chat-copy="stepDescribeDetail">Уточним, что нужно бизнесу</small><strong data-chat-copy="stepDescribe">Описание задачи</strong></div></li>
+          <li class="box bank"><span class="deal-icon shield" aria-hidden="true"></span><span class="step-no">2</span><div><small data-chat-copy="stepCompareDetail">До пяти вариантов с объяснением</small><strong data-chat-copy="stepCompare">Подбор компаний</strong></div></li>
+          <li class="box"><span class="deal-icon provider" aria-hidden="true"></span><span class="step-no">3</span><div><small data-chat-copy="stepRequestDetail">Передадим бриф и контакты</small><strong data-chat-copy="stepRequest">Заявка исполнителю</strong></div></li>
+        </ol>
+      </section>
       <section class="panel conversation" aria-labelledby="chat-title">
         <header class="panel-head">
           <div class="agent-mark" aria-hidden="true"><i class="bi bi-compass"></i></div>
@@ -83,14 +92,7 @@
         </div>
       </section>
       <aside class="side" aria-label="Ход подбора">
-        <section class="panel route"><h2><i class="bi bi-signpost-split"></i> <span data-chat-copy="routeHeading">Ваш маршрут</span></h2>
-          <ol id="steps">
-            <li class="current"><span class="step-no">1</span><div><strong data-chat-copy="stepDescribe">Описание задачи</strong><small data-chat-copy="stepDescribeDetail">Уточним, что нужно бизнесу</small></div></li>
-            <li><span class="step-no">2</span><div><strong data-chat-copy="stepCompare">Подбор компаний</strong><small data-chat-copy="stepCompareDetail">До пяти вариантов с объяснением</small></div></li>
-            <li><span class="step-no">3</span><div><strong data-chat-copy="stepRequest">Заявка исполнителю</strong><small data-chat-copy="stepRequestDetail">Передадим бриф и контакты</small></div></li>
-          </ol>
-        </section>
-        <section class="panel brief"><div class="brief-head"><h2><i class="bi bi-file-earmark-text"></i> Что уже знаем</h2><span id="brief-count" class="count" hidden></span></div>
+        <section class="panel brief"><div class="brief-head"><h2><i class="deal-icon document" aria-hidden="true"></i> Что уже знаем</h2><span id="brief-count" class="count" hidden></span></div>
           <p id="brief-empty">Здесь появятся детали, которые вы укажете в диалоге.</p><dl id="brief-fields"></dl>
           <button class="primary wide" id="early" type="button" hidden>Показать варианты <i class="bi bi-arrow-right"></i></button>
           <button class="secondary wide" id="edit-brief" type="button" hidden><i class="bi bi-pencil"></i> Изменить бриф</button>

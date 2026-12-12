@@ -5,7 +5,9 @@ window.DealDesk=(()=>{
   const actor=sales?'manager':'client';
   const date=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const el=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
-  const ic=n=>{const i=el('i','bi bi-'+n);i.ariaHidden='true';return i};
+  const ic=n=>{
+    const glyph={'file-earmark-text':'document','shield-check':'shield'}[n];
+    const i=el('i',glyph?'deal-icon '+glyph:'bi bi-'+n);i.ariaHidden='true';return i};
   const div=(cls,...content)=>{const x=el('div',cls);x.append(...content);return x};
   const sm=text=>el('span','dk-meta',text);
   const btn=(label,fn,name='',cls='secondary')=>{
@@ -140,9 +142,27 @@ window.DealDesk=(()=>{
   function startNew(){
     if(!busy)by('new').click();
   }
+  // Both participants see the same server-calculated amounts. No example data here.
+  function dealFlow(d){
+    const b=d.balance;
+    const figure=!b?d.label:b.status==='ready'?rub(b.total)+' к резерву':
+      b.status==='refunded'?rub(b.returned)+' возвращено':
+      b.status==='paid'?rub(b.paid)+' исполнителю':rub(b.held)+' в резерве';
+    const card=(glyph,label,value,cls='')=>{
+      const mark=el('span','deal-icon '+glyph);
+      mark.setAttribute('aria-hidden','true');
+      return div('box'+cls,mark,el('small','',label),el('strong','',value));
+    };
+    return div('flow deal-flow',card('client','Заказчик',d.client),
+      card('shield','Демо · без реальных платежей',figure,b?.status==='refunded'?' bank refund':' bank'),
+      card('provider','Исполнитель',d.name));
+  }
   function client(poll=false){
     if(!state?.demoSales)return;
     const d=deal(), human=live(), active=d&&!d.closed;
+    const page=by('chat-page');
+    page.querySelector('.deal-flow')?.remove();
+    if(human)page.prepend(dealFlow(d));
     const prev=lastView;
     lastView={human,chat:state.chatId};
     if(previous!==state.chatId){privateDraft='';previous=state.chatId;modal?.close()}
@@ -165,9 +185,8 @@ window.DealDesk=(()=>{
     if(!rail.hidden)loadChats(!poll);
     const third=by('steps').lastElementChild;
     third.querySelector('small').textContent='Ответ менеджера в этом чате';
-    if(active)third.querySelector('strong').textContent=d.label;
     const aside=side.querySelector('.brief');
-    side.querySelector('.route').hidden=!!active;aside.hidden=!!active;by('how').hidden=!!active;
+    by('chat-page').querySelector('.route').hidden=!!active;aside.hidden=!!active;by('how').hidden=!!active;
     by('chat-page').classList.toggle('dk-active',!!active);
     document.body.classList.toggle('dk-in-chat',!!active);
     let status=by('dk-status');
@@ -510,6 +529,9 @@ async function demoProof(f,ctx){
       if(r.id===d.id&&r.doc===target().doc)b.setAttribute('aria-current','true');
       list.append(b);
     }
+    const room=by('sales-room');
+    room.querySelector('.deal-flow')?.remove();
+    if(role==='manager'&&!d.closed&&d.stage!=='waiting')room.prepend(dealFlow(d));
     const b=by('sales-brief'),h=by('sales-title'),messages=by('sales-messages'),bar=by('sales-bar');
     b.hidden=role==='director';
     b.replaceChildren(el('h2','','ТЗ клиента'),el('p','dk-pre',d.brief||''),sm('Отправлено '+date(d.created)+' мск'));

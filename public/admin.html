@@ -4,22 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/brand.css?v=14">
   <title>Админ-панель · Связка АЦРКК</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-soft: #1e293b;
-      --border: #283548;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #14b8a6;
-      --primary-dark: #0d9488;
-      --accent: #3b82f6;
-      --danger: #ef4444;
-      --amber: #f59e0b;
-      --radius: 14px;
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --bg: var(--paper);
+      --panel: white;
+      --panel-soft: var(--light);
+      --border: var(--l);
+      --text: var(--ink);
+      --primary: var(--v);
+      --primary-dark: var(--violet);
+      --accent: var(--v);
+      --danger: #ac3728;
+      --amber: #864912;
     }
     * { box-sizing: border-box; }
     body {
@@ -43,13 +42,13 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 20px 50px #18152710;
     }
-    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-card h1 { margin: 18px 0 6px; font-size: 20px; }
     .login-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 
     /* DASHBOARD */
-    .shell { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .shell { max-width: 1280px; margin: 0 auto; padding: 22px 4%; overflow-wrap: anywhere; }
     .topbar {
       display: flex;
       align-items: center;
@@ -60,13 +59,13 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 20px;
     }
-    .topbar h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    .topbar h1 { margin: 10px 0 0; font-size: clamp(28px,3vw,40px); letter-spacing:-1.6px; display: flex; flex-wrap:wrap; align-items: center; gap: 10px; }
     .topbar-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
     .topbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0,1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -81,7 +80,10 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
+      padding: 4px;
+      background: #eaeaf0;
+      border-radius: 14px;
+      gap: 3px;
       flex-wrap: wrap;
       margin-bottom: 18px;
     }
@@ -91,15 +93,15 @@
       font-weight: 600;
       padding: 9px 15px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
+      border: 0;
+      background: transparent;
+      color: #534f62;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: rgba(20, 184, 166, 0.14);
-      border-color: var(--primary);
-      color: #5eead4;
+      background: white;
+      box-shadow: 0 1px 5px #18152710;
+      color: var(--v);
     }
 
     .card {
@@ -112,9 +114,9 @@
     .card h2 { margin: 0 0 6px; font-size: 17px; }
     .card-desc { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: #cbd5e1; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
     .field input, .field select, .field textarea {
       font-family: inherit;
       font-size: 14px;
@@ -142,11 +144,11 @@
       gap: 6px;
       text-decoration: none;
     }
-    .btn-primary { background: var(--primary); color: #042f2e; }
-    .btn-primary:hover { background: #2dd4bf; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--violet); }
     .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
     .btn-outline:hover { background: var(--panel-soft); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
     .btn-sm { padding: 6px 11px; font-size: 12.5px; }
 
     .actions-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
@@ -157,8 +159,8 @@
       line-height: 1.45;
       margin-top: 12px;
     }
-    .alert-ok { background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(20, 184, 166, 0.35); color: #5eead4; }
-    .alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .alert-ok { background: var(--lilac); border: 1px solid #cfc4ff; color: var(--violet); }
+    .alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: var(--danger); }
 
     .lead-item, .company-item {
       background: var(--bg);
@@ -169,30 +171,31 @@
     }
     .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
     .pill {
+      letter-spacing: normal;
       display: inline-block;
       font-size: 11.5px;
       font-weight: 600;
       padding: 3px 9px;
       border-radius: 999px;
       background: var(--panel-soft);
-      color: #cbd5e1;
+      color: var(--text);
     }
-    .pill-ok { background: rgba(20, 184, 166, 0.16); color: #5eead4; }
-    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .pill-ok { background: var(--lilac); color: var(--violet); }
+    .pill-warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
     .meta-line { font-size: 13px; color: var(--muted); line-height: 1.5; }
     .meta-line strong { color: var(--text); }
     pre.json-view {
-      background: #060a14;
+      background: var(--light);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       font-size: 12px;
       overflow-x: auto;
-      color: #93c5fd;
+      color: var(--violet);
       max-height: 280px;
     }
     #pane-mail { overflow-wrap: anywhere; }
-    #pane-mail summary { cursor: pointer; color: #5eead4; font-size: 14px; padding: 10px 0; }
+    #pane-mail summary { cursor: pointer; color: var(--violet); font-size: 14px; padding: 10px 0; }
     #pane-mail :disabled { opacity: .58; cursor: wait; }
     #mail-workspace { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr); align-items: start; gap: 16px; }
     #mail-list { max-height: 60vh; overflow-y: auto; }
@@ -209,15 +212,39 @@
     }
     [hidden] { display: none !important; }
     @media (max-width: 820px) {
-      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .stats-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .grid-2 { grid-template-columns: 1fr; }
+    }
+    #pane-finance button, #pane-finance input, #pane-finance textarea {
+      padding: 11px 16px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font: inherit;
+      max-width: 100%;
+    }
+    #pane-finance button { font-size: 14px; font-weight: 600; cursor: pointer; }
+    #refresh-finance { background: var(--lilac); color: var(--violet); }
+    #pane-finance form { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    #pane-finance textarea { width:100%; min-height:80px; }
+    #pane-finance .stats-row .card { padding:14px; margin:0; background:var(--light); }
+    #pane-finance .stats-row h3 { margin: 4px 0; }
+    .stat-card:first-child { color:white; background:linear-gradient(115deg,#5331df,#845afa); }
+    .stat-card:first-child .stat-label { color:inherit; }
+    .field > * { min-width:0; max-width:100%; }
+    .tab-btn:hover, .btn:hover, #pane-finance button:hover { box-shadow:0 0 0 2px #cfc4ff; }
+    @media(max-width:500px){
+      .card { padding:14px; }
+      .stat-val { font-size:17px; }
+      .tab-btn { flex:1 1 43%; font-size:12px; }
+      .grid-2 { grid-template-columns:minmax(0,1fr); }
+      #pane-finance .stats-row { grid-template-columns:minmax(0,1fr); }
     }
   </style>
 </head>
 <body>
   <div id="view-login" class="login-wrap">
     <div class="login-card">
-      <h1>Панель администратора</h1>
+      <a class="brand" href="/"><img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">Связка</a><h1>Панель администратора</h1>
       <p id="access-status" role="status">Проверяем доступ…</p>
       <a class="btn btn-primary" id="site-login" href="/#login">Войти через личный кабинет</a>
     </div>
@@ -227,7 +254,7 @@
   <div id="view-app" class="shell" hidden>
     <header class="topbar">
       <div>
-        <h1>Админ-панель · Связка <span id="top-api-pill" class="pill pill-warn">Автономный режим</span></h1>
+        <a class="brand" href="/"><img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">Связка</a><h1>Админ-панель <span id="top-api-pill" class="pill pill-warn">Автономный режим</span></h1>
         <div class="topbar-sub" id="top-meta">Загрузка состояния сервера...</div>
       </div>
       <div class="topbar-right">
@@ -524,7 +551,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=13"></script>
-  <script src="/admin.js?v=13"></script>
+  <script src="/admin-mail.js?v=14"></script>
+  <script src="/admin.js?v=14"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 {
+  "navDeal": ["Схема сделки","Deal overview","Auftragsablauf","Étapes du contrat","Etapas del acuerdo"],
   "signBrief": ["Подписать бриф","Sign brief","Anfrage signieren","Signer le brief","Firmar resumen"],
   "heroHeading": ["Бизнес-ассистент","Business assistant","Business-Assistent","Assistant professionnel","Asistente empresarial"],
   "heroDescription": ["От задачи до результата в одном чате. Бизнес-ассистент составит ТЗ и подберёт исполнителя из каталога АЦРКК.","Find a provider for your business among members of the Digital Development Association.","Finden Sie unter den Mitgliedern des Verbands für digitale Entwicklung einen Anbieter für Ihre Aufgabe.","Trouvez un prestataire pour votre entreprise parmi les membres de l’Association pour le développement numérique.","Encuentre un proveedor para su negocio entre los miembros de la Asociación para el Desarrollo Digital."],
@@ -15,7 +16,7 @@
   "chatHistory": ["История чатов","Chat history","Chatverlauf","Historique des chats","Historial de chats"],
   "routeHeading": ["Ваш маршрут","Your next steps","Ihre nächsten Schritte","Vos étapes","Sus próximos pasos"],
   "stepDescribe": ["Разобраться в ситуации","Describe the task","Aufgabe beschreiben","Décrire le besoin","Describir la tarea"],
-  "stepDescribeDetail": ["Найдём, что проверить в первую очередь","We’ll clarify what your business needs.","Wir klären, was Ihr Betrieb braucht.","Nous précisons les besoins de votre activité.","Aclararemos qué necesita su negocio."],
+  "stepDescribeDetail": ["Уточним, что нужно бизнесу","We’ll clarify what your business needs.","Wir klären, was Ihr Betrieb braucht.","Nous précisons les besoins de votre activité.","Aclararemos qué necesita su negocio."],
   "stepCompare": ["Подбор компаний","Compare providers","Anbieter vergleichen","Comparer les prestataires","Comparar proveedores"],
   "stepCompareDetail": ["До пяти вариантов с объяснением","Up to five options, with reasons.","Bis zu fünf Vorschläge mit Begründung.","Jusqu’à cinq options, avec leurs points forts.","Hasta cinco opciones con una explicación."],
   "stepRequest": ["Заявка исполнителю","Contact a provider","Anbieter kontaktieren","Contacter un prestataire","Contactar a un proveedor"],

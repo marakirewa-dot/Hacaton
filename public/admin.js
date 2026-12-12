@@ -110,7 +110,7 @@ function renderLeads(leads) {
         <strong>Выбранные подрядчики:</strong> ${esc((l.selectedCompanies||[]).map(c => c.name + ' (' + c.matchPercent + '%)').join(', ') || '—')}
       </div>
       <details style="margin-top:8px">
-        <summary style="cursor:pointer;font-size:12.5px;color:#5eead4">Показать данные заявки в JSON</summary>
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--violet)">Показать данные заявки в JSON</summary>
         <pre class="json-view">${esc(JSON.stringify(l, null, 2))}</pre>
       </details>
     </div>
