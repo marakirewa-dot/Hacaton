@@ -128,6 +128,13 @@ dd{font-size:13px;margin-top:2px}
 .results-head h3,.handoff h3{font-size:20px;font-weight:650;letter-spacing:-.65px}
 .result{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0;background:#fff}
 .result.first{border-color:#b3caab;background:#f9fbf5}
+.market-results,.member-heading{margin-top:20px;overflow-wrap:anywhere}
+.market-results>h4,.member-heading{font-size:16px;line-height:1.4;color:var(--green);font-weight:650}
+.market-results .market-note,.market-results .market-area{font-size:13px;color:var(--muted);margin:5px 0;line-height:1.45}
+.market-caveat{font-size:14px;line-height:1.5;margin:12px 0;padding-left:12px;border-left:3px solid #b3caab}
+.market-results .result{padding-top:12px}
+.market-results .result a{display:inline-flex;align-items:center;min-height:44px;font-size:17px}
+.market-results .result .verify-points{margin-bottom:0}
 .result h4,.catalog-card h3{font-size:17px;font-weight:650;letter-spacing:-.5px}
 .fit{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:5px 8px;flex:0 1 auto;text-align:right}
 .fit-label{font-size:12px;line-height:1.3;font-weight:650;color:var(--green)}

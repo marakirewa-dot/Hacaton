@@ -5,12 +5,11 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync, createReadStream, readFileSync, existsSync, statSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {publicInterview, cleanMessage, applyAnswer, beginRevision, canMatch, findMatches, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
+import {publicInterview, cleanMessage, beginRevision, canMatch, findMatches, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
 import {members, catalogInfo, publicProfile} from './lib/matching.mjs';
-import {understand} from './lib/yandex.mjs';
 import {createAdmin} from './lib/admin.mjs';
 import {advise} from './lib/advisor.mjs';
-import {serviceReply, tryLocalIntake} from './lib/router.mjs';
+import {serviceReply, intakeTurn, amendResults} from './lib/router.mjs';
 import {withLocalAI} from './lib/windows-ai.mjs';
 import {contactsFrom, smtpFrom, createOutbox} from './lib/leads.mjs';
 import {chooseLanguage, fieldNames, fields, say} from './lib/dialogue.mjs';
@@ -206,8 +205,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if (!pilot && (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800))
             throw httpError(400, 'Введите вопрос длиной до 1800 символов.');
           const question = pilot ? (state.language==='ru'?'Как проверить решение до внедрения?':say(state.language,'pilot')) : cleanMessage(body.text);
-          if (pilot || !importBrief(state,question)) {
-            const quick = !pilot && serviceReply(state,question);
+          const quick = !pilot && serviceReply(state,question);
+          if (pilot || quick || (!importBrief(state,question) && !await amendResults(settings,state,question,gateway))) {
             const answer = quick ? {text:quick,mode:state.mode} :
               (pilot && state.pilot) || await advise(settings,state,question,pilot,gateway);
             if (pilot && answer.mode === 'yandex') state.pilot = answer;
@@ -219,14 +218,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         else if (body.action === 'say' && state.stage === 'intake') {
           if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800) throw httpError(400, 'Введите сообщение длиной до 1800 символов.');
           const text = cleanMessage(body.text);
-          if (!tryLocalIntake(state,text)) {
-            let extracted = null;
-            if (cloudReady) {
-              try { extracted = await understand(settings, state, text, gateway); } catch { /* Continue with local rules. */ }
-            }
-            state.mode = extracted ? 'yandex' : cloudReady ? 'fallback' : 'local';
-            applyAnswer(state, text, extracted);
-          }
+          await intakeTurn(settings,state,text,gateway);
         } else throw httpError(400, 'Это действие сейчас недоступно.');
         state.lastRequest = body.requestId;
         state.revision++;

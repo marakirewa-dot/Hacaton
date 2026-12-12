@@ -4,6 +4,7 @@ import {once} from 'node:events';
 import {createApp} from '../server.mjs';
 import {newInterview, unknown} from '../lib/interview.mjs';
 import {tryLocalIntake} from '../lib/router.mjs';
+import {dialogueContext} from '../lib/context.mjs';
 
 async function session(t, respond) {
   const calls = [];
@@ -36,6 +37,96 @@ async function session(t, respond) {
   };
   return client;
 }
+
+const emptyFacts={problem:'',goal:'',business:'',tools:'',budget:'',timing:''};
+test('Один сложный ход получает всю историю скрипта, консультация видит также ответ модели и подбор',async t=>{
+  const c=await session(t,()=>({
+    facts:emptyFacts,needs:[],field:'timing',question:'Когда хотите начать пробный запуск?',
+    reply:'Можно проверить решение на одном рабочем дне.',options:['Через месяц'],
+  }));
+  for(const text of ['Привет!','Хочу автоматизировать бизнес','Пропускаем звонки','Клиника','А зачем вам это знать?','Пока не знаю','Всё делаем вручную','Пока не знаю']){
+    await c.send(text);
+  }
+  const previous=c.state;
+  assert.ok(previous.messages.length>10);
+  const current='Хотелось бы выбрать день без большой нагрузки, что посоветуете?';
+  await c.send(current);
+  const input=c.calls.at(-1);
+  assert.deepEqual(input.recentMessages,previous.messages);
+  assert.deepEqual(input.offeredAnswers,previous.choices.map(o=>o.text));
+  assert.equal(input.historyOmitted,0);
+  assert.equal(input.message,current);
+  assert.equal(input.pendingQuestion,previous.messages.at(-1).text);
+  assert.deepEqual(input.brief,previous.brief);
+  assert.equal(c.state.messages.at(-1).text,'Когда хотите начать пробный запуск?');
+  await c.send('','match');
+  const results=c.state;
+  const question='Как проверить качество ответов на примере моей клиники?';
+  await c.send(question,'consult');
+  const advice=c.calls.at(-1);
+  assert.deepEqual(advice.recentMessages,results.messages);
+  assert.equal(advice.question,question);
+  assert.equal(advice.companies[0].name,results.matches[0].name);
+});
+
+test('Длинная история сохраняет начало, последние ходы и ограничения без контактов',()=>{
+  const s=newInterview();
+  s.brief={problem:'Нужны ответы на вопросы клиентов',tools:'help@example.org'};
+  s.refusedSystems=['1С'];
+  s.refusedTopics=['web'];
+  s.needs=['messages'];
+  s.pendingQuestion='Чем сейчас пользуетесь?';
+  for(let i=0;i<60;i++){
+    s.messages.push({role:'user',text:i+' help@example.org '+ 'клиент '.repeat(60)},
+      {role:'assistant',text:'Какие вопросы задают чаще? '+i});
+  }
+  const context=dialogueContext(s);
+  assert.ok(context.historyOmitted>0);
+  assert.equal(context.recentMessages.length+context.historyOmitted,s.messages.length);
+  assert.match(context.recentMessages[0].text,/^0 /);
+  assert.equal(context.recentMessages[2].role,'user');
+  assert.deepEqual(context.recentMessages.at(-1),s.messages.at(-1));
+  assert.deepEqual(context.excludedSystems,['1С']);
+  assert.deepEqual(context.excludedDirections,['web']);
+  assert.deepEqual(context.selectedDirections,['messages']);
+  assert.doesNotMatch(JSON.stringify(context),/help@example/);
+});
+
+for(const confirm of [true,false]){
+  test('Необычное описание звонков и '+(confirm?'подтверждение':'отклонение')+' догадки модели',async t=>{
+    const quote='Когда два мастера заняты, на другом конце линии гудки, а потом человек выбирает конкурента';
+    const c=await session(t,()=>({
+      facts:{...emptyFacts,problem:quote,business:'небольшая студия'},needs:[{id:'voice',quote}],
+      field:'goal',question:'Что делать дальше?',reply:'',options:[],
+    }));
+    await c.send('У нас небольшая студия. '+quote+'. Кого можете предложить?');
+    assert.equal(c.state.canMatch,false);
+    assert.deepEqual(c.state.matches,[]);
+    assert.match(c.state.messages.at(-1).text,/дозвониться/);
+    await c.send(c.state.choices[confirm?0:1].text);
+    assert.equal(c.calls.length,1);
+    if(confirm)assert.equal(c.state.matches[0].id,'m3');
+    else {
+      assert.equal(c.state.brief.problem,undefined);
+      assert.equal(c.state.field,'problem');
+      assert.deepEqual(c.state.topicIds,[]);
+    }
+  });
+}
+
+test('Консультация о поставщике из исследования получает опубликованное предложение',async t=>{
+  const c=await session(t);
+  await c.send('Мне пишут на Авито вечером, утром уже купили у других.');
+  await c.send('','match');
+  const result=c.state;
+  assert.equal(result.market.priority,true);
+  await c.send('Как проверить ответы по прайсу?','consult');
+  const info=c.calls.at(-1);
+  assert.deepEqual(info.recentMessages,result.messages);
+  assert.equal(info.market.offers[0].offer,result.market.cards[0].offer);
+  assert.equal(info.market.priority,true);
+  assert.equal(c.state.market.cards[0].id,'C15');
+});
 
 for (const [label, expected] of [['Сверяем остатки вручную','Портал-Юг'],['Пропускаем звонки','Айти Спектр'],['Теряем заявки','ConvertMe']]) {
   test('Без вызовов модели от кнопки до результата — ' + label, async t => {

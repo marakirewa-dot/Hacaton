@@ -241,14 +241,15 @@ async function turn(action, text = '',brief) {
   await run(async () => {
     const speech=Boolean(dictated && text===dictated);
     const language=$('language').value!=='auto' || action==='edit'?chatLanguage():speech?dictatedLang:'auto';
-    const updated = await request('/api/turn', {action,text,brief,language,channel:speech?'voice':'text',revision:state.revision,requestId:crypto.randomUUID()});
+    const updated = await request('/api/turn', {action,text,brief,language,channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
+    const revised=action==='consult' && JSON.stringify(updated.brief)!==JSON.stringify(state.brief);
     dictated='';dictatedLang='';
     state = updated;
     selected = null;
     if (action === 'say' || action === 'consult') $('message').value = '';
     render();
-    if (action === 'consult' || action === 'pilot') $('log').scrollIntoView({block:'nearest'});
-    else if (state.stage === 'results') $('results').scrollIntoView({block: 'start'});
+    if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market)) $('results').scrollIntoView({block: 'start'});
+    else if (action==='consult' || action==='pilot' || state.stage==='results') $('log').scrollIntoView({block:'nearest'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
   }, tr('working'), typing);
 }
@@ -275,9 +276,9 @@ function renderMessages() {
   if (state.stage === 'results' && !selected) {
     $('choices-label').textContent = tr('more');
     $('choices-wrap').hidden = false;
-    if (state.matches.length) {
-      choices.append(button(tr('pilot'), 'choice', () => turn('pilot')),
-        button(tr('askVendor'), 'choice', () => turn('consult',tr('askVendor'))));
+    if (state.matches.length || state.market) {
+      if(state.matches.length && !state.market?.priority)choices.append(button(tr('pilot'), 'choice', () => turn('pilot')));
+      choices.append(button(tr('askVendor'), 'choice', () => turn('consult',tr('askVendor'))));
     }
     choices.append(button(tr('copy'), 'choice', copyBrief));
   }
@@ -386,13 +387,35 @@ function marketDirectoryLink() {
   const categories = {documentData:'docs', voice:'phone', crm:'crm', messages:'chat',
     knowledge:'knowledge', automation:'process', learning:'training', video:'vision'};
   const key = state.topicIds?.find(id => Object.hasOwn(categories, id));
+  const category=state.market?.category || categories[key];
   const link = el('a', 'text-link', 'Сравнить ИИ-услуги компаний и ИП ↗');
-  link.href = '/ai-market' + (key ? '#'+categories[key] : '');
+  link.href = '/ai-market' + (category ? '#'+category : '');
   link.target = '_blank';
   link.rel = 'noopener';
   const row = el('p', 'directory-market');
   row.append(link, el('span', '', 'Отдельный каталог. Обращение напрямую, без передачи брифа.'));
   return row;
+}
+function marketResults(market) {
+  const section=el('section','market-results');
+  section.lang='ru';
+  section.append(el('h4','','Исследование рынка · '+market.name),
+    el('p','market-note','Связь напрямую с поставщиками. Бриф и контакты им не передаются.'),
+    el('p','market-caveat',market.caveat));
+  for(const item of market.cards){
+    const card=el('div','result market-offer');
+    const link=el('a','text-link',item.name+' ↗');
+    link.href=item.source;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.setAttribute('aria-label',item.name+' — открыть источник в новой вкладке');
+    const name=el('h4','');
+    name.append(link);
+    card.append(name,el('p','market-area',item.region),el('p','plain-summary',item.offer),
+      el('p','verify-points',item.question));
+    section.append(card);
+  }
+  return section;
 }
 function renderResults() {
   const results = $('results');
@@ -405,22 +428,25 @@ function renderResults() {
   const matches=language===state.language ? state.matches : state.matches.map(match=>localizeMatch(match,language,tr));
   const chosen = matches.find(m => m.id === selected);
   if (chosen) { renderHandoff(chosen); return; }
+  const market=language==='ru' && state.market;
   const head = el('div', 'results-head');
-  head.append(el('h3', '', tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
+  head.append(el('h3', '', language==='ru' && !matches.length && !market ? 'Уточним задачу' : tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
-  if (!matches.length) {
+  if (market?.priority)results.append(marketResults(market));
+  if (market && matches.length) results.append(el('h4','member-heading',market.priority?'Участники АЦРКК · смежные услуги':'Участники АЦРКК'));
+  if (!matches.length && !market) {
     const empty = el('div', 'empty-results');
-    empty.append(el('p', '', tr('nomatch')));
+    empty.append(el('p', '', language==='ru' ? 'Пока нет подтверждённого совпадения. Напишите уточнение прямо в чат, и я проверю ещё раз.' : tr('nomatch')));
     const browse = el('a', 'text-link', tr('browse')+' →'); browse.href = '#catalog';
     empty.append(browse); results.append(empty);
     if (language === 'ru') results.append(marketDirectoryLink());
     return;
   }
   for (const [i, match] of matches.entries()) {
-    const card = el('article', i === 0 ? 'result first' : 'result');
+    const card = el('article', i === 0 && !market?.priority ? 'result first' : 'result');
     const top = el('div', 'result-head');
     const fit = el('div','fit fit-'+match.fitLevel);
-    fit.append(el('span','fit-label',match.fitLabel || tr('matchScore')));
+    fit.append(el('span','fit-label',market?.priority ? 'По общим критериям' : match.fitLabel || tr('matchScore')));
     if (Number.isFinite(match.score)) {
       const score = el('strong', 'score', match.score + '%');
       score.setAttribute('aria-label', tr('matchScore') + ' ' + match.score + '%');
@@ -454,6 +480,7 @@ function renderResults() {
     actions.append(choose);
     card.append(actions); results.append(card);
   }
+  if (market && !market.priority)results.append(marketResults(market));
   if (language === 'ru') results.append(marketDirectoryLink());
 }
 function contactField(label, name, type, placeholder, full = false) {
