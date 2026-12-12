@@ -21,6 +21,7 @@ async function fixture(t){
       const r=await fetch(origin+'/api/'+path,{method:body?'POST':'GET',headers:{
         origin,'content-type':'application/json',cookie:[...jar.values()].join('; ')},body:JSON.stringify(body)});
       for(const value of r.headers.getSetCookie())jar.set(value.split('=')[0],value.split(';')[0]);
+      if(body?.action==='download'&&r.ok){assert.equal(r.status,expected);return Buffer.from(await r.arrayBuffer())}
       const data=await r.json();assert.equal(r.status,expected,path+' '+(data.error||''));return data;
     };
   }
@@ -73,6 +74,41 @@ test('Пятый Элемент — один получатель, реальн�
   assert.equal(proposal.deal.events[2].offer.plan,null);
   await client('confirm',3,{offer:2});
   assert.equal((await manager('read',4)).deal.stage,'agreed');
+  assert.equal(sent.length,1);
+});
+
+test('Вложения партнёра — первый ответ, проверка всей пачки и скачивание клиентом',async t=>{
+  const {a,m,g,sent,prepare}=await fixture(t);
+  const data=await prepare('files@example.invalid');
+  await a('admin/element/send',data);
+  const {deal:{id},chatId}=await a('session');
+  const access=sent[0].text.match(/#access=([\w-]+)/)[1];
+  await m('deals',{actor:'manager',action:'enter',access});
+  const file=(name,text)=>({name,data:Buffer.from(text).toString('base64')});
+  const pdf=file('Условия.pdf','%PDF-1.6');
+  const join={id,actor:'manager',action:'join',version:0,manager:'Анна'};
+  await m('deals/upload',{...join,attachments:[pdf,file('Ложный.docx','no')]},422);
+  await m('deals/upload',{...join,attachments:[pdf,file('test.exe','no')]},422);
+  await m('deals/upload',{...join,attachments:[...Array(11).fill(pdf)]},422);
+  await m('deals/upload',{...join,attachments:[file('big.txt','a'.repeat(6*1024*1024)),pdf]},413);
+  assert.equal((await a('session')).deal.files.length,1);
+  const text='Условия пилота\n'.repeat(350);
+  const attachments=[pdf,file('Задачи.docx','PK\x03\x04'),file('Вставленный текст.txt',text)];
+  const {deal:d}=await m('deals/upload',{...join,attachments});
+  assert.equal(d.stage,'chat');assert.equal(d.events[0].text,'');
+  assert.deepEqual(d.events[0].attachments,d.files.slice(1).map(f=>f.id));
+  assert.equal(d.files[3].kind,'file');assert.ok(d.files[3].inline);
+  const client={id,chatId,actor:'client'};
+  const request={...client,action:'download',file:d.files[3].id};
+  await g('deals',request,409);
+  assert.equal((await a('deals',request)).toString(),text);
+  await m('deals/upload',{id,actor:'manager',action:'upload',version:1,kind:'contract',...pdf},422);
+  const reply={...client,action:'message',version:1,attachments:[file('Смета.xlsx','PK\x03\x04')],text:'Вот смета'};
+  await a('deals/upload',reply);
+  await a('deals/upload',reply,409);
+  const read=(await m('deals',{id,actor:'manager',action:'read'})).deal;
+  assert.equal(read.events[1].text,reply.text);
+  assert.equal(read.files.at(-1).name,'Смета.xlsx');
   assert.equal(sent.length,1);
 });
 
