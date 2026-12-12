@@ -232,14 +232,57 @@ window.DealDesk=(()=>{
       rail.append(link('Все чаты',()=>by('account-trigger').click(),'clock-history'));
     }catch{}
   }
-function summary(d){
+const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
+  const wallet=d=>d.balance?btn('Расчёты · демо',settlement,'shield-check'):'';
+  function settlement(){
+    const d=deal(),b=d.balance,ctx=base(),m=dialog('Расчёты по сделке');
+    m.append(div('dk-note',ic('info-circle'),'Демо · деньги не списываются и не переводятся.'),
+      el('strong','',d.label+' · принято этапов '+b.accepted+' из '+b.count));
+    const box=div('dk-quote');
+    for(const [key,value] of [['Цена',b.total],['В резерве',b.held],['Выплачено исполнителю',b.paid],
+      ['Комиссия платформы · '+b.rate/100+'%',b.commission],['Возвращено',b.returned]]){
+      box.append(div('dk-between',el('span','',key),el('b','',rub(value))));
+    }
+    m.append(box);
+    const ask=(type,label,prompt)=>link(label,()=>{
+      const next=dialog(label);
+      form(next,label,[input(prompt,'reason',800,'','area')],fields=>send(type,fields,ctx));
+    });
+    const commit=(type,label,info)=>action(label,()=>confirmAction(label+'?',info,label,()=>send(type,{},ctx)));
+    const client=role==='client';
+    if(b.status==='ready'){
+      m.append(sm('За все этапы исполнитель получит '+rub(b.net)+', комиссия составит '+rub(b.fee)+'.'));
+      if(d.stage==='signing')m.append(sm('Сначала завершите согласование договора.'));
+      else if(client)m.append(commit('reserve','Зарезервировать '+rub(b.total),'Учебный резерв без списания денег. Оплата каждого этапа моделируется только после приёмки.'));
+      else m.append(sm('Ждём резервирования заказчиком.'));
+    }
+    if(['working','review'].includes(b.status)){
+      const gross=Math.round(b.total*(b.accepted+1)/b.count);
+      const fee=Math.round(gross*b.rate/10000)-b.commission;
+      const amount=gross-b.paid-b.commission;
+      m.append(el('b','','Этап '+(b.accepted+1)+' · '+rub(amount)),sm('Исполнителю '+rub(amount-fee)+' · комиссия '+rub(fee)));
+      if(b.status==='working'&&!client)m.append(ask('submitWork','Сдать этап','Опишите результат. Материалы можно приложить в чате.'));
+      if(b.status==='review'&&client){
+        m.append(el('p','',d.events.findLast(e=>e.type==='submitWork').note),
+          commit('acceptWork','Принять этап','Из учебного резерва уйдёт '+rub(amount)+', включая комиссию '+rub(fee)+'.'),
+          ask('reviseWork','Вернуть на доработку','Что нужно исправить?'));
+      }
+      m.append(ask('dispute','Открыть спор','Опишите разногласия. Администратор увидит историю расчётов. Выплаты будут приостановлены.'));
+    }
+    if(b.status==='disputed')m.append(el('p','','Выплаты приостановлены до решения администратора. '+b.reason));
+  }
+  function summary(d){
     const left=div('dk-stack',el('b','',d.label),sm(d.id+' · '+d.name));
-    return div('dk-between dk-summary',left,line(btn('Документы · '+d.files.length,documents,'folder2-open'),
+    return div('dk-between dk-summary',left,line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),
       link('Условия',terms,'calendar2-check')));
   }
   function offerSummary(o){
     const a=div('dk-quote',el('strong','',o.scope),el('p','',o.result));
-    a.append(div('dk-price',o.price),sm(o.duration),line(ic('calendar3'),date(o.when)+' мск'),sm(o.place));return a;
+    a.append(div('dk-price',o.price),sm(o.duration),line(ic('calendar3'),date(o.when)+' мск'),sm(o.place));if(o.plan){
+      const p=o.plan;
+      a.append(sm('Демо · этапов '+p.count+' · комиссия '+p.rate/100+'% ('+rub(p.fee)+') · исполнителю '+rub(p.net)));
+    }
+    return a;
   }
   function agreementControls(n){
     const ctx=base();
@@ -261,6 +304,7 @@ function summary(d){
     const records=[];
     for(const [i,e] of d.events.entries()){
       const own=e.role===role;
+      if(e.note)records.push(div('dk-event',ic('shield-check'),'Демо · '+date(e.at)+' · '+e.note));
       if(e.type==='join')records.push(div('dk-event',ic('person-check'),'Менеджер вошёл в чат · '+d.name+' · '+date(e.at)));
       if(e.text){
         records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)),el('span','',e.text)));
@@ -319,11 +363,12 @@ function summary(d){
     form(m,'Предложить клиенту',[
       input('Что сделаем','scope',800,o.scope||d.brief.slice(0,800),'area'),
       input('Как клиент проверит результат','result',600,o.result||'Проверим на контрольном примере заказчика.','area'),
-      input('Стоимость и валюта','price',150,o.price||''),
+      input('Цена в рублях · комиссия '+d.rate/100+'% включена','price',25,o.plan?(o.plan.total/100).toFixed(2):o.price||''),
+      input('Равные этапы · от 1 до 5','count',1,o.plan?.count||1),
       input('Срок выполнения','duration',160,o.duration||''),
       input('Дата и время встречи · Москва','slot',16,o.slot||date,'datetime-local'),
       input('Формат и место встречи','place',300,o.place||'В чате заявки')
-    ],fields=>send('offer',fields,ctx));
+    ],fields=>send('offer',{...fields,rate:d.rate},ctx));
   }
   function prepareContract(){
     const d=deal(),m=dialog('Составить договор'),ctx=base();
@@ -488,7 +533,7 @@ async function demoProof(f,ctx){
         try{await send('join',Object.fromEntries(new FormData(form)),ctx)}catch(e){toast(e.message,true)}finally{submit.disabled=false}};
       bar.append(form);return;
     }
-    h.append(line(btn('Документы · '+d.files.length,documents,'folder2-open'),link('Условия',terms,'calendar2-check')));
+    h.append(line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),link('Условия',terms,'calendar2-check')));
     drawEvents(messages,d);composer(bar,d);
     requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight);
   }

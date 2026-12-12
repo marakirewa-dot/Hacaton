@@ -16,13 +16,15 @@ export async function setup(t,port=0){
   const origin='http://127.0.0.1:'+server.address().port;
   function browser(){
     let cookie='';
-    return async (p,data,status=200)=>{
+    const call=async (p,data,status=200)=>{
       const r=await fetch(origin+'/api/'+p,{method:data?'POST':'GET',headers:{cookie,origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
       const ck=r.headers.get('set-cookie');if(ck)cookie=ck.split(';')[0];
       const result=r.headers.get('content-type').includes('json')?await r.json():Buffer.from(await r.arrayBuffer());
       assert.equal(r.status,status,p+' '+(result.error||''));
       return result;
     };
+    call.cookie=()=>cookie;
+    return call;
   }
   const admin=browser();
   await admin('account/login',{email:'admin',password:env.ADMIN_PASSWORD});
@@ -158,3 +160,42 @@ test('Отзыв отключает все права и старые ссылк
   await browser()('deals',{actor:'manager',action:'enter',access},403);
 });
 }
+
+if(!process.env.KV_MOCK)test('Резерв, приёмка, комиссия, спор и частичный возврат через API',async t=>{
+  const {c,m,admin,lead,chatId,key}=await setup(t);
+  const {deal:{id}}=await c('leads',lead);
+  const run=(actor,action,version,params={},status=200)=>(actor==='client'?c:m)('deals',{id,actor,chatId,action,version,...params},status);
+  const client=(...args)=>run('client',...args), manager=(...args)=>run('manager',...args);
+  await manager('enter',0,{access:key()});
+  await manager('join',0,{manager:'Анна'});
+  const fields={scope:'CRM',result:'Отчёты',price:'12 000 рублей',count:2,duration:'10 дней',slot:'2099-01-01T10:00',place:'В чате'};
+  await manager('offer',1,{...fields,price:'от 100'},422);
+  await manager('offer',1,fields);
+  await c('admin/finance',undefined,401);
+  await admin('admin/finance',{action:'tariff',rate:2500},422);
+  await admin('admin/finance',{action:'tariff',rate:700});
+  const result=await client('confirm',2,{offer:1});
+  assert.equal(result.deal.balance.rate,500);
+  await manager('reserve',3,{},409);
+  await client('reserve',3,{total:1});
+  await client('reserve',3,{},409);
+  await manager('submitWork',4,{reason:'Готово'});
+  await client('reviseWork',5,{reason:'Добавьте данные'});
+  await manager('submitWork',6,{reason:'Исправлено'});
+  await manager('acceptWork',7,{},409);
+  await client('acceptWork',7);
+  await client('acceptWork',7,{},409);
+  await manager('dispute',8,{reason:'Нужны данные'});
+  await manager('submitWork',9,{reason:'Готово'},409);
+  await client('refund',9,{},409);
+  const resolve={id,action:'resume',reason:'Стороны согласились',version:9};
+  await admin('admin/finance',resolve);
+  await manager('submitWork',10,{reason:'Готово'});
+  await client('dispute',11,{reason:'Не соответствует ТЗ'});
+  await client('acceptWork',12,{},409);
+  await admin('admin/finance',resolve,409);
+  const report=await admin('admin/finance',{...resolve,version:12,action:'refund'});
+  assert.deepEqual(report.totals,{commission:30000,held:0,paid:570000,returned:600000});
+  assert.equal(report.rows[0].balance.status,'refunded');
+  await client('reserve',13,{},409);
+});

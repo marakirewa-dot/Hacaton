@@ -34,7 +34,9 @@ function renderHero() {
     const node=$(id);
     const value=state?.site?.[field] ?? heroDefaults[field];
     if (value===heroDefaults[field] && translations[key]) {
-      node.textContent=tr(key);
+      node.textContent=key==='heroDescription'&&state?.demoSales&&chatLanguage()==='ru'
+        ? 'Найдите исполнителя с ИИ, согласуйте цену и принимайте работу по этапам. В демо можно проверить резерв, комиссию и возврат без перевода денег.'
+        : tr(key);
       node.lang=chatLanguage();
     } else {
       node.textContent=value;
@@ -769,7 +771,7 @@ async function start() {
   await navigate();
   try {
     const [session,strings,matchCopy]=await Promise.all([
-      request('/api/session'),request('/messages.json?v=41'),import('/match-copy.js?v=14'),
+      request('/api/session'),request('/messages.json?v=42'),import('/match-copy.js?v=14'),
     ]);
     state=session;
     translations=strings;

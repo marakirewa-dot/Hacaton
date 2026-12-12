@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
     "test": "node --test tests/*.test.mjs",
+    "demo:deals": "node scripts/demo-deals.mjs",
     "stress": "node tests/stress.mjs",
     "roles": "node tests/roles.mjs"
   },

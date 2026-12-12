@@ -262,7 +262,17 @@
       <button class="tab-btn" data-tab="site" type="button">3. Сайт и Telegram-уведомления</button>
       <button class="tab-btn" data-tab="companies" type="button">4. База компаний (<span id="tab-comp-cnt">24</span>)</button>
       <button class="tab-btn" data-tab="mail" type="button">5. Почта</button>
+      <button class="tab-btn" id="finance-tab" data-tab="finance" type="button" hidden>6. Расчёты и споры</button>
     </nav>
+    <section class="tab-pane" id="pane-finance" hidden>
+      <div class="card">
+        <h2>Расчёты и споры · демо</h2>
+        <p class="card-desc">Учебные операции без движения денег. Ставка применяется к новым предложениям. Сводка охватывает сохранённые демосделки.</p>
+        <button type="button" id="refresh-finance">Обновить</button>
+        <p id="finance-status" role="status"></p>
+        <div id="finance-content"></div>
+      </div>
+    </section>
 
     <!-- TAB 1: YANDEX AI STUDIO -->
     <section class="tab-pane" id="pane-yandex">
@@ -514,7 +524,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=12"></script>
-  <script src="/admin.js?v=12"></script>
+  <script src="/admin-mail.js?v=13"></script>
+  <script src="/admin.js?v=13"></script>
 </body>
 </html>
