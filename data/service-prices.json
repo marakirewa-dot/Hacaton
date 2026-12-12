@@ -1,0 +1,104 @@
+{
+  "reviewed": "2026-12-12",
+  "work": {
+    "companyId": "m10",
+    "serviceIds": ["m10-trade", "m10-ecm"],
+    "source": "https://portal-yug.ru/conditions/",
+    "items": [
+      ["Работы по 1С · от 2 до 9 часов", 4050, "за час без НДС"],
+      ["Работы по 1С · свыше 10 часов", 3780, "за час без НДС"]
+    ],
+    "note": "Ставку ровно для 10 часов уточните у компании. Для ПРОФ и выше нужен договор ИТС."
+  },
+  "sources": {
+    "m10-trade": "https://portal-yug.ru/catalog/catalog-1s/1s-upravlenie-torgovley/",
+    "m9-charging": "https://electro-port.ru/po-dlya-priema-platezhej-i-upravleniya-stancziyami/",
+    "m15-crm": "https://convertme.ru/services/vnedrenie-i-soprovozhdenie-crm/",
+    "m15-web": "https://convertme.ru/services/sajty-lyuboj-slozhnosti/",
+    "m11-ai-training": "https://5-element.tech/services"
+  },
+  "rates": [
+    {
+      "serviceIds": [
+        "m3-voice",
+        "m3-outbound"
+      ],
+      "companyId": "m3",
+      "source": "https://www.it-spectrum.tech/",
+      "items": [
+        [
+          "Пакет «Эконом» · 2 000 минут на 3 месяца",
+          14990
+        ],
+        [
+          "Пакет «Максимум» · 7 700 минут на 12 месяцев",
+          35990
+        ]
+      ],
+      "note": "Уточните применимость пакета к вашим звонкам и стоимость настройки сценария."
+    },
+    {
+      "serviceIds": [
+        "m10-trade"
+      ],
+      "companyId": "m10",
+      "source": "https://portal-yug.ru/catalog/catalog-1s/1s-upravlenie-torgovley/",
+      "items": [
+        [
+          "1С:Управление торговлей 8 · базовая, электронная поставка",
+          10000
+        ],
+        [
+          "1С:Управление торговлей 8 · ПРОФ, электронная поставка",
+          39700
+        ]
+      ],
+      "note": "Цена программы. Настройку, обмен данными и перенос остатков нужно оценить отдельно."
+    },
+    {
+      "serviceIds": [
+        "m10-ecm"
+      ],
+      "companyId": "m10",
+      "source": "https://portal-yug.ru/catalog/catalog-1s/1s-dokumentooborot/element/1s-dokumentooborot-8-korp/",
+      "items": [
+        [
+          "1С:Документооборот 8 КОРП",
+          327100
+        ]
+      ],
+      "note": "Цена продукта. Уточните, нужна ли вам версия КОРП и сколько стоит настройка маршрутов."
+    },
+    {
+      "serviceIds": [
+        "dk-avanta-wifi"
+      ],
+      "companyId": "dk-avanta",
+      "source": "https://avanta-telecom.ru/wifi/",
+      "items": [
+        [
+          "Гостевой Wi-Fi · Hotspot XL",
+          150,
+          "в сутки"
+        ]
+      ],
+      "note": "Уточните доступность подключения и условия монтажа для вашего объекта."
+    },
+    {
+      "serviceIds": [
+        "m1-training"
+      ],
+      "companyId": "m1",
+      "source": "https://krd.top-academy.ru/education/corporate-training",
+      "items": [
+        [
+          "Корпоративное обучение",
+          10000,
+          "",
+          "от"
+        ]
+      ],
+      "note": "Начальная цена по данным индекса страницы. Программу, число слушателей и итоговую стоимость согласуют отдельно."
+    }
+  ]
+}

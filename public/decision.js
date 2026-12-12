@@ -1,6 +1,6 @@
 import {inputsFor,impact,rub,num,summary} from './impact.js';
-import {practice,scenarios} from './practice.js';
-export {trialText} from './practice.js';
+import {practice,scenarios} from './practice.js?v=brief3';
+export {trialText} from './practice.js?v=brief3';
 
 function headline(a){
   if(a.net!=null)return rub(a.net)+' в месяц после расходов';
@@ -59,7 +59,7 @@ export function panel(state,send,el,button){
   display();
   details.append(head,el('p','',help),el('p','','Проверьте значения из чата. Укажите фактические затраты или введите ноль, если их нет. Расчёт остаётся в этом диалоге.'),form);
   const exercise=el('div','exercise-line');
-  exercise.append(el('span','',state.trial?'Условия проверки добавлены в ТЗ':'Тайный клиент · 3 учебные ситуации'),
+  exercise.append(el('span','',state.trial?'Условия проверки добавлены в ТЗ':plan==='reconcile'?'Сверка с CRM · 3 учебные ситуации':'Тайный клиент · 3 учебные ситуации'),
     button(state.trial?'Посмотреть условия':'Проверить до заказа','secondary',()=>{
       if(!form.reportValidity()){details.open=true;form.reportValidity();return;}
       practice(state,trial=>send({kind,inputs:read(),plan:trial}),el,button);

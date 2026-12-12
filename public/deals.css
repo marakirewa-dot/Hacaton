@@ -54,16 +54,52 @@
 .dk-list-item strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:610}
 .dk-list-item .dk-meta{font-weight:450;font-size:12px}
 #dk-nav{padding:7px 23px;justify-content:space-between;border-bottom:1px solid var(--line)}
-.dk-history{font-size:13px;color:var(--v)}
-.dk-history summary{cursor:pointer;font-size:13px;font-weight:550;min-height:30px}
-.dk-history .dk-stack{gap:10px}
-.dk-history[open]{border-bottom:1px solid var(--line);padding-bottom:12px}
-.dk-active .log{padding-top:10px;max-height:clamp(240px,48vh,630px)}
-.dk-active #messages{padding-top:3px}
+.dk-history{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dk-draft{margin-top:12px;font-size:13px;color:var(--v)}
+.dk-draft summary{cursor:pointer;font-size:13px;font-weight:550;min-height:30px}
+.dk-active .log{padding-top:10px}
+.dk-active #messages{padding-top:3px;grid-template-columns:minmax(0,1fr)}
 .dk-active .panel-head .locale-selector{margin-left:auto}
-.dk-in-chat:has(#chat-page:not([hidden])) .hero{display:none}
-.dk-in-chat .layout{margin-top:0}
-.dk-in-chat .dk-rail{order:-2}
+.dk-active #dk-status:not(:empty){padding-top:12px}
+.dk-active .dk-connected{margin-top:4px}
+.dk-active .dk-connected .dk-stack,.dk-slot .dk-stack{gap:3px}
+.dk-active .dk-composer .primary{border-radius:12px}
+.dk-order{padding:18px;min-width:0;overflow-wrap:anywhere}
+.dk-order h3{margin:0 0 4px;font-size:17px}
+.dk-order .dk-summary,.dk-order .dk-wait{display:grid;gap:12px;padding:13px;grid-template-columns:minmax(0,1fr)}
+.dk-order .dk-wait p{margin:0}
+.dk-order .dk-summary .dk-line{gap:10px 15px}
+.dk-order .dk-link{min-height:24px}
+.dk-slot,.dk-insight{margin-top:16px;line-height:1.55;font-size:13px}
+.dk-slot{display:flex;gap:9px;color:var(--v)}
+.dk-insight{border-top:1px solid var(--line);padding-top:14px}
+.dk-insight h4,.dk-insight p{margin:0 0 7px}
+.dk-quote>strong{white-space:pre-line;font-weight:550}
+.task-analysis,.service-offer{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.task-analysis{margin:12px 0 16px;padding:15px 17px;border-radius:13px;border:1px solid #ded7ff;background:#f8f6ff}
+.task-analysis h4{display:flex;gap:8px;align-items:center;font-size:16px;margin:0 0 9px;color:var(--v)}
+.task-analysis p,.service-offer p{margin:5px 0}
+.task-analysis p:last-child{margin-bottom:0}
+.task-analysis b,.service-offer b{font-weight:620}
+.service-offer{margin-top:14px}
+.service-offer h5{font-size:14px;font-weight:630;margin:0 0 5px}
+.service-offer .service-next{margin:10px 0 12px}
+.service-price{border-top:1px solid #dfdced;padding-top:12px}
+.service-price p,.service-source{font-size:13px}
+.service-price p{color:var(--muted)}
+.service-source{display:inline-flex;align-items:center;gap:5px;font-weight:580;color:var(--v)}
+.service-source:hover{text-decoration:underline}
+.rate-line{display:flex;flex-wrap:wrap;justify-content:space-between;margin:6px 0;gap:3px 14px}
+.rate-line b{color:#4d2cca;white-space:nowrap}
+.dk-review .task-analysis{background:white}
+.dk-review textarea[name=brief]{min-height:180px}
+.catalog-card:has(.catalog-services){min-width:0}
+.catalog-services{margin-top:12px;border-top:1px solid var(--line);font-size:13px}
+.catalog-services>summary{padding-top:12px;cursor:pointer;color:var(--v);font-weight:600}
+.catalog-services .service-offer{background:var(--light);padding:12px;border-radius:12px;font-size:13px}
+.catalog-services .rate-line b{white-space:normal}
+.catalog-services .service-source{overflow-wrap:anywhere;display:inline}
+.catalog-list:has(.catalog-services[open]){align-items:start}
 .dk-review .dk-note{background:var(--lilac);margin:12px 0 18px}
 .dk-fields .dk-field{display:grid;font-size:13px;font-weight:590;gap:6px;min-width:0}
 .dk-fields input:not([type=checkbox]),.dk-fields textarea,.dk-fields select{color:var(--ink);font:400 14px/1.5 var(--font);min-width:0;display:block;width:100%;background:#fff;border:1px solid #d5d1e4;border-radius:10px;padding:10px 12px}
@@ -123,9 +159,8 @@
 .dk-connected i{font-size:20px}
 .partner-ready{font-size:13px;margin:10px 0}
 .partner-flow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:white;border:1px solid var(--line);border-radius:16px;padding:14px 20px;font-size:14px}
-.dk-in-chat .side{display:none}
-.dk-in-chat .dk-active .panel-head{overflow-wrap:anywhere}
-.dk-in-chat #chat-title{line-height:1.35}
+.dk-active .panel-head{overflow-wrap:anywhere}
+.dk-active #chat-title{line-height:1.35}
 #sales-info{max-width:510px;margin:24px auto}
 .desk-login{margin:20px 0;border-top:1px solid var(--line);padding-top:18px}
 .desk-login h3{font-size:16px}
@@ -138,7 +173,6 @@
   body:has(.has-projects) .top-inner,body:has(.has-projects) .shell{max-width:1540px;padding-inline:3.2%}
   .layout.has-projects{grid-template-columns:clamp(210px,19vw,286px) minmax(0,1fr) clamp(220px,20vw,304px);column-gap:18px}
   .has-projects #dk-nav{display:none}
-  .has-projects.dk-active .conversation{grid-column:2/-1}
   .has-projects .side .panel{padding:18px}
   .has-projects .route .box{padding:14px 18px}
   .has-projects .route strong{font-size:18px}

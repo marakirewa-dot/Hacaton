@@ -28,6 +28,10 @@ async function run(engine,width){
     assert.ok(before.every(x=>x==='Участник каталога'));
     await p.fill('#catalog-search','спектр');
     assert.ok((await cards()).length<before.length);
+    await p.locator('.catalog-services summary').first().click();
+    await p.waitForSelector('.catalog-services .service-source');
+    assert.ok((await p.locator('.catalog-services .service-source').first().getAttribute('href')).includes('it-spectrum.tech'));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await p.fill('#catalog-search','');
     assert.deepEqual(await cards(),before);
     await p.reload();

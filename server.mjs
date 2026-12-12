@@ -19,6 +19,7 @@ import {assessment,artworkTurn,compareOptions,tidyBrief,updateEstimate,isArtwork
 import {validNumbers,inputsFor} from './public/impact.js';
 import {createJourney} from './lib/journey.mjs';
 import {readTrialPartner} from './lib/trial-partner.mjs';
+import {analyze,companyServices,solution,supplierReply} from './lib/solutions.mjs';
 import {explicitTerms} from './lib/interview.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -183,7 +184,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         const history=deals?.results();
         return json(200, {info:catalogInfo,companies:members.map(c=>{
           const item=publicProfile(c);
-          return deals?{...item,email:null,profileUrl:null,hasWebsite:false,proofs:history[c.id]||[]}:item;
+          return deals?{...item,email:null,profileUrl:null,hasWebsite:false,proofs:history[c.id]||[],services:companyServices(c.id)}:item;
         })});
       }
       if (req.method === 'GET' && ['/healthz','/api/health'].includes(path)) return json(200, {ok:true,
@@ -246,6 +247,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         const interview=publicInterview(state);
         const ru=interview.language==='ru'&&state.guided;
         const history=interview.matches.length?deals?.results():null;
+        if((ru||deals)&&interview.language==='ru'&&state.stage==='results'){
+          interview.analysis=analyze(state,tidyBrief(dealBrief(state),state.matchContext));
+          interview.matches=interview.matches.map(match=>({...match,solution:solution(match,state,interview.analysis)}));
+        }
         if(ru){
           interview.brief=tidyBrief(interview.brief,state.matchContext);
           if(state.stage==='results'){
@@ -330,9 +335,11 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           const economic=!pilot&&!linked&&state.language==='ru'&&state.guided&&/окуп[иа]|выгод|сколько денег|экономическ[а-я]* эффект|(?:расходы в месяц|ежемесячные расходы|разовые затраты|стоимость внедрения|подписка)\D{0,16}\d/iu.test(question)
             &&!/(?:вместо|новая задача|теперь нужно)/iu.test(question);
           if(economic)updateEstimate(state,question);
-          const quick = economic ? (assessment(state).summary||'В блоке «Оценка эффекта» укажите объём за месяц, ожидаемые изменения и затраты. Отдельно проверьте, сколько обращений уже возвращается без автоматизации.') : !pilot && serviceReply(state,question);
+          const known=!pilot&&!clarified&&state.language==='ru'&&!state.artwork&&
+            supplierReply(state,findMatches(state),question);
+          const quick = known || (economic ? (assessment(state).summary||'В блоке «Оценка эффекта» укажите объём за месяц, ожидаемые изменения и затраты. Отдельно проверьте, сколько обращений уже возвращается без автоматизации.') : !pilot && serviceReply(state,question));
           if (!clarified && (linked || pilot || quick || (!importBrief(state,question) && !await amendResults(settings,state,question,gateway)))) {
-            const answer = quick ? {text:quick,mode:state.mode} :
+            const answer = quick ? {text:quick,mode:known?'script':state.mode} :
               (pilot && state.pilot) || await advise(settings,state,question,pilot,gateway);
             if (pilot && answer.mode === 'yandex') state.pilot = answer;
             state.resultRevision ??= state.revision;

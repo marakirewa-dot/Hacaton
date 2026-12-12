@@ -35,6 +35,11 @@ try {
       await check(1);
       await page.getByText('Записывать клиентов',{exact:true}).first().click();
       await check(2);
+      if(demo){
+        await page.waitForSelector('#results .task-analysis');
+        await page.waitForSelector('#results .service-offer .service-price');
+        if(process.env.ORDER_SHOTS&&width===1366)await page.screenshot({path:process.env.ORDER_SHOTS+'/recommendations.png',fullPage:true});
+      }
       const choose=()=>page.locator('#results .result .primary').first().click();
       const back=()=>page.click('#handoff .handoff > button:first-child');
       await choose();

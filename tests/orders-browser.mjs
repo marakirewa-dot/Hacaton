@@ -33,6 +33,10 @@ try{
   assert.equal(sent.length,0);
   const p=await page('/',c);
   await p.waitForSelector('#dk-rail .current');
+  const before=await p.locator('.conversation').boundingBox();
+  const clientUrl=p.url();
+  await p.waitForSelector('#results .task-analysis');
+  await p.waitForSelector('#results .service-offer .service-source');
   assert.ok((await p.locator('#dk-rail').boundingBox()).x<(await p.locator('.conversation').boundingBox()).x);
   await p.click('#dk-rail .project-move');
   await button(p,'В корзину');
@@ -55,6 +59,17 @@ try{
   await m.fill('[name=text]','Можно уточнить сроки?');
   await button(m,'Принять и ответить');
   await p.waitForSelector('.dk-connected');
+  const after=await p.locator('.conversation').boundingBox();
+  assert.equal(p.url(),clientUrl);
+  assert.equal(after.x,before.x);
+  assert.equal(after.width,before.width);
+  assert.ok(Math.abs(after.y-before.y)<4);
+  assert.ok(await p.locator('#steps li:last-child[aria-current="step"]').isVisible());
+  assert.equal(await p.locator('#chat-page .deal-flow').count(),0);
+  assert.equal(await p.locator('details.dk-history').count(),0);
+  assert.ok(await p.locator('.dk-history + .dk-connected + .dk-chat').isVisible());
+  assert.ok(await p.locator('#dk-order').isVisible());
+  if(process.env.ORDER_SHOTS)await p.screenshot({path:process.env.ORDER_SHOTS+'/client-wide.png',fullPage:true});
   assert.ok(await p.locator('#composer').isHidden());
   assert.ok(await p.locator('.dk-history .bubble').count()>0);
   await p.locator('.dk-composer textarea').fill('Нужны две недели');
@@ -104,6 +119,8 @@ try{
   await testDesk.fill('[name=text]','Обсудим вашу CRM?');
   await button(testDesk,'Принять и ответить');
   await testPage.waitForSelector('.dk-connected');
+  assert.ok(await testPage.locator('#steps li:last-child[aria-current="step"]').isVisible());
+  if(process.env.ORDER_SHOTS)await testPage.screenshot({path:process.env.ORDER_SHOTS+'/client-mobile.png',fullPage:true});
   await testPage.getByText('Обсудим вашу CRM?',{exact:true}).waitFor();
   assert.ok(await testPage.locator('#composer').isHidden());
   assert.ok(await testPage.locator('.dk-history .bubble').count()>0);

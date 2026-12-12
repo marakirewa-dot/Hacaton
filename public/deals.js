@@ -100,7 +100,10 @@ window.DealDesk=(()=>{
     const brief=state.dealBrief||state.brief;
     const current=Object.entries(state.labels).filter(([k])=>brief[k]&&brief[k]!==tr('unknown')&&brief[k]!=='Уточним с исполнителем')
       .map(([k,label])=>label+' — '+brief[k]).join('\n');
-    const draft=[current,decision?.trialText(state)].filter(Boolean).join('\n');
+    const plan=state.analysis;
+    const suggestion=plan?.gap?(state.trial?'':'Предлагаемая проверка. '+plan.check):
+      match.solution?.title?'Обсудить с исполнителем — '+match.solution.step:'';
+    const draft=[current,suggestion,decision?.trialText(state)].filter(Boolean).join('\n');
     return draft||(d?.closed&&d.brief)||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
   }
   function preview(match){
@@ -117,6 +120,7 @@ window.DealDesk=(()=>{
       ? 'Тестовая компания. После подтверждения на тестовую почту придёт настоящее письмо с вашим именем, ТЗ и ссылкой для входа менеджера. Компании из каталога ничего не получат.'
       : direct?'Менеджер «'+match.name+'» получит по почте ваше имя, ТЗ и персональную ссылку. Когда он подключится, вы продолжите общение здесь без ИИ.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.';
     box.append(div('dk-note',ic('info-circle'),el('span','',note)));
+    if(match.test&&state.analysis?.gap)box.append(briefAnalysis(state.analysis));
     if(pilot?.expired){box.append(sm('Срок подготовки истёк. Создайте новый показ в панели.'));by('handoff').append(box);return}
     const f=el('form','dk-fields');
     f.append(input('Как к вам обращаться','name',90,pilot?'Представитель интернет-магазина':state.account.name||'Заказчик'),
@@ -180,11 +184,11 @@ window.DealDesk=(()=>{
     if(!state?.demoSales)return;
     const d=deal(), human=live(), active=d&&!d.closed;
     const page=by('chat-page');
-    page.querySelector('.deal-flow')?.remove();
-    if(human)page.prepend(dealFlow(d));
     const prev=lastView;
     lastView={human,chat:state.chatId};
     if(previous!==state.chatId){
+      clearTimeout(noticeTimer);
+      if(by('dk-toast'))by('dk-toast').hidden=true;
       privateDraft=personal.get(state.chatId)||'';previous=state.chatId;modal?.close();
       inTrash=false;offset=0;
       if(!human)by('message').value=privateDraft;
@@ -210,12 +214,27 @@ window.DealDesk=(()=>{
     }
     loadChats(!poll);
     const third=by('steps').lastElementChild;
-    third.querySelector('small').textContent='Ответ менеджера в этом чате';
+    third.querySelector('small').textContent=human?'Менеджер в чате':active?'Ждём ответа менеджера':'Ответ менеджера в этом чате';
     const aside=side.querySelector('.brief');
-    page.querySelector('.route').hidden=human;
     aside.hidden=!!active;by('how').hidden=!!active;
-    by('chat-page').classList.toggle('dk-active',!!active);
-    document.body.classList.toggle('dk-in-chat',!!active);
+    page.classList.toggle('dk-active',!!active);
+    let order=by('dk-order');
+    if(!order){order=el('section','panel dk-order');order.id='dk-order';side.prepend(order)}
+    order.hidden=!active;
+    order.replaceChildren();
+    if(active){
+      order.append(el('h3','',d.name),sm('Заявка '+d.id));
+      if(human){
+        order.append(summary(d));
+        const event=d.events.findLast(e=>e.type==='offer');
+        if(event&&['offer','agreed'].includes(d.stage))
+          order.append(div('dk-slot',ic('calendar3'),div('dk-stack',el('b','',date(event.offer.when)+' мск'),sm(event.offer.place))));
+      }else order.append(delivery(d));
+      if(state.analysis){
+        const note=div('dk-insight',el('h4','','Разбор задачи'),el('p','',state.analysis.action),sm('Видите только вы'));
+        order.append(note);
+      }
+    }
     let status=by('dk-status');
     if(!status){status=el('div');status.id='dk-status';log.before(status)}
     status.replaceChildren();
@@ -229,7 +248,9 @@ window.DealDesk=(()=>{
     }
     by('composer').hidden=human;by('choices-wrap').hidden=true;by('match-ready').hidden=true;
     if(!human){
-      status.append(delivery(d));
+      status.append(div('dk-note',ic('envelope'),el('span','',['verify','rejected'].includes(d.delivery)
+        ?'Проверьте доставку приглашения в карточке заявки.'
+        :'Ждём ответа от «'+d.name+'». Пока сообщения видите только вы и помощник.')));
       by('message').placeholder='Личный вопрос помощнику…';
       by('message').setAttribute('aria-label','Личный вопрос помощнику');
       return;
@@ -239,32 +260,34 @@ window.DealDesk=(()=>{
       privateDraft=by('message').value;by('message').value='';
       personal.set(state.chatId,privateDraft);
     }
-    if(!poll){
-      const privateHistory=el('details','dk-history');
-      const sum=el('summary','','История с ИИ · только для вас');
-      privateHistory.append(sum,div('dk-stack',...messages.childNodes));messages.append(privateHistory);
+    const follow=!poll||log.scrollHeight-log.scrollTop-log.clientHeight<55;
+    const offsetY=log.scrollTop;
+    if(!messages.querySelector('.dk-history')){
+      const history=div('dk-history',...messages.childNodes);
+      history.setAttribute('aria-label','Переписка с ИИ видна только вам');
+      messages.append(history);
     }
     if(privateDraft){
-      const draft=el('details','dk-history');draft.id='dk-private';
+      const draft=el('details','dk-draft');draft.id='dk-private';
       draft.append(el('summary','','Личный черновик не отправлен'),el('p','dk-pre',privateDraft));status.append(draft);
     }
     by('chat-title').textContent=d.manager+' · '+d.name;
     by('mode').textContent='Прямой диалог · ИИ отключён';
+    by('mode').classList.add('live');
     header.querySelector('.agent-mark')?.replaceChildren(ic('person'));
-    const joined=div('dk-connected',ic('person-check-fill'),div('dk-stack',
-      el('strong','','К диалогу подключился менеджер · '+d.manager),
-      sm('Вы общаетесь напрямую. История с ИИ видна только вам.')));
-    joined.setAttribute('role','status');
-    status.append(joined,summary(d));
-    if(prev?.chat===state.chatId&&!prev.human){
-      toast('Менеджер на связи · '+d.name+'. ИИ отключён.');
+    if(!messages.querySelector('.dk-connected')){
+      const joined=div('dk-connected',ic('person-check-fill'),div('dk-stack',
+        el('strong','','К диалогу подключился менеджер · '+d.manager),
+        sm('История выше видна только вам. Дальше вы общаетесь напрямую.')));
+      joined.setAttribute('role','status');
+      messages.append(joined);
     }
     messages.querySelector('.dk-chat')?.remove();
     const events=div('dk-chat');messages.append(events);
     drawEvents(events,d);
     const bar=el('div');bar.id='dk-bar';log.after(bar);
     composer(bar,d);
-    requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
+    requestAnimationFrame(()=>log.scrollTop=follow?log.scrollHeight:offsetY);
   }
   function remember(){
     if(!live()&&state?.chatId)personal.set(state.chatId,by('message').value);
@@ -288,7 +311,7 @@ window.DealDesk=(()=>{
     remember();
     run(async()=>{
       state=await request('/api/account/open',{id});selected=null;callRequested=false;
-      by('message').value='';render();by('chat-page').querySelector('.conversation').scrollIntoView({block:'start'});
+      by('message').value='';render();by('chat-page').scrollIntoView({block:'start'});
     },'Открываем заказ…');
   }
   function moveProject(row,restore){
@@ -423,7 +446,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     if(b.status==='disputed')m.append(el('p','','Выплаты приостановлены до решения администратора. '+b.reason));
   }
   function summary(d){
-    const left=div('dk-stack',el('b','',d.label),sm(d.id+' · '+d.name));
+    const left=div('dk-stack',el('b','',d.label));
     if(d.partner)return div('dk-between dk-summary',left,line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),link('Встреча',terms,'calendar2-check')));
     return div('dk-between dk-summary',left,line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),
       link('Условия',terms,'calendar2-check')));
@@ -431,7 +454,9 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   function offerSummary(o){
     const a=div('dk-quote',el('strong','',o.scope),el('p','',o.result));
     if(o.kpi)a.append(el('b','','Порог последнего этапа · '+o.kpi.minimum+' из '+o.kpi.sample+' проверок'));
-    a.append(div('dk-price',o.price),sm(o.duration),line(ic('calendar3'),date(o.when)+' мск'),sm(o.place));if(o.plan){
+    if(o.price!=='После обсуждения')a.append(div('dk-price',o.price));
+    if(o.duration!=='После обсуждения')a.append(sm(o.duration));
+    a.append(line(ic('calendar3'),date(o.when)+' мск'),sm(o.place));if(o.plan){
       const p=o.plan;
       a.append(sm('Демо · этапов '+p.count+' · комиссия '+p.rate/100+'% ('+rub(p.fee)+') · исполнителю '+rub(p.net)));
     }
@@ -459,11 +484,11 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     for(const [i,e] of d.events.entries()){
       const own=e.role===role;
       if(e.note)records.push(div('dk-event',ic('shield-check'),'Демо · '+date(e.at)+' · '+e.note));
-      if(e.type==='join')records.push(div('dk-event',ic('person-check'),(sales?'Вы подключились к диалогу':'Начало разговора с менеджером')+' · '+date(e.at)));
+      if(e.type==='join'&&sales)records.push(div('dk-event',ic('person-check'),'Вы подключились к диалогу · '+date(e.at)));
       if(e.text){
         records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)),el('span','',e.text)));
       }else if(e.type==='offer'){
-        const block=div('dk-offer',sm('Условия сделки · '+date(e.at)),offerSummary(e.offer));
+        const block=div('dk-offer',sm((d.partner?'Предложение о встрече':'Условия сделки')+' · '+date(e.at)),offerSummary(e.offer));
         if(i===n&&d.stage==='offer'&&role==='client')block.append(agreementControls(i));
         records.push(block);
       }else if(e.file){
@@ -508,7 +533,8 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       }catch(e){toast(e.message,true);submit.disabled=false}
       finally{t.readOnly=false}
     };
-    host.append(bar,form);
+    if(bar.childElementCount)host.append(bar);
+    host.append(form);
   }
   function prepareOffer(){
     const d=deal(),m=dialog(d.partner?'Предложить встречу':'Назначить сделку'),ctx=base();
@@ -517,12 +543,12 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     const protocol=d.brief.split('Предлагаемая проверка. ')[1]?.slice(0,600);
     const date=new Date(Date.now()+86400000+10800000).toISOString().slice(0,10)+'T12:00';
     if(d.partner)return form(m,'Предложить клиенту',[
-      input('Что проверим','scope',800,o.scope||d.brief.slice(0,800),'area'),
+      input('Что проверим','scope',800,o.scope||d.brief.split('\n')[0].replace(/^Задача — /,'').slice(0,800),'area'),
       input('Критерий успеха','result',600,o.result||protocol||'','area'),
       input('Дата и время встречи по Москве','slot',16,o.slot||date,'datetime-local'),
       input('Где встретимся','place',300,o.place||'В чате заявки'),
-      input('Стоимость, если известна','price',150,o.price||'','text',false),
-      input('Срок, если известен','duration',160,o.duration||'','text',false)
+      input('Стоимость, если известна','price',150,o.price==='После обсуждения'?'':o.price||'','text',false),
+      input('Срок, если известен','duration',160,o.duration==='После обсуждения'?'':o.duration||'','text',false)
     ],fields=>send('offer',fields,ctx));
     form(m,'Предложить клиенту',[
       input('Что сделаем','scope',800,o.scope||d.brief.split('Предлагаемая проверка. ')[0].trim().slice(0,800)||d.brief.slice(0,800),'area'),

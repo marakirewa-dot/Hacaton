@@ -465,6 +465,55 @@ function marketResults(market) {
   }
   return section;
 }
+function briefAnalysis(plan){
+  const section=el('section','task-analysis');
+  const title=el('h4','');title.append(icon('stars'),' Разбор задачи');
+  section.append(title);
+  for(const [label,text] of [['Задача',plan.situation],['Цель',plan.goal],['С чего начать',plan.action],['Роль ИИ',plan.automation],['Как проверить',plan.check]]){
+    if(!text)continue;
+    const row=el('p','');
+    row.append(el('b','',label+' · '),text);
+    section.append(row);
+  }
+  return section;
+}
+function serviceOffer(item){
+  const section=el('section','service-offer');
+  if(item.title){
+    section.append(el('h5','',item.kind+' · '+item.title),el('p','',item.fact));
+  }
+  if(item.step){
+    const next=el('p','service-next');next.append(el('b','','На вашем примере · '),item.step);
+    section.append(next);
+  }
+  const cost=el('div','service-price');
+  const rates=group=>{
+    for(const entry of group.items){
+      const row=el('div','rate-line');
+      row.append(el('span','',entry.label),el('b','',entry.value));cost.append(row);
+    }
+  };
+  if(item.rate){
+    cost.append(el('h5','',(item.indexed?'По данным индекса · ':'Цены на сайте · ')+item.rate.checked.split('-').reverse().join('.')));
+    rates(item.rate);
+  }else cost.append(el('h5','','Цена по запросу'));
+  cost.append(el('p','',item.scope));
+  const reference=(href,label)=>{
+    const url=webUrl(href);
+    if(!url||url.protocol!=='https:')return;
+    const source=el('a','service-source',label+url.hostname);
+    source.href=url.href;source.target='_blank';source.rel='noopener noreferrer';
+    source.append(' ',icon('arrow-up-right'));cost.append(source);
+  };
+  reference(item.source,item.indexed?'Страница компании · ':'Источник · ');
+  if(item.rate?.work){
+    rates(item.rate.work);
+    cost.append(el('p','',item.rate.work.note));
+    reference(item.rate.work.source,'Условия работы · ');
+  }
+  section.append(cost);
+  return section;
+}
 function renderResults() {
   if(state.demoSales && state.deal && !state.deal.closed){$('results').replaceChildren();$('handoff').replaceChildren();return;}
   const results = $('results');
@@ -485,6 +534,7 @@ function renderResults() {
   const head = el('div', 'results-head');
   head.append(el('h3', '', language==='ru' && !matches.length && !market ? 'Уточним задачу' : tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
+  if(state.analysis&&language==='ru'&&matches.length)results.append(briefAnalysis(state.analysis));
   if(state.assessment&&language==='ru'){
     results.append(decision.panel(state,values=>turn('assessment','',values),el,button));
     if(matches.length&&market)results.append(el('p','compare-count','В каталоге АЦРКК — '+matches.length+'. Внешних вариантов для сравнения — '+market.cards.length+'. Заявку здесь можно оформить только для участника каталога.'));
@@ -516,18 +566,22 @@ function renderResults() {
     else if(!state.demoSales)name.append(el('small','',tr('missing')));
     site.append(companyMark(match),name);
     top.append(site,fit);
-    card.append(top,el('p','plain-summary',match.plainSummary || match.summary || match.task));
+    const offer=language==='ru'&&match.solution;
+    card.append(top);
+    if(!offer?.title||match.fitLevel==='partial')card.append(el('p','plain-summary',match.plainSummary || match.summary || match.task));
+    if(offer)card.append(serviceOffer(offer));
     const directions = match.whyList || match.criteria.filter(c=>c.id && (c.met || c.partial)).map(c=>c.label);
-    if (directions.length) {
+    if (directions.length&&!offer?.title) {
       const list=el('ul','match-directions');
       list.append(...directions.map(text=>el('li','',text)));
       card.append(list);
     }
-    if (match.verifyPoints?.length) {
-      const call=el('div','verify-points');
+    const points=match.verifyPoints?.filter(point=>point!==offer?.step);
+    if (points?.length) {
+      const call=el(offer?'details':'div','verify-points');
       const list=el('ul');
-      list.append(...match.verifyPoints.map(text=>el('li','',text)));
-      call.append(el('h5','',tr('callTitle')),list);
+      list.append(...points.map(text=>el('li','',text)));
+      call.append(el(offer?'summary':'h5','',tr('callTitle')),list);
       card.append(call);
     }
     if(language==='ru')decision.evidence(card,match,el);
@@ -669,7 +723,8 @@ function render() {
 }
 function renderDirectory() {
   const query = $('catalog-search').value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
-  const companies = directory.companies.filter(c => [c.name, c.task, c.group, ...c.industries, ...c.skills]
+  const companies = directory.companies.filter(c => [c.name, c.task, c.group, ...c.industries, ...c.skills,
+    ...(c.services||[]).flatMap(s=>[s.title,s.fact,...(s.rate?.items||[]).map(r=>r.label)])]
     .join(' ').toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(query));
   $('catalog-count').textContent = 'Найдено ' + companies.length + ' из ' + directory.info.memberCount;
   $('catalog-list').replaceChildren(...companies.map(c => {
@@ -682,6 +737,15 @@ function renderDirectory() {
     const domain=el('span','company-domain',address);
     domain.prepend(icon(url ? 'globe2' : 'info-circle'));
     card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
+    if(c.services?.length){
+      const details=el('details','catalog-services');
+      const label=c.services.some(item=>item.rate)?'Услуги и цены':'Услуги и источники';
+      details.append(el('summary','',label+' · '+c.services.length));
+      details.ontoggle=()=>{
+        if(details.open&&details.childElementCount===1)details.append(...c.services.map(serviceOffer));
+      };
+      card.append(details);
+    }else if(c.services)card.append(el('p','dk-meta','Есть только профиль участника. Услуги и цены нужно подтвердить.'));
     if(c.proofs?.length)decision.evidence(card,c,el);
     return card;
   }));
@@ -813,7 +877,7 @@ const cabinet = setupAccount();
 async function start() {
   try {
     const [session,strings,matchCopy,tools]=await Promise.all([
-      request('/api/session'),request('/messages.json?v=44'),import('/match-copy.js?v=14'),import('/decision.js?v=1'),
+      request('/api/session'),request('/messages.json?v=44'),import('/match-copy.js?v=14'),import('/decision.js?v=brief3'),
     ]);
     decision=tools;
     state=session;
