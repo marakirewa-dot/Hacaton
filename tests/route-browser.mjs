@@ -65,7 +65,7 @@ try {
       await check(2);
       await page.click('.results-head button');
       await check(1);
-      await page.click(demo?'#dk-nav button:last-child':'#new');
+      await page.click(demo?(width>1000?'#dk-rail .project-create':'#dk-nav button:last-child'):'#new');
       await page.click('#confirm-new');
       await page.waitForSelector('#welcome:visible');
       await check(1);

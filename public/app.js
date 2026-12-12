@@ -38,7 +38,7 @@ function renderHero() {
     const value=state?.site?.[field] ?? heroDefaults[field];
     if (value===heroDefaults[field] && translations[key]) {
       node.textContent=key==='heroDescription'&&state?.demoSales&&chatLanguage()==='ru'
-        ? 'Найдите исполнителя с ИИ, согласуйте цену и принимайте работу по этапам. В демо можно проверить резерв, комиссию и возврат без перевода денег.'
+        ? 'Опишите задачу, проверьте ТЗ и продолжите разговор с менеджером прямо в этом чате.'
         : tr(key);
       node.lang=chatLanguage();
     } else {
@@ -530,6 +530,7 @@ function renderResults() {
       card.append(call);
     }
     if(language==='ru')decision.evidence(card,match,el);
+    if(match.partnerVersion||state.elementDraft&&match.id==='m11')card.append(el('p','partner-ready','Менеджер компании отвечает в этом чате'));
     card.append(detailsFor(match));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);
@@ -799,7 +800,10 @@ for (const id of ['method-dialog','editor','reset-dialog']) {
 }
 $('confirm-new').addEventListener('click', () => {
   $('reset-dialog').close();
-  run(async () => { state = await request('/api/new', {}); selected = null; $('message').value = ''; render(); });
+  run(async () => { state = await request('/api/new', {}); selected = null; $('message').value = ''; render();
+    $('chat-page').querySelector('.conversation').scrollIntoView({block:'nearest'});
+    requestAnimationFrame(()=>$('message').focus({preventScroll:true}));
+  });
 });
 $('catalog-search').addEventListener('input', () => { if (directory) renderDirectory(); });
 window.addEventListener('hashchange', navigate);

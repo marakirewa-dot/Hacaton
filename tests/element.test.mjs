@@ -57,7 +57,7 @@ test('Пятый Элемент — один получатель, реальн�
   const s=await a('session');
   assert.equal(s.elementDraft,null);assert.equal(s.deal.partner,true);
   assert.equal(sent.length,1);assert.equal(sent[0].to,address);
-  assert.ok(!sent[0].text.includes(data.brief));assert.match(template(sent[0].text),/Пятого Элемента/);
+  assert.ok(sent[0].text.includes(data.brief));assert.match(template(sent[0].text),/Пятого Элемента/);
   const id=s.deal.id;
   const manager=(action,version,body={},status)=>m('deals',{actor:'manager',action,version,id,...body},status);
   const opened=await manager('enter',0,{access:sent[0].text.match(/#access=([\w-]+)/)[1]});

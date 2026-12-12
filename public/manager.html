@@ -10,17 +10,18 @@
   <title>Кабинет менеджера · Связка</title>
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/style.css?v=17">
-  <link rel="stylesheet" href="/deals.css?v=2">
-  <script defer src="/deals.js?v=element1"></script>
+  <link rel="stylesheet" href="/deals.css?v=orders1">
+  <script defer src="/deals.js?v=orders1"></script>
 </head>
 <body id="sales-page">
 <header class="topbar"><div class="top-inner">
   <a class="brand" href="/" target="_blank" rel="noopener"><img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">Связка</a>
   <span id="sales-role">Кабинет менеджера</span>
+  <button type="button" class="secondary" id="sales-access" hidden aria-label="Логин и пароль"><i class="bi bi-key" aria-hidden="true"></i> Логин и пароль</button>
   <button type="button" class="secondary" id="sales-exit" hidden>Выйти</button>
 </div></header>
 <main class="shell">
-  <div class="dk-breadcrumb"><i class="bi bi-briefcase"></i> Продажи <span> / </span> Заявки <span class="dk-pill">Демонстрация</span></div>
+  <div class="dk-breadcrumb"><i class="bi bi-briefcase"></i> Продажи <span> / </span> Заявки <span class="dk-pill" id="sales-kind">Кабинет партнёра</span></div>
   <div id="sales-info" class="panel dk-pad" role="status">Открываем заявку…</div>
   <div id="sales-room" hidden>
     <div class="dk-grid">

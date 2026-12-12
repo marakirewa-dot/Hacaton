@@ -22,6 +22,8 @@ window.DealDesk=(()=>{
   let desk=null,role=actor,items=[],pending=false,modal,alertBox,noticeTimer,lastView,errors=0;
   let privateDraft='',previous='',roomsVersion='',lastList=0;
   const drafts=new Map();
+  const personal=new Map();
+  let inTrash=false,offset=0,listRequest=0;
   const deal=()=>sales?desk:state?.deal;
   const live=()=>!!deal()&&!deal().closed&&deal().stage!=='waiting';
   const target=()=>({actor,id:deal()?.id,...(sales?{doc:role==='director'?deal()?.files[0].id:''}:{chatId:state.chatId})});
@@ -103,9 +105,10 @@ window.DealDesk=(()=>{
   }
   function preview(match){
     const pilot=match.id==='m11'&&state.elementDraft;
+    const direct=pilot||match.partnerVersion;
     const box=el('section','handoff dk-review');
     box.append(link('К подбору',()=>selectCompany(null),'arrow-left'),el('h3','','Заявка в «'+match.name+'»'),
-      div('dk-note',ic('info-circle'),el('span','',pilot?'Показ с представителем «Пятого Элемента». По указанной в панели почте уйдёт персональная ссылка на это ТЗ. Ответ появится в чате.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.')));
+      div('dk-note',ic('info-circle'),el('span','',direct?'Менеджер «'+match.name+'» получит по почте ваше имя, ТЗ и персональную ссылку. Когда он подключится, вы продолжите общение здесь без ИИ.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.')));
     if(pilot?.expired){box.append(sm('Срок подготовки истёк. Создайте новый показ в панели.'));by('handoff').append(box);return}
     const f=el('form','dk-fields');
     f.append(input('Как к вам обращаться','name',90,pilot?'Представитель интернет-магазина':state.account.name||'Заказчик'),
@@ -114,8 +117,8 @@ window.DealDesk=(()=>{
     if(!state.deal?.closed&&state.dealBrief?.problem!==state.brief.problem)f.append(sm('В ТЗ учтено последнее уточнение. Проверьте, все ли важные детали остались.'));
     if(state.account.guest)f.append(sm('Гостевой чат доступен в этом браузере до 7 дней. Чтобы вернуться с другого устройства, сохраните его в аккаунте.'));
     const check=el('input');check.type='checkbox';check.required=true;
-    const consent=el('label','dk-consent');consent.append(check,pilot?'Разрешаю передать это ТЗ и имя представителю «Пятого Элемента».':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
-    const submit=el('button','primary',pilot?'Отправить в «Пятый Элемент»':'Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
+    const consent=el('label','dk-consent');consent.append(check,direct?'Разрешаю отправить это ТЗ и имя менеджеру «'+match.name+'».':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
+    const submit=el('button','primary',direct?'Отправить в «'+match.name+'»':'Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
     f.append(consent,submit);box.append(f);by('handoff').append(box);
     f.onsubmit=ev=>{
       ev.preventDefault();if(busy)return;
@@ -125,7 +128,7 @@ window.DealDesk=(()=>{
         if(pilot){
           await request('/api/admin/element/send',{...payload,elementTicket:pilot.ticket,partnerConsent:check.checked});
           state=await request('/api/session');
-        }else state=await request('/api/leads',payload);
+        }else state=await request('/api/leads',{...payload,partnerVersion:match.partnerVersion,partnerConsent:!!direct&&check.checked});
         selected=null;callRequested=false;render();
         by('chat-page').scrollIntoView({block:'start'});
       },'Регистрируем заявку…');
@@ -140,7 +143,7 @@ window.DealDesk=(()=>{
     const warning=['verify','rejected'].includes(d.delivery);
     const box=div('dk-wait',div('dk-status',ic(warning?'exclamation-circle':'envelope'),el('strong','',label+' · '+d.name)),
       el('p','',warning?'Проверьте ящик менеджера перед повторной отправкой.':'Ответ появится здесь. Пока вы пишете только ИИ. Срок ответа — '+date(d.due)+' мск.'),
-      sm(d.partner?'Заявка '+d.id+' · представитель «Пятого Элемента»':'Демо · '+d.id+' · уведомления клиента приходят на info@rtyujbvb.ru'));
+      sm(d.partner?'Заявка '+d.id+' · '+d.name:'Демо · '+d.id+' · уведомления клиента приходят на info@rtyujbvb.ru'));
     const controls=line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),
       link('Отозвать заявку',()=>confirmAction('Отозвать заявку?','Старая ссылка перестанет работать. Можно выбрать другую компанию с тем же ТЗ.','Отозвать',()=>send('cancel')),'arrow-counterclockwise'));
     if(!['queued','sending'].includes(d.delivery))controls.append(link('Повторить письмо',()=>confirmAction('Повторить письмо?','Новая ссылка поступит в ящик менеджера. Повтор доступен через минуту после отправки.','Отправить ещё раз',()=>send('resend')),'envelope'));
@@ -151,7 +154,7 @@ window.DealDesk=(()=>{
   }
   // Both participants see the same server-calculated amounts. No example data here.
   function dealFlow(d){
-    if(d.partner)return div('flow deal-flow',el('strong','','Пятый Элемент'),sm('Согласование пилота'),el('strong','',d.label));
+    if(d.partner)return div('flow deal-flow partner-flow',el('strong','',d.name),sm('Согласование пилота'),el('strong','',d.label));
     const b=d.balance;
     const figure=!b?d.label:b.status==='ready'?rub(b.total)+' к резерву':
       b.status==='refunded'?rub(b.returned)+' возвращено':
@@ -173,24 +176,31 @@ window.DealDesk=(()=>{
     if(human)page.prepend(dealFlow(d));
     const prev=lastView;
     lastView={human,chat:state.chatId};
-    if(previous!==state.chatId){privateDraft='';previous=state.chatId;modal?.close()}
+    if(previous!==state.chatId){
+      privateDraft=personal.get(state.chatId)||'';previous=state.chatId;modal?.close();
+      inTrash=false;offset=0;
+      if(!human)by('message').value=privateDraft;
+    }
     const log=by('log'),messages=by('messages');
     const header=by('chat-page').querySelector('.panel-head');
     if(chatLanguage()==='ru')by('contact-hint').replaceChildren(ic('lock'),' '+(active?'Менеджер не увидит переписку с ИИ':'Перед отправкой вы сможете проверить ТЗ'));
     header.querySelector('.locale-selector').hidden=human;
     let nav=by('dk-nav');
     if(!nav){
-      nav=line(link('Мои чаты',()=>by('account-trigger').click(),'chat-left-text'),link('Новый подбор',startNew,'plus-lg'));
+      nav=line(link('Мои заказы',openProjects,'layout-sidebar'),link('Новый заказ',newProject,'plus-lg'));
       nav.id='dk-nav';header.after(nav);
     }
-    nav.hidden=!state.revision;
-    const reset=by('new');reset.hidden=!!state.revision;
+    nav.hidden=false;
+    const reset=by('new');reset.hidden=true;
     header.querySelector('.agent-mark')?.replaceChildren(ic(human?'person':'compass'));
     const side=by('chat-page').querySelector('.side');
     let rail=by('dk-rail');
-    if(!rail){rail=el('section','panel dk-rail');rail.id='dk-rail';side.prepend(rail);}
-    rail.hidden=!state.revision&&!state.account.hasHistory;
-    if(!rail.hidden)loadChats(!poll);
+    if(!rail){
+      page.classList.add('has-projects');
+      rail=el('aside','panel dk-rail');rail.id='dk-rail';rail.setAttribute('aria-label','Заказы');
+      page.insertBefore(rail,page.querySelector('.conversation'));
+    }
+    loadChats(!poll);
     const third=by('steps').lastElementChild;
     third.querySelector('small').textContent='Ответ менеджера в этом чате';
     const aside=side.querySelector('.brief');
@@ -205,6 +215,7 @@ window.DealDesk=(()=>{
     by('dk-private')?.remove();
     const old=by('dk-pinned');if(old)old.remove();
     if(!active){
+      if(!selected)by('composer').hidden=false;
       if(d?.closed)status.append(div('dk-note',ic('info-circle'),d.label+'. Выберите другую компанию или уточните задачу.'));
       return;
     }
@@ -218,6 +229,7 @@ window.DealDesk=(()=>{
     dictation.abort();
     if(prev?.chat===state.chatId&&!prev.human&&by('message').value.trim()){
       privateDraft=by('message').value;by('message').value='';
+      personal.set(state.chatId,privateDraft);
     }
     if(!poll){
       const privateHistory=el('details','dk-history');
@@ -231,7 +243,14 @@ window.DealDesk=(()=>{
     by('chat-title').textContent=d.manager+' · '+d.name;
     by('mode').textContent='Прямой диалог · ИИ отключён';
     header.querySelector('.agent-mark')?.replaceChildren(ic('person'));
-    status.append(summary(d));
+    const joined=div('dk-connected',ic('person-check-fill'),div('dk-stack',
+      el('strong','','К диалогу подключился менеджер · '+d.manager),
+      sm('Вы общаетесь напрямую. История с ИИ видна только вам.')));
+    joined.setAttribute('role','status');
+    status.append(joined,summary(d));
+    if(prev?.chat===state.chatId&&!prev.human){
+      toast('Менеджер на связи · '+d.name+'. ИИ отключён.');
+    }
     messages.querySelector('.dk-chat')?.remove();
     const events=div('dk-chat');messages.append(events);
     drawEvents(events,d);
@@ -239,26 +258,99 @@ window.DealDesk=(()=>{
     composer(bar,d);
     requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
   }
+  function remember(){
+    if(!live()&&state?.chatId)personal.set(state.chatId,by('message').value);
+  }
+  function newProject(){
+    if(busy||pending)return;
+    modal?.close();
+    inTrash=false;offset=0;
+    if(state.revision){remember();startNew();return}
+    loadChats(true);by('message').focus();
+  }
+  function openProjects(){
+    const m=dialog('Мои заказы');
+    const slot=el('div','projects-mobile');slot.id='projects-mobile';m.append(slot);
+    loadChats(true);
+  }
+  function switchProject(id){
+    if(busy||pending)return;
+    modal?.close();
+    if(id===state.chatId)return;
+    remember();
+    run(async()=>{
+      state=await request('/api/account/open',{id});selected=null;callRequested=false;
+      by('message').value='';render();by('chat-page').querySelector('.conversation').scrollIntoView({block:'start'});
+    },'Открываем заказ…');
+  }
+  function moveProject(row,restore){
+    if(busy||pending)return;
+    const move=()=>run(async()=>{
+      const current=state.chatId;
+      remember();
+      const updated=await request('/api/account/trash',{id:row.id,restore});
+      if(current!==updated.chatId){
+        state=updated;selected=null;by('message').value='';render();
+      }
+      offset=0;await loadChats(true);
+      toast(restore?'Заказ восстановлен':'Заказ в корзине. Его можно восстановить.');
+    },'Обновляем список…');
+    if(restore)return move();
+    confirmAction('Переместить заказ в корзину?',row.title+' · Переписка сохранится. Заказ можно вернуть из корзины.','В корзину',move);
+  }
+  function paintProjects(rail,items,more,chat){
+    const scroll=rail.querySelector('.projects-list')?.scrollTop||0;
+    const create=btn('Новый заказ',newProject,'plus-lg','project-create');
+    const heading=el('h2','',inTrash?'Корзина':'Мои заказы');
+    const list=div('projects-list');
+    if(!state.revision&&!inTrash&&!offset){
+      list.append(div('project-empty',ic('stars'),el('strong','','Новая задача'),sm('Опишите её ассистенту')));
+    }
+    for(const row of items){
+      const active=row.id===chat;
+      const b=btn('',()=>inTrash?moveProject(row,true):switchProject(row.id),null,'project-main');
+      const status=row.deal||(row.stage==='results'?'Подбор готов':'Диалог с ИИ');
+      b.title=row.title+' · '+status;
+      b.append(el('strong','',row.title),div('project-status',ic(row.ongoing?(row.manager?'person-check-fill':'clock'):row.stage==='results'?'check2-circle':'stars'),sm(status)));
+      if(active)b.setAttribute('aria-current','true');
+      const item=div('project-item'+(active?' current':'')+(row.ongoing&&row.manager?' direct':''),b);
+      if(!row.ongoing||inTrash){
+        const restore=inTrash;
+        const control=btn('',()=>moveProject(row,restore),restore?'arrow-counterclockwise':'trash3','project-move');
+        control.title=restore?'Восстановить':'В корзину';
+        control.setAttribute('aria-label',control.title+' · '+row.title);
+        item.append(control);
+      }
+      list.append(item);
+    }
+    if(!list.children.length)list.append(el('p','project-placeholder',inTrash?'В корзине пусто':'Заказов пока нет'));
+    const ft=div('project-foot',link(inTrash?'К заказам':'Корзина',()=>{inTrash=!inTrash;offset=0;loadChats(true)},inTrash?'arrow-left':'trash3'));
+    if(offset)ft.append(link('Назад',()=>{offset=Math.max(0,offset-30);loadChats(true)},'chevron-left'));
+    if(more)ft.append(link('Ещё',()=>{offset+=30;loadChats(true)},'chevron-right'));
+    rail.replaceChildren(heading,create,list,ft);
+    list.scrollTop=scroll;
+    const current=list.querySelector('.current');
+    if(current&&current.offsetTop+current.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=current.offsetTop;
+  }
   async function loadChats(force){
     const rail=by('dk-rail');
-    if(!force&&Date.now()-lastList<10000)return;lastList=Date.now();
-    const chat=state.chatId;
+    if(!rail||!force&&Date.now()-lastList<10000)return;lastList=Date.now();
+    const chat=state.chatId,n=++listRequest;
+    if(!rail.childElementCount)paintProjects(rail,[],false,chat);
     try{
-      const {items}=await request('/api/account/history');
-      if(chat!==state.chatId)return;
-      const stamp=chat+JSON.stringify(items.slice(0,5));
-      if(roomsVersion===stamp)return;roomsVersion=stamp;
-      rail.replaceChildren(el('h2','','Мои чаты'));
-      for(const row of items.slice(0,5)){
-        const b=btn('',()=>{if(row.id!==state.chatId&&!busy)run(async()=>{
-          state=await request('/api/account/open',{id:row.id});selected=null;by('message').value='';render();by('chat-page').scrollIntoView({block:'start'});
-        },'Открываем чат…')},null,'dk-list-item');
-        b.append(el('strong','',row.title),sm(row.deal||(row.stage==='results'?'Подбор готов':'Подбор с ИИ')));
-        if(row.id===chat)b.setAttribute('aria-current','true');
-        rail.append(b);
+      const {items,more}=await request('/api/account/history?offset='+offset+'&trash='+(inTrash?1:0));
+      if(chat!==state.chatId||n!==listRequest)return;
+      const stamp=[chat,inTrash,offset,more,JSON.stringify(items)].join('|');
+      if(roomsVersion!==stamp||force)paintProjects(rail,items,more,chat);
+      roomsVersion=stamp;
+      if(by('projects-mobile'))paintProjects(by('projects-mobile'),items,more,chat);
+    }catch{
+      const retry=()=>link('Загрузить заказы',()=>loadChats(true),'arrow-clockwise');
+      if(n===listRequest){
+        rail.replaceChildren(retry());
+        by('projects-mobile')?.replaceChildren(retry());
       }
-      rail.append(link('Все чаты',()=>by('account-trigger').click(),'clock-history'));
-    }catch{}
+    }
   }
 const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   const wallet=d=>d.balance?btn('Расчёты · демо',settlement,'shield-check'):'';
@@ -344,6 +436,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function terms(){
     const d=deal(),m=dialog('Условия сделки');
+    if(role==='client'&&d.partner)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?','ТЗ и новая ссылка поступят тому же представителю компании.','Отправить',()=>send('resend')),'envelope'));
     if(role==='client'&&!d.partner)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?', 'Она поступит на sales@rtyujbvb.ru. Старые неиспользованные ссылки перестанут работать.', 'Отправить',()=>send('resend')),'envelope'));
     const n=d.events.findLastIndex(e=>e.type==='offer');
     if(n>=0)m.append(offerSummary(d.events[n].offer));
@@ -358,7 +451,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     for(const [i,e] of d.events.entries()){
       const own=e.role===role;
       if(e.note)records.push(div('dk-event',ic('shield-check'),'Демо · '+date(e.at)+' · '+e.note));
-      if(e.type==='join')records.push(div('dk-event',ic('person-check'),'Менеджер вошёл в чат · '+d.name+' · '+date(e.at)));
+      if(e.type==='join')records.push(div('dk-event',ic('person-check'),(sales?'Вы подключились к диалогу':'Начало разговора с менеджером')+' · '+date(e.at)));
       if(e.text){
         records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)),el('span','',e.text)));
       }else if(e.type==='offer'){
@@ -416,8 +509,8 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     const protocol=d.brief.split('Предлагаемая проверка. ')[1]?.slice(0,600);
     const date=new Date(Date.now()+86400000+10800000).toISOString().slice(0,10)+'T12:00';
     if(d.partner)return form(m,'Предложить клиенту',[
-      input('Что проверим','scope',800,o.scope||'Ответы по правилам доставки и возврата','area'),
-      input('Критерий успеха','result',600,o.result||'8 ответов со ссылками на правила, 2 обращения переданы оператору.','area'),
+      input('Что проверим','scope',800,o.scope||d.brief.slice(0,800),'area'),
+      input('Критерий успеха','result',600,o.result||protocol||'','area'),
       input('Дата и время встречи по Москве','slot',16,o.slot||date,'datetime-local'),
       input('Где встретимся','place',300,o.place||'В чате заявки'),
       input('Стоимость, если известна','price',150,o.price||'','text',false),
@@ -563,15 +656,31 @@ async function demoProof(f,ctx){
     if(role==='manager')m.append(link('Передать директору на подпись',()=>confirmAction('Передать документ?', 'В демонстрации ссылка с доступом только к этой версии документа придёт на sales@rtyujbvb.ru. Подпись компании поставит получатель.','Отправить ссылку',()=>send('delegate',{file:f.id},ctx)),'forward'));
     m.append(sm('Сервер проверяет соответствие подписи документу. Полномочия и квалификацию сертификата проверяйте отдельно.'));
   }
+  function makeAccess(){
+    const id=desk.id,company=desk.name;
+    confirmAction('Вход с другого устройства',company+' · '+id+'. Новый пароль заменит старый для этой заявки. Текущий чат останется открытым.','Создать логин и пароль',async()=>{
+      const data=await api({actor:'manager',action:'credentials',id});
+      if(id!==desk?.id)return;
+      const m=dialog('Доступ к заявке '+id);
+      m.append(el('p','','Для входа откройте rtyujbvb.ru/manager. Сохраните данные у себя. Пароль показывается один раз и действует 30 дней.'));
+      for(const [title,value] of [['Логин',data.login],['Пароль',data.password]]){
+        const field=el('label','access-field',title),control=el('input');
+        control.readOnly=true;control.value=value;control.autocomplete='off';control.onclick=()=>control.select();
+        field.append(control);m.append(field);
+      }
+    });
+  }
   function showSales(){
     const d=desk;
     by('sales-exit').hidden=false;
     by('sales-info').hidden=true;by('sales-room').hidden=false;
     by('sales-role').textContent=role==='director'?'Кабинет подписанта':'Кабинет менеджера';
+    by('sales-access').hidden=role!=='manager'||!!d.closed;
+    by('sales-kind').textContent=d.partner?'Партнёр · '+d.name:'Демонстрация';
     const list=by('sales-list');list.replaceChildren();
     for(const r of items){
       const b=btn('',()=>openSales({action:'read',id:r.id,doc:r.doc}),null,'dk-list-item');
-      b.append(el('strong','',r.name),sm((r.doc?'На подпись · ':'')+r.id));
+      b.append(el('strong','',r.name),sm((r.doc?'На подпись · ':r.stage==='waiting'?'Новая · ':'')+r.id));
       if(r.id===d.id&&r.doc===target().doc)b.setAttribute('aria-current','true');
       list.append(b);
     }
@@ -591,7 +700,7 @@ async function demoProof(f,ctx){
       messages.append(el('p','','Заявка закрыта.'));return;
     }
     if(d.stage==='waiting'){
-      messages.append(div('dk-note',ic('lock'),'Вы видите подтверждённое ТЗ. Пока вы не ответили, клиент может продолжать личный разговор с ИИ.'));
+      messages.append(div('dk-note',ic('lock'),'Вам доступно только согласованное ТЗ. Отправьте первое сообщение, чтобы подключиться. Клиент увидит ваше имя, а ИИ отключится в этом заказе.'));
       const form=el('form','dk-fields'),ctx=base();
       const submit=el('button','primary','Принять и ответить');submit.type='submit';submit.append(ic('send'));
       form.append(input('Ваше имя для клиента','manager',70,d.partner?'':'Менеджер по продажам'),
@@ -607,9 +716,21 @@ async function demoProof(f,ctx){
   }
   function restricted(text){
     desk=null;items=[];modal?.close();drafts.clear();
+    by('sales-access').hidden=true;
     by('sales-room').hidden=true;
     for(const id of ['sales-messages','sales-title','sales-bar','sales-list','sales-brief'])by(id).replaceChildren();
     by('sales-info').hidden=false;by('sales-info').replaceChildren(el('h2','','Вход по приглашению'),el('p','',text));
+    const f=el('form','dk-fields desk-login');
+    const username=input('Логин менеджера','login',60),password=input('Пароль','password',100,'','password');
+    username.lastChild.autocomplete='username';password.lastChild.autocomplete='current-password';
+    const enter=el('button','primary','Войти в заявку');enter.type='submit';
+    f.append(el('h3','','Уже создали доступ по ссылке?'),username,password,enter);
+    f.onsubmit=async ev=>{
+      ev.preventDefault();enter.disabled=true;
+      try{await openSales({action:'login',...Object.fromEntries(new FormData(f))})}
+      finally{f.reset();enter.disabled=false}
+    };
+    by('sales-info').append(f);
   }
   async function openSales(data){
     if(pending)return;
@@ -625,7 +746,9 @@ async function demoProof(f,ctx){
       }
       update(answer);
     }catch(e){
-      restricted(e.message);by('sales-info').append(btn('Повторить',()=>openSales(data),'arrow-clockwise'),link('Мои заявки',()=>openSales({action:'read'})));
+      restricted(e.message);
+      if(data.action!=='login'&&e.status!==403)by('sales-info').append(btn('Повторить',()=>openSales(data),'arrow-clockwise'));
+      if(data.id||data.access)by('sales-info').append(link('Мои заявки',()=>openSales({action:'read'})));
     }finally{pending=false}
   }
   let polling=false;
@@ -659,6 +782,7 @@ async function demoProof(f,ctx){
     }finally{polling=false}
   }
   if(sales){
+    by('sales-access').onclick=makeAccess;
     by('sales-exit').onclick=()=>openSales({action:'logout'});
     const access=location.hash.match(/^#access=([\w-]{43})$/)?.[1];
     const query=new URLSearchParams(location.search);

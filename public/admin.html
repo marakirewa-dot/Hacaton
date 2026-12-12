@@ -295,7 +295,20 @@
       <button class="tab-btn" data-tab="mail" type="button">5. Почта</button>
       <button class="tab-btn" id="finance-tab" data-tab="finance" type="button" hidden>6. Расчёты и споры</button>
       <button class="tab-btn" id="element-tab" data-tab="element" type="button" hidden>Пятый Элемент</button>
+      <button class="tab-btn" id="partners-tab" data-tab="partners" type="button" hidden>Партнёры</button>
     </nav>
+    <section class="tab-pane" id="pane-partners" hidden>
+      <form class="card" id="partner-form">
+        <h2>Подключение компании</h2>
+        <p class="card-desc">После подключения новые заявки этой компании будут поступать её менеджеру. В письме будут имя клиента, согласованное ТЗ и персональная ссылка в кабинет. История с ИИ остаётся у клиента.</p>
+        <div class="field"><label for="partner-company">Компания из каталога</label><select required id="partner-company"></select></div>
+        <div class="field"><label for="partner-address">Почта менеджера</label><input id="partner-address" type="email" placeholder="name@company.ru" maxlength="254" required autocomplete="off"></div>
+        <p class="card-desc" id="partner-mode"></p>
+        <div class="actions-row"><button type="submit" class="btn btn-primary">Подключить почту</button>
+          <button type="button" class="btn btn-outline" id="partner-off" hidden>Отключить новые заявки</button></div>
+        <p id="partner-msg" class="alert" role="status" hidden></p>
+      </form>
+    </section>
     <section class="tab-pane" id="pane-element" hidden>
       <form class="card" id="element-form">
         <h2>Пилот с компанией «Пятый Элемент»</h2>
@@ -586,6 +599,6 @@
   </div>
 
   <script src="/admin-mail.js?v=16"></script>
-  <script src="/admin.js?v=element1"></script>
+  <script src="/admin.js?v=orders1"></script>
 </body>
 </html>

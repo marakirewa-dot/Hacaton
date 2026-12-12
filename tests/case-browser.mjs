@@ -77,7 +77,7 @@ async function run(engine,width){
     await p.fill('#message',draft);
     const second=await context.newPage();
     await second.goto(origin+'/?via=test');
-    await button(second,'Новый подбор');
+    await button(second,'Новый заказ');
     await second.click('#confirm-new');
     await second.waitForSelector('#welcome');
     await p.click('#send');

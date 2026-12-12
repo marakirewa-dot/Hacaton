@@ -193,7 +193,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           ? await readBody(req, 65536) : {};
         return await admin.handle({req,res,path,json,body,deals,journey,accounts,active});
       }
-      if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
+      if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open','/api/account/trash',
         '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
         throw httpError(404, 'Страница не найдена.');
       const reading = ['/api/session','/api/account/history'].includes(path);
@@ -216,13 +216,18 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (path==='/api/account/history') {
         const offset = Number(url.searchParams.get('offset') || 0);
         if (!Number.isSafeInteger(offset) || offset<0) throw httpError(400,'Недопустимый номер записи.');
-        const page=accounts.history(ctx,offset);
+        const page=accounts.history(ctx,offset,url.searchParams.get('trash')==='1');
         deals?.history(page.items);
         return json(200,page);
       }
       if (body.chatId && body.chatId!==ctx.chat) throw httpError(409,'Другой диалог уже открыт. Обновите страницу.');
       if (!reading && path!=='/api/turn' && active.has(ctx.chat)) throw httpError(409,'Дождитесь ответа помощника.');
       if (path==='/api/new') ctx=accounts.changeChat(ctx,null,cloudReady);
+      if(path==='/api/account/trash'){
+        if(typeof body.id!=='string'||typeof body.restore!=='boolean')throw httpError(422,'Выберите заказ.');
+        if(!body.restore&&(active.has(body.id)||deals?.active(body.id)))throw httpError(409,'Заказ в работе. Активную заявку нельзя убрать в корзину.');
+        ctx=accounts.trash(ctx,body.id,body.restore,cloudReady);
+      }
       if (path==='/api/account/open') {
         if (!body.id) throw httpError(400,'Выберите диалог.');
         ctx=accounts.changeChat(ctx,body.id,cloudReady);
@@ -252,7 +257,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
         ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state),state.matchContext):dealBrief(state)):null,
         elementDraft:deals?.element.preview(session),
-          offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),proofs:history?.[m.id]||[]}))}:{}),
+          offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),partnerVersion:deals.element.route(m.id)?.version,proofs:history?.[m.id]||[]}))}:{}),
         receipts:outbox.list(session, state.resultRevision ?? state.revision)};
       };
       if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));

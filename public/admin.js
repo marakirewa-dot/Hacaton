@@ -67,6 +67,14 @@ async function loadAdminState() {
   state.data = data;
   $('#finance-tab').hidden=!data.demoFinance;
   $('#element-tab').hidden=!data.demoFinance;
+  $('#partners-tab').hidden=!data.demoFinance;
+  if(data.demoFinance){
+    const company=$('#partner-company'),prev=company.value;
+    company.replaceChildren(...data.companies.map(p=>new Option(p.name,p.id)));
+    if(prev)company.value=prev;
+    partnerForm();
+    if(location.hash==='#partners')$('#partners-tab').click();
+  }
   let openElement=location.hash==='#element';
   try{openElement||=sessionStorage.getItem('open-element')==='1';sessionStorage.removeItem('open-element')}catch{}
   if(data.demoFinance&&openElement)$('#element-tab').click();
@@ -240,6 +248,30 @@ document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
     else $('#mail-password').value = '';
   });
 });
+
+function partnerForm(){
+  const row=state.data.partners?.find(v=>v.company===$('#partner-company').value);
+  $('#partner-address').value=row?.address||'';
+  $('#partner-off').hidden=!row;
+  $('#partner-mode').textContent=row?'Подключено. Адрес получателя виден только администратору.':'Сейчас заявки идут в демоящик проекта. Подключайте только согласованный с представителем адрес.';
+  $('#partner-msg').hidden=true;
+}
+async function savePartner(disable){
+  const company=$('#partner-company'),address=disable?'':$('#partner-address').value.trim(),id=company.value;
+  const msg=$('#partner-msg');
+  if(!id||!confirm(company.selectedOptions[0].text+' · '+(disable?'Отключить отправку новых заявок менеджеру?':'Направлять новые ТЗ на '+address+'? Письмо сейчас не отправится.')))return;
+  const controls=[...$('#partner-form').elements];
+  controls.forEach(c=>c.disabled=true);
+  try{
+    const r=await fetch('/api/admin/partners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company:id,address,confirm:true})});
+    const data=await r.json();if(!r.ok)throw Error(data.error);
+    state.data.partners=data.partners;partnerForm();
+    showAlert(msg,true,disable?'Почта отключена. Уже созданные заказы остались у прежнего получателя.':'Почта подключена. Новые ТЗ уйдут после подтверждения клиентом.');
+  }catch(e){showAlert(msg,false,e.message)}finally{controls.forEach(c=>c.disabled=false)}
+}
+$('#partner-company').onchange=partnerForm;
+$('#partner-off').onclick=()=>savePartner(true);
+$('#partner-form').onsubmit=e=>{e.preventDefault();savePartner(false)};
 
 $('#element-form').addEventListener('submit',async e=>{
   e.preventDefault();
