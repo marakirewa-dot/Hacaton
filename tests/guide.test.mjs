@@ -69,6 +69,21 @@ test('Старый пустой результат восстанавливае�
   assert.doesNotMatch(s.messages.at(-1).text,/бюджет|сроки/);
 });
 
+test('Печать на заказ описывает бизнес. Просьба показать самостоятельную проверку не запускает подбор',async()=>{
+  const s=session();
+  importBrief(s,copy({...original,business:'Небольшая мастерская сувениров с печатью на заказ'}));
+  assert.equal(s.inquiry.focus,undefined);
+  assert.match(s.pendingQuestion,/или когда смотрите остаток/);
+  await intakeTurn({},s,'Сколько остаётся с каждого заказа?');
+  await intakeTurn({},s,'Как мне самому это проверить?');
+  assert.equal(s.stage,'intake');
+  assert.equal(publicInterview(s).canMatch,false);
+  assert.doesNotMatch(s.pendingQuestion,/подобрать|исполнител/iu);
+  assert.ok(s.choices.every(c=>!c.text.includes('исполнителя')));
+  await intakeTurn({},s,'Теперь подберите исполнителя');
+  assert.equal(publicInterview(s).matches[0].id,'m10');
+});
+
 test('Неопределённость меняет вопрос, ответ 1С сохраняется как инструмент',async()=>{
   const s=session();
   const questions=new Set();
