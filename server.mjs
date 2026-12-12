@@ -191,6 +191,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       try {
         const gateway=provider(env.TRUST_PROXY==='1' && req.headers['x-real-ip'] || req.socket.remoteAddress);
         chooseLanguage(state,body);
+        delete state.offerCall;
+        if(body.dialogue==='guided')state.guided=true;
         state.mode = cloudReady ? 'script' : 'local';
         if (body.action==='edit') {
           const clean=fields.map(k=>[k,typeof body.brief?.[k]==='string'?cleanMessage(body.brief[k]).replace(/\s+/g,' '):'']);

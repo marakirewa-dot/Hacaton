@@ -6,6 +6,7 @@ const heroDefaults = Object.fromEntries(heroFields.map(([id,field])=>[field,$(id
 const sourceDefault = $('catalog-source-label').textContent;
 let state;
 let selected = null;
+let callRequested = false;
 let busy = false;
 let directory;
 let localizeMatch;
@@ -62,7 +63,7 @@ function updateLanguage() {
   $('confirm-new').textContent=tr('continue');
   $('language').setAttribute('aria-label',tr('lang'));
   $('language').options[0].textContent=(language==='ru'?'Авто':'Auto')+' · '+language.toUpperCase();
-  document.querySelector('.brief-head h2').replaceChildren(icon('file-earmark-text'),' '+(language==='ru'?'Ваш бриф':tr('title')));
+  document.querySelector('.brief-head h2').replaceChildren(icon('file-earmark-text'),' '+(language==='ru'?'Что уже знаем':tr('title')));
   $('brief-empty').textContent=tr('briefEmpty');
   $('send').title=tr('send');$('send').setAttribute('aria-label',tr('send'));
   $('message').setAttribute('aria-label',tr(state.stage==='results'?'follow':'type'));
@@ -241,14 +242,20 @@ async function turn(action, text = '',brief) {
   await run(async () => {
     const speech=Boolean(dictated && text===dictated);
     const language=$('language').value!=='auto' || action==='edit'?chatLanguage():speech?dictatedLang:'auto';
-    const updated = await request('/api/turn', {action,text,brief,language,channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
+    const updated = await request('/api/turn', {action,text,brief,language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
     const revised=action==='consult' && JSON.stringify(updated.brief)!==JSON.stringify(state.brief);
     dictated='';dictatedLang='';
     state = updated;
     selected = null;
+    callRequested=false;
+    if(action==='consult' && state.offerCall && state.matches.some(c=>c.id===state.offerCall)){
+      selected=state.offerCall;
+      callRequested=true;
+    }
     if (action === 'say' || action === 'consult') $('message').value = '';
     render();
-    if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market)) $('results').scrollIntoView({block: 'start'});
+    if(selected)$('handoff').scrollIntoView({block:'start'});
+    else if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market)) $('results').scrollIntoView({block: 'start'});
     else if (action==='consult' || action==='pilot' || state.stage==='results') $('log').scrollIntoView({block:'nearest'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
   }, tr('working'), typing);
@@ -272,15 +279,21 @@ function renderMessages() {
     node.append(el('span', '', option.label));
     return node;
   }));
-  $('match-ready').hidden = !state.canMatch || state.stage!=='intake';
+  $('match-ready').hidden = !state.canMatch || state.stage!=='intake' || state.choices.some(c=>c.text==='Да, подберите исполнителя');
   if (state.stage === 'results' && !selected) {
     $('choices-label').textContent = tr('more');
     $('choices-wrap').hidden = false;
     if (state.matches.length || state.market) {
+      if(chatLanguage()==='ru' && state.offerCall==='choose'){
+        for(const c of state.matches)choices.append(button(c.name,'choice',()=>selectCompany(c.id,true)));
+      }else if(chatLanguage()==='ru' && state.matches.length===1 && !state.market?.priority){
+        choices.append(button('Попросить перезвонить','choice',()=>selectCompany(state.matches[0].id,true)));
+      }
       if(state.matches.length && !state.market?.priority)choices.append(button(tr('pilot'), 'choice', () => turn('pilot')));
       choices.append(button(tr('askVendor'), 'choice', () => turn('consult',tr('askVendor'))));
     }
-    choices.append(button(tr('copy'), 'choice', copyBrief));
+    if(chatLanguage()!=='ru') choices.append(button(tr('copy'), 'choice', copyBrief));
+    $('choices-wrap').hidden=!choices.childElementCount;
   }
   requestAnimationFrame(() => { $('log').scrollTop = $('log').scrollHeight; });
 }
@@ -296,7 +309,8 @@ function renderSidebar() {
     if (index === step) li.setAttribute('aria-current', 'step');
     else li.removeAttribute('aria-current');
   });
-  const values = Object.entries(state.labels).filter(([key]) => state.brief[key]);
+  const values = Object.entries(state.labels).filter(([key]) => state.brief[key] && state.brief[key]!==tr('unknown') && state.brief[key]!=='Уточним с исполнителем');
+  $('brief-count').hidden=chatLanguage()==='ru';
   $('brief-empty').hidden = values.length > 0;
   $('brief-count').textContent = values.length + ' / ' + Object.keys(state.labels).length;
   $('brief-fields').replaceChildren(...values.map(([key, label]) => {
@@ -370,8 +384,9 @@ function detailsFor(match) {
   details.append(r, el('p', '', match.note), el('p', '', 'Стоимость и срок внедрения уточняются по брифу.'));
   return details;
 }
-function selectCompany(id) {
+function selectCompany(id,callback=false) {
   selected = id;
+  callRequested=callback;
   feedback();
   renderSidebar();
   renderMessages();
@@ -478,6 +493,7 @@ function renderResults() {
     const choose = button(receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
     choose.append(icon('arrow-right'));
     actions.append(choose);
+    if(language==='ru' && !receipt)actions.append(button('Попросить перезвонить','secondary',()=>selectCompany(match.id,true)));
     card.append(actions); results.append(card);
   }
   if (market && !market.priority)results.append(marketResults(market));
@@ -504,7 +520,8 @@ function renderHandoff(match) {
     }, 'Проверяю статус…')));
     $('handoff').append(box); return;
   }
-  box.append(el('h3', '', tr('lead')+' · '+match.name));
+  box.append(el('h3', '', (callRequested?'Обратный звонок':tr('lead'))+' · '+match.name));
+  if(callRequested)box.append(el('p','call-question','Как к вам обращаться и по какому номеру удобно перезвонить? Имя и телефон останутся вне переписки с ИИ.'));
   const to = match.email ? 'Получатель письма — ' + match.email + '.' : 'В каталоге пока нет рабочей почты этой компании.';
   if (state.inbox && (!state.mailReady || !match.email)) {
     box.append(el('p', '', tr('forward')));
@@ -516,19 +533,22 @@ function renderHandoff(match) {
     if (!state.mailReady || !match.email) box.append(el('p', '', 'Заявку можно поставить в очередь. Передадим её, когда будут доступны почта сервиса и адрес исполнителя.'));
   }
   const form = el('form', 'contact-form');
-  form.append(contactField(tr('person'), 'name', 'text', tr('person'), true),
+  if(callRequested)form.append(contactField('Ваше имя','name','text','Как к вам обращаться'),
+    contactField('Телефон для связи','phone','tel','+7 (999) 000-00-00'));
+  else form.append(contactField(tr('person'), 'name', 'text', tr('person'), true),
     contactField(tr('email'), 'email', 'email', 'name@company.ru'),
     contactField(tr('telephone'), 'phone', 'tel', '+7 (999) 000-00-00'));
-  for (const key of ['name','email','phone']) form.elements[key].value=state.account[key] || '';
-  if (state.account.guest) {
+  for (const key of ['name','email','phone']) if(form.elements[key])form.elements[key].value=state.account[key] || '';
+  if (state.account.guest && !callRequested) {
     const create=button(tr('register'), 'history-shortcut span-all', () => cabinet.open('register', form));
     create.prepend(icon('person-plus'));
     form.append(create);
   }
   const consent = el('label', 'consent span-all');
   const check = el('input'); Object.assign(check, {type: 'checkbox', name: 'consent', required: true});
-  consent.append(check,el('span','',tr('share')+' — '+[state.inbox?tr('coordinator'):'',match.name].filter(Boolean).join(', ')+'.'));
-  const submit = el('button','primary',tr(state.mailReady&&match.email?'direct':state.inbox?'leave':'queueLead'));
+  const agreement=callRequested?'Разрешаю передать описание задачи, имя и телефон для обратного звонка':tr('share');
+  consent.append(check,el('span','',agreement+' — '+[state.inbox?tr('coordinator'):'',match.name].filter(Boolean).join(', ')+'.'));
+  const submit = el('button','primary',callRequested?'Попросить перезвонить':tr(state.mailReady&&match.email?'direct':state.inbox?'leave':'queueLead'));
   submit.type = 'submit'; submit.append(icon('arrow-up-right'));
   const action = el('div', 'actions span-all'); action.append(submit); form.append(consent, action);
   form.addEventListener('submit', event => {
@@ -536,7 +556,7 @@ function renderHandoff(match) {
     const data = new FormData(form);
     run(async () => {
       state = await request('/api/leads', {companyId: match.id, revision: state.revision,
-        name: data.get('name'), email: data.get('email'), phone: data.get('phone'), consent: check.checked});
+        contactMethod:callRequested?'phone':'email',name: data.get('name'), email: data.get('email'), phone: data.get('phone'), consent: check.checked});
       render();
     }, 'Сохраняю заявку…');
   });
@@ -673,7 +693,7 @@ async function start() {
   await navigate();
   try {
     const [session,strings,matchCopy]=await Promise.all([
-      request('/api/session'),request('/messages.json?v=14'),import('/match-copy.js?v=14'),
+      request('/api/session'),request('/messages.json?v=16'),import('/match-copy.js?v=14'),
     ]);
     state=session;
     translations=strings;
