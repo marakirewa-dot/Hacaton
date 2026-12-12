@@ -87,6 +87,34 @@ try{
   await p.click('.project-item.direct .project-main');
   await p.getByText('Нужны две недели',{exact:true}).waitFor();
   const testPage=await page('/',null,390);
+  const chooser=await page('/',null,390);
+  const chooseText=async text=>{
+    await chooser.fill('#message',text);
+    await chooser.click('#send');
+    await chooser.locator('#messages').getByText(text,{exact:true}).waitFor();
+    await chooser.waitForSelector('#message:enabled');
+  };
+  await chooseText('У меня магазин. Сверяем остатки вручную, и цифры часто расходятся.');
+  await chooseText('дай мне компанию "учебный-магазин"');
+  await chooser.getByText('Ожидаю код тестовой компании',{exact:true}).waitFor();
+  assert.equal(await chooser.locator('#results .result').count(),0);
+  await chooseText('Я НЕ ХОЧУ РАБОТАТЬ С "ПОРТАЛ-ЮГ", ХОЧУ С АВАНТА ТЕЛЕКОМ ОБЩАТЬСЯ');
+  await chooser.reload();
+  await chooser.getByText('Ваш выбор · Аванта Телеком',{exact:true}).waitFor();
+  assert.equal(await chooser.locator('#results .result').count(),1);
+  assert.equal(await chooser.locator('#results .score').count(),0);
+  assert.doesNotMatch(await chooser.locator('#results').innerText(),/Портал|ПОРТАЛ/);
+  assert.ok(await chooser.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.CHOICE_SHOTS)await chooser.screenshot({path:process.env.CHOICE_SHOTS+'/selection.png',fullPage:true});
+  await button(chooser,'Проверить ТЗ · демо');
+  await chooser.getByText('Заявка в «Аванта Телеком»',{exact:true}).waitFor();
+  const task=await chooser.inputValue('#handoff textarea');
+  assert.match(task,/остатки вручную/);assert.doesNotMatch(task,/ПОРТАЛ|КОМПАНИЮ|ОБЩАТЬСЯ|учебный-магазин/iu);
+  await button(chooser,'К подбору');
+  await button(chooser,'Вернуться к подбору');
+  await chooser.waitForSelector('#results .empty-results');
+  assert.equal(sent.length,1);
+  await chooser.close();
   const ask=async text=>{
     await testPage.fill('#message',text);
     await testPage.click('#send');

@@ -277,6 +277,7 @@ async function turn(action, text = '',brief) {
     if (action === 'say' || action === 'consult') $('message').value = '';
     render();
     if(selected)$('handoff').scrollIntoView({block:'start'});
+    else if (state.stage==='results' && (state.preferredCompany||state.selectionPrompt)) $('choices-wrap').scrollIntoView({block:'nearest'});
     else if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market || state.assessment)) $('results').scrollIntoView({block: 'start'});
     else if (action==='consult' || action==='pilot' || state.stage==='results') $('log').scrollIntoView({block:'nearest'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
@@ -308,6 +309,15 @@ function renderMessages() {
   if (state.stage === 'results' && !selected && !(state.deal && !state.deal.closed)) {
     $('choices-label').textContent = tr('more');
     $('choices-wrap').hidden = false;
+    const requested=state.matches.find(m=>m.id===state.preferredCompany);
+    if(chatLanguage()==='ru' && (requested||state.selectionPrompt)){
+      $('choices-label').textContent=requested?'Ваш выбор · '+requested.name:state.selectionPrompt==='code'?'Ожидаю код тестовой компании':'Уточните название компании';
+      if(requested){
+        const demo=state.demoSales&&!requested.partnerVersion&&!(state.elementDraft&&requested.id==='m11');
+        choices.append(button(demo?'Проверить ТЗ · демо':'Проверить ТЗ','choice',()=>selectCompany(requested.id)));
+      }
+      choices.append(button('Вернуться к подбору','choice',()=>turn('consult','Вернуться к подбору')));
+    }
     if (state.matches.length || state.market) {
       if(!state.demoSales && chatLanguage()==='ru' && state.offerCall==='choose'){
         for(const c of state.matches)choices.append(button(c.name,'choice',()=>selectCompany(c.id,true)));
@@ -527,12 +537,14 @@ function renderResults() {
   const matches=language===state.language ? state.matches : state.matches.map(match=>localizeMatch(match,language,tr));
   const chosen = matches.find(m => m.id === selected);
   if (chosen) { renderHandoff(chosen); return; }
+  if(state.selectionPrompt)return;
   const market=language==='ru' && (state.market||state.alternatives&&{
     name:'для сравнения',cards:state.alternatives,
     caveat:'Внешние предложения из справочника. Проверьте доступность, интеграции и цену у каждого поставщика.'
   });
   const head = el('div', 'results-head');
-  head.append(el('h3', '', language==='ru' && !matches.length && !market ? 'Уточним задачу' : tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
+  const heading=language!=='ru'?tr('ready'):state.preferredCompany?'Выбранная компания':!matches.length&&!market?'Уточним задачу':tr('ready');
+  head.append(el('h3', '', heading), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
   if(state.analysis&&language==='ru'&&matches.length)results.append(briefAnalysis(state.analysis));
   if(state.assessment&&language==='ru'){
@@ -543,7 +555,7 @@ function renderResults() {
   if (market && matches.length) results.append(el('h4','member-heading',market.priority?'Участники АЦРКК · смежные услуги':'Участники АЦРКК'));
   if (!matches.length && !market) {
     const empty = el('div', 'empty-results');
-    empty.append(el('p', '', language==='ru' ? 'Пока нет подтверждённого совпадения. Сохраните бриф для запроса подрядчикам или уточните задачу.' : tr('nomatch')));
+    empty.append(el('p', '', language!=='ru'?tr('nomatch'):state.excludedCount?'Других подтверждённых совпадений пока нет. Напишите название компании в чате или уточните задачу.':'Пока нет подтверждённого совпадения. Сохраните бриф для запроса подрядчикам или уточните задачу.'));
     if(state.canMatch&&language==='ru')empty.append(button('Скопировать ТЗ','secondary',copyBrief),' ');
     const browse = el('a', 'text-link', tr('browse')+' →'); browse.href = '#catalog';
     empty.append(browse); results.append(empty);
@@ -554,7 +566,7 @@ function renderResults() {
     const card = el('article', i === 0 && !market?.priority ? 'result first' : 'result');
     const top = el('div', 'result-head');
     const fit = el('div','fit fit-'+match.fitLevel);
-    fit.append(el('span','fit-label',language==='ru'?'Баллы по каталогу':match.fitLabel || tr('matchScore')));
+    fit.append(el('span','fit-label',language==='ru'?(match.matchMethod==='requested'?'Ваш выбор':'Баллы по каталогу'):match.fitLabel || tr('matchScore')));
     if (Number.isFinite(match.score)) {
       const score = el('strong', 'score', language==='ru'?match.earned+' из '+match.total:match.score+'%');
       score.setAttribute('aria-label', tr('matchScore') + ' ' + score.textContent);
@@ -586,10 +598,13 @@ function renderResults() {
     }
     if(language==='ru')decision.evidence(card,match,el);
     if(match.partnerVersion||state.elementDraft&&match.id==='m11')card.append(el('p','partner-ready','Менеджер компании отвечает в этом чате'));
-    card.append(detailsFor(match));
+    if(match.matchMethod!=='requested')card.append(detailsFor(match));
+    if(state.preferredCompany&&state.demoSales&&!match.partnerVersion&&!(state.elementDraft&&match.id==='m11'))
+      card.append(el('p','dk-meta','Деморежим. Заявка поступит менеджеру «Связки». Компания не получит ваше ТЗ.'));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);
-    const choose = button(state.demoSales?'Проверить и отправить ТЗ':receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
+    const demoOnly=state.preferredCompany&&state.demoSales&&!match.partnerVersion&&!(state.elementDraft&&match.id==='m11');
+    const choose = button(demoOnly?'Проверить ТЗ в деморежиме':state.demoSales?'Проверить и отправить ТЗ':receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
     choose.append(icon('arrow-right'));
     actions.append(choose);
     if(!state.demoSales && language==='ru' && !receipt)actions.append(button('Попросить перезвонить','secondary',()=>selectCompany(match.id,true)));
@@ -722,10 +737,11 @@ function render() {
   updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); renderNotifications(state); lock(busy); DealDesk.client();
 }
 function renderDirectory() {
-  const query = $('catalog-search').value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
-  const companies = directory.companies.filter(c => [c.name, c.task, c.group, ...c.industries, ...c.skills,
+  const searchKey=text=>text.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[\s.‐‑–—-]+/g,' ').trim();
+  const query = searchKey($('catalog-search').value);
+  const companies = directory.companies.filter(c => searchKey([c.name, c.task, c.group, ...c.industries, ...c.skills,
     ...(c.services||[]).flatMap(s=>[s.title,s.fact,...(s.rate?.items||[]).map(r=>r.label)])]
-    .join(' ').toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(query));
+    .join(' ')).includes(query));
   $('catalog-count').textContent = 'Найдено ' + companies.length + ' из ' + directory.info.memberCount;
   $('catalog-list').replaceChildren(...companies.map(c => {
     const url=!state?.demoSales && c.hasWebsite && webUrl(c.profileUrl);

@@ -21,6 +21,7 @@ import {createJourney} from './lib/journey.mjs';
 import {readTrialPartner} from './lib/trial-partner.mjs';
 import {analyze,companyServices,solution,supplierReply} from './lib/solutions.mjs';
 import {explicitTerms} from './lib/interview.mjs';
+import {recoverChoice,selectionTurn} from './lib/selection-turn.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
@@ -242,6 +243,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
       const session=ctx.chat, state=accounts.session(ctx);
       if(path==='/api/session'||path==='/api/new')journey.log(session,'visit',url.searchParams.get('via'));
+      if(state.stage==='results'&&state.brief.goal&&state.messages.at(-2)?.text===state.brief.goal&&
+        !state.refusedCompanies&&!deals?.view(session)&&!outbox.list(session,state.resultRevision??state.revision).length)recoverChoice(state);
       refreshEmptySelection(state);
       const snapshot = (session, state) => {
         const interview=publicInterview(state);
@@ -299,9 +302,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         const previous=state.brief.problem;
         const oldTask=tidyBrief(state.brief,state.matchContext);
         const beforePlan=assessment(state).plan;
-        if(routing){
-          // A private selection must never enter the interview, model or estimate.
-          delete state.resultRevision;
+        const selection=!routing&&selectionTurn(state,body,{deals,session,linked});
+        if(routing||selection){
+          // Neither company selection nor a private code belongs in the brief, model or estimate.
+          if(routing)delete state.resultRevision;
         }
         else if(state.privateTest&&!linked)throw httpError(409,'Вернитесь к подбору, чтобы изменить задачу.');
         else if(body.action==='assessment' && state.stage==='results' && state.language==='ru' && state.guided){
@@ -353,7 +357,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           await intakeTurn(settings,state,text,gateway);
           if(state.guided&&state.language==='ru')explicitTerms(state.brief,text);
         } else throw httpError(400, 'Это действие сейчас недоступно.');
-        if(!routing&&state.guided&&state.language==='ru'&&!linked){
+        if(!routing&&!selection&&state.guided&&state.language==='ru'&&!linked){
           const edited=body.action==='edit'&&['problem','goal','tools'].some(k=>oldTask[k]!==state.brief[k]);
           if(body.action==='edit'&&isArtwork(state.brief.problem))state.artwork=true;
           if(edited||body.action==='refine'||beforePlan!==assessment(state).plan&&previous&&previous!==state.brief.problem){
