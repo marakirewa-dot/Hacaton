@@ -194,3 +194,53 @@ test('Ограничитель хранит 1024 адреса и освобож�
   now++;
   await attempt(1025,422);
 });
+
+test('Удаление чата проверяет владельца и ревизию, сохраняет остальные диалоги',async t=>{
+  const {browser}=await setup(t);
+  const a=browser(),b=browser();
+  await a.call('session');await b.call('session');
+  const first=await a.say('Пропускаем звонки');
+  const target={id:first.chatId,revision:first.revision};
+  await b.call('account/delete-chat',target,404);
+  await a.call('account/delete-chat',{...target,revision:0},409);
+  await a.call('new',{});
+  const second=await a.say('Теряем заявки');
+  const after=await a.call('account/delete-chat',target);
+  assert.equal(after.chatId,second.chatId);
+  assert.deepEqual(after.brief,second.brief);
+  await a.call('account/open',{id:first.chatId},404);
+  assert.deepEqual((await a.call('account/history')).items.map(i=>i.id),[second.chatId]);
+  const blank=await a.call('account/delete-chat',{id:second.chatId,revision:second.revision});
+  assert.notEqual(blank.chatId,second.chatId);
+  assert.deepEqual(blank.messages,[]);
+  assert.equal((await a.call('account/history')).items.length,0);
+  assert.ok((await a.say('Пропускаем звонки')).revision);
+});
+test('Удаление открытого чата сохраняет авторизацию на втором устройстве',async t=>{
+  const {browser}=await setup(t);
+  const a=browser(),b=browser(),user=credentials();
+  await a.call('session');await a.call('account/register',user);
+  const first=await a.say('Теряем заявки');
+  await b.call('session');
+  const other=await b.call('account/login',user);
+  assert.equal(other.chatId,first.chatId);
+  await a.call('account/delete-chat',{id:first.chatId,revision:first.revision});
+  const updated=await b.call('session');
+  assert.equal(updated.account.email,user.email);
+  assert.notEqual(updated.chatId,first.chatId);
+  assert.deepEqual(updated.messages,[]);
+});
+test('Удаление переписки не удаляет заявку',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'chat-delete-'));
+  const path=join(dir,'test.sqlite');
+  const {browser}=await setup(t,path);
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const a=browser();await a.call('session');
+  const s=await a.say('Пропускаем звонки');
+  const db=new DatabaseSync(path);
+  try{
+    db.prepare("INSERT INTO leads(id,session,revision,company,payload,status,updated) VALUES('sample',?,1,'m3','{}','accepted',?)").run(s.chatId,Date.now());
+    await a.call('account/delete-chat',{id:s.chatId,revision:s.revision});
+    assert.equal(db.prepare("SELECT status FROM leads WHERE id='sample'").get().status,'accepted');
+  }finally{db.close()}
+});

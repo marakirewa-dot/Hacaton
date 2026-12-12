@@ -138,7 +138,7 @@ function setupAccount() {
         const label=current ? 'Текущий' : item.stage==='results' ? 'Подбор готов' : 'В работе';
         desc.append(el('strong','',item.title),el('small','',label+' · '+date.format(item.touched)));
         row.append(icon('chat-left-text'),desc,icon('chevron-right'));
-        list.append(row);
+        list.append(chatRow(row,item));
       }
       if (!list.childElementCount) list.append(el('p','history-empty','Здесь появятся чаты после первого сообщения помощнику.'));
       $('history-more').hidden=!more;
@@ -255,5 +255,6 @@ function setupAccount() {
     if (state) refresh();
   });
   window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
-  return {open,refresh,go:id=>change('/api/account/open',{id})};
+  return {open,refresh,go:id=>change('/api/account/open',{id}),
+    reloadHistory:()=>{if(dialog.open && mode==='home')historyPage(0)}};
 }

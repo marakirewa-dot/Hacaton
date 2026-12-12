@@ -142,7 +142,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         return await admin.handle({req,res,path,json,body});
       }
       if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
-        '/api/account/login','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
+        '/api/account/login','/api/account/register','/api/account/logout','/api/account/profile','/api/account/delete-chat'].includes(path))
         throw httpError(404, 'Страница не найдена.');
       const reading = ['/api/session','/api/account/history'].includes(path);
       if (reading && req.method!=='GET') throw httpError(405, 'Метод не поддерживается.');
@@ -169,6 +169,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (body.chatId && body.chatId!==ctx.chat) throw httpError(409,'Другой диалог уже открыт. Обновите страницу.');
       if (!reading && path!=='/api/turn' && active.has(ctx.chat)) throw httpError(409,'Дождитесь ответа помощника.');
       if (path==='/api/new') ctx=accounts.changeChat(ctx,null,cloudReady);
+      if (path==='/api/account/delete-chat') {
+        if(active.has(body.id)) throw httpError(409,'Дождитесь ответа помощника.');
+        ctx=accounts.deleteChat(ctx,body.id,body.revision,cloudReady);
+      }
       if (path==='/api/account/open') {
         if (!body.id) throw httpError(400,'Выберите диалог.');
         ctx=accounts.changeChat(ctx,body.id,cloudReady);

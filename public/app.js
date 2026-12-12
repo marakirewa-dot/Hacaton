@@ -746,7 +746,7 @@ function paintChats(){
  const q=$('find-chat').value.trim().toLowerCase(),list=$('recent');
  list.replaceChildren();
  const current=items.find(m=>m.id===state.chatId);
- const rows=[{id:state.chatId,title:state.requested?.[0]||current?.title||state.brief.problem||state.messages[0]?.text||'Новый чат'},...items.filter(m=>m.id!==state.chatId)];
+ const rows=[{id:state.chatId,revision:state.revision,title:state.requested?.[0]||current?.title||state.brief.problem||state.messages[0]?.text||'Новый чат'},...items.filter(m=>m.id!==state.chatId)];
  for(const row of rows.filter(r=>r.title.toLowerCase().includes(q))){
   const b=button(row.title,'plain recent-row',()=>{
    if(busy)return;
@@ -757,11 +757,64 @@ function paintChats(){
   });
   b.title=row.title;
   if(row.id===state.chatId)b.setAttribute('aria-current','page');
-  list.append(b);
+  list.append(chatRow(b,row));
  }
  if(!list.children.length)list.append(el('p','rail-note','Ничего не найдено'));
  if(moreChats)list.append(button('Показать ещё','plain rail-note',()=>fetchChats(items.length)));
 }
+const deleteDialog=$('delete-chat');
+let deletion=null;
+function chatRow(openButton,item){
+ const wrap=el('div','chat-row');
+ wrap.append(openButton);
+ if(!item.revision)return wrap;
+ const trash=button('','plain trash-chat',()=>{
+   if(busy||deleteDialog.open)return;
+   deletion=item;
+   $('delete-name').textContent=item.title;
+   $('delete-error').hidden=true;
+   deleteDialog.showModal();
+ });
+ trash.title='Удалить чат';
+ trash.setAttribute('aria-label','Удалить чат «'+item.title+'»');
+ trash.append(icon('trash3'));
+ wrap.append(trash);
+ return wrap;
+}
+$('cancel-delete').onclick=()=>deleteDialog.close();
+deleteDialog.oncancel=e=>{if($('confirm-delete').disabled)e.preventDefault()};
+deleteDialog.onclose=()=>{deletion=null};
+$('confirm-delete').onclick=async()=>{
+ if(!deletion||busy)return;
+ const {id,revision}=deletion;
+ $('cancel-delete').disabled=$('confirm-delete').disabled=true;
+ lock(true);
+ try{
+   const next=await request('/api/account/delete-chat',{id,revision});
+   if(id===state.chatId){
+     state=next;
+     selected=null;
+     callRequested=false;
+     dictated=dictatedLang=$('message').value='';
+     feedback();
+     render();
+     document.querySelector('.conversation').scrollTop=0;
+   }else{
+     state.account=next.account;
+     items=items.filter(item=>item.id!==id);
+     paintChats();
+     fetchChats();
+   }
+   deleteDialog.close();
+   cabinet.reloadHistory();
+ }catch(error){
+   $('delete-error').textContent=error.message==='Failed to fetch'?tr('connectionLost'):error.message;
+   $('delete-error').hidden=false;
+ }finally{
+   $('cancel-delete').disabled=$('confirm-delete').disabled=false;
+   lock(false);
+ }
+};
 async function fetchChats(offset=0){
  const seq=++railIndex;
  try{
