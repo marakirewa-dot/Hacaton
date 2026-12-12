@@ -1,0 +1,53 @@
+.decision,.practice{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.decision{border:1px solid var(--line);border-radius:16px;padding:0 16px;background:white}
+.decision details{padding:0;margin:0;border:0}
+.decision summary{padding:14px 0;color:var(--v);cursor:pointer;font-size:14px;font-weight:600}
+.decision summary b{display:block;color:var(--ink);font-size:16px}
+.decision p,.practice p{margin:8px 0}
+.impact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;padding:8px 0 16px}
+.impact-form label{font-size:13px;font-weight:550;line-height:1.35;min-width:0}
+.impact-form input{display:block;width:100%;margin-top:5px;border:1px solid #ccc9da;padding:10px;border-radius:10px;background:white;font-size:16px}
+.impact-form .impact-text,.impact-form button{grid-column:1/-1}
+.impact-text{padding:12px;border-radius:10px;background:#edf8f3;color:#135b46}
+.impact-text.loss{background:#fff1df;color:#803917}
+.exercise-line,.practice-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.exercise-line{padding:12px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.compare-count,.pilot-history,.caution,.evidence{display:block;font-size:13px;color:#565168;margin:10px 0;line-height:1.5}
+.evidence,.caution{color:var(--ink)}
+.practice{width:min(590px,94vw);padding:22px;max-height:92vh;overflow:auto;color:var(--ink);border:0;border-radius:20px;margin:auto}
+.practice::backdrop{background:#19162e99}
+.practice h2{font-size:20px}
+.practice h3{margin-top:14px;font-size:16px}
+.practice-rules{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 14px}
+.practice-rules [aria-pressed=true]{background:var(--violet);color:white}
+.practice-score{display:block;color:var(--violet);font-size:18px}
+.practice ol{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.practice li{padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.4}
+.practice .ok{background:#edf8f3;color:#10563f}
+.practice .fail{background:#fff1e2;color:#843c1d}
+.practice li span{display:block}
+.protocol{margin:12px 0;padding:10px 0;border-block:1px solid var(--line)}
+.protocol label,.protocol input{display:block;max-width:100%;margin-top:8px}
+.practice button,.exercise-line button,.impact-form button{white-space:normal;min-height:44px}
+.first-turn .composer{margin-top:12px}
+@media(max-width:800px){
+  #steps.flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #steps .box{padding:9px 5px;text-align:center;border-radius:12px;display:grid;justify-items:center;align-content:center}
+  #steps .box:before,#steps small,#steps .deal-icon,#steps .step-no{display:none}
+  #steps .box strong{font-size:12px;line-height:1.25;font-weight:600;letter-spacing:-.2px;margin:0;hyphens:auto}
+  .first-turn .composer{margin-top:0}
+  .first-turn .welcome p{display:none}
+  .first-turn .welcome h3{font-size:16px;line-height:1.35}
+  .first-turn .log{padding:10px 0}
+  .first-turn .composer-meta{margin-top:6px}
+  .hero p{line-height:1.35}
+  #message{font-size:16px}
+  .decision{padding-inline:12px}
+  .practice{padding:16px}
+}
+@media(max-width:440px){
+  .impact-form{grid-template-columns:1fr}
+  .exercise-line button,.practice-rules button{width:100%}
+  .practice h2{font-size:17px}
+  .practice-head{flex-wrap:nowrap}
+}

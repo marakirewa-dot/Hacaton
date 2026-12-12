@@ -16,6 +16,25 @@ changes?.addEventListener('message',event=>{
 });
 window.addEventListener('pageshow', event=>{ if (event.persisted) location.reload(); });
 
+function renderJourney(rows){
+  const names={direct:'Прямой вход',catalog:'Каталог',partner:'Партнёры',qr:'QR-код'};
+  const box=$('#journey');
+  box.replaceChildren();
+  if(!rows.length)box.textContent='Данных по новым диалогам пока нет.';
+  for(const r of rows){
+    const section=document.createElement('p'),label=document.createElement('strong');
+    const percent=(n,total)=>total?(100*n/total).toLocaleString('ru-RU',{maximumFractionDigits:1})+'% ('+n+' из '+total+')':'пока недостаточно данных';
+    const rate=percent(r.pilots,r.mature);
+    label.textContent=names[r.source]+' · конверсия за 14 дней — '+rate;
+    section.append(label,document.createElement('br'),'Открыли — '+r.visits+' · начали чат — '+r.chat+
+      ' · получили бриф — '+r.brief+' · добавили проверку — '+r.trial+' · отправили заявку — '+r.lead+
+      ' · получили ответ — '+r.reply+' · согласовали — '+r.agreed+' · приняли все этапы — '+r.accepted);
+    section.append(document.createElement('br'),'С условиями проверки в ТЗ до заявки — '+percent(r.afterTrial,r.tried)+
+      '. Без них — '+percent(r.pilots-r.afterTrial,r.mature-r.tried)+'.');
+    box.append(section,document.createElement('br'));
+  }
+}
+
 function esc(s) {
   return String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 }
@@ -76,6 +95,7 @@ async function loadAdminState() {
   $('#s-tg-token').placeholder = data.config.site.hasToken ? 'Токен сохранён' : 'Введите токен';
   $('#s-tg-chat').value = data.config.site.telegramChatId || '';
 
+  renderJourney(data.journey||[]);
   renderLeads(data.leads);
   renderCompanies(data.companies);
   if (!$('#pane-mail').hidden) siteMail.open();

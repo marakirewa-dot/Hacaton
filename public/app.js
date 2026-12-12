@@ -10,6 +10,9 @@ let callRequested = false;
 let busy = false;
 let directory;
 let localizeMatch;
+let decision;
+const via=new URLSearchParams(location.search).get('via');
+const campaign=['qr','partner','catalog','test'].includes(via)?'?via='+via:location.hash==='#catalog'?'?via=catalog':'';
 let translations={},dictated='',dictatedLang='';
 const languages=['ru','en','de','fr','es'];
 function chatLanguage(){
@@ -200,8 +203,9 @@ function feedback(message = '', error = false) {
   box.classList.toggle('error', error);
 }
 async function request(path, data) {
+  if(path==='/api/session'||path==='/api/new')path+=campaign;
   const response = await fetch(path, data === undefined ? {cache: 'no-store'} : {
-    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...data,chatId:state?.chatId}),
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({chatId:state?.chatId,...data}),
   });
   const body = await response.json();
   if (!response.ok) throw Object.assign(new Error(body.error || 'Не удалось выполнить запрос.'), {status: response.status});
@@ -219,7 +223,7 @@ function lock(value) {
   $('account-trigger').disabled = $('history-shortcut').disabled = value || !state;
   $('early').disabled = $('match-in-chat').disabled = value;
   $('sign-brief').disabled = $('copy-brief').disabled = value;
-  for (const control of document.querySelectorAll('#choices button,#results button,#handoff button')) control.disabled = value;
+  for (const control of document.querySelectorAll('#choices button,#results button,#results .impact-form input,#handoff button')) control.disabled = value;
 }
 async function run(work, waiting, typing = false) {
   if (busy) return;
@@ -232,7 +236,21 @@ async function run(work, waiting, typing = false) {
   try { await work(); feedback(); }
   catch (error) {
     if (error.status === 409 || error.status === 401) {
-      try { state = await request('/api/session'); selected = null; $('message').value=''; render(); } catch {}
+      try {
+        const fresh=await request('/api/session');
+        if(error.status===409&&state?.chatId!==fresh.chatId){
+          const previous=state.chatId;
+          feedback('В другой вкладке открыт другой чат. Текст остался здесь. ',true);
+          $('feedback').append(button('Вернуться в этот чат','secondary',()=>run(async()=>{
+            state=await request('/api/account/open',{chatId:fresh.chatId,id:previous});
+            selected=null;render();
+          },tr('working'))));
+          $('feedback').scrollIntoView({block:'nearest'});
+          return;
+        }
+        if(state?.chatId!==fresh.chatId)$('message').value='';
+        state=fresh;selected=null;render();
+      } catch {}
     }
     const text=error.message==='Failed to fetch' ? tr('connectionLost') : error.message;
     feedback(text, true);
@@ -246,7 +264,7 @@ async function turn(action, text = '',brief) {
   await run(async () => {
     const speech=Boolean(dictated && text===dictated);
     const language=$('language').value!=='auto' || action==='edit'?chatLanguage():speech?dictatedLang:'auto';
-    const updated = await request('/api/turn', {action,text,brief,language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
+    const updated = await request('/api/turn', {action,text,...(action==='assessment'?brief:{brief}),language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
     const revised=action==='consult' && JSON.stringify(updated.brief)!==JSON.stringify(state.brief);
     dictated='';dictatedLang='';
     state = updated;
@@ -259,13 +277,16 @@ async function turn(action, text = '',brief) {
     if (action === 'say' || action === 'consult') $('message').value = '';
     render();
     if(selected)$('handoff').scrollIntoView({block:'start'});
-    else if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market)) $('results').scrollIntoView({block: 'start'});
+    else if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market || state.assessment)) $('results').scrollIntoView({block: 'start'});
     else if (action==='consult' || action==='pilot' || state.stage==='results') $('log').scrollIntoView({block:'nearest'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
   }, tr('working'), typing);
 }
 function renderMessages() {
   const initial = state.messages.length === 0;
+  $('chat-interior').classList.toggle('first-turn',initial);
+  if(initial)$('composer').after($('choices-wrap'));
+  else $('match-ready').after($('choices-wrap'));
   $('welcome').hidden = !initial;
   const nodes = state.messages.map(m => {
     const p = el('p', 'bubble ' + m.role, m.text);
@@ -329,8 +350,10 @@ function renderSidebar() {
   $('copy-brief').hidden = $('edit-brief').hidden = !state.canMatch;
 }
 function briefText() {
+  const task={...state.brief};
+  if(state.trial)task.goal=[task.goal,decision.trialText(state)].filter(Boolean).join(' ');
   return [tr('title'), '',
-    ...Object.entries(state.labels).map(([field]) => tr(field)+' — '+(state.brief[field]||tr('unknown')).replace(/\s+/gu,' ')),
+    ...Object.entries(state.labels).map(([field]) => tr(field)+' — '+(task[field]||tr('unknown')).replace(/\s+/gu,' ')),
     ...(state.requested.length ? [tr('topics')+' — '+state.requested.join(', ')] : []),
   ].join('\n');
 }
@@ -454,15 +477,23 @@ function renderResults() {
   const matches=language===state.language ? state.matches : state.matches.map(match=>localizeMatch(match,language,tr));
   const chosen = matches.find(m => m.id === selected);
   if (chosen) { renderHandoff(chosen); return; }
-  const market=language==='ru' && state.market;
+  const market=language==='ru' && (state.market||state.alternatives&&{
+    name:'для сравнения',cards:state.alternatives,
+    caveat:'Внешние предложения из справочника. Проверьте доступность, интеграции и цену у каждого поставщика.'
+  });
   const head = el('div', 'results-head');
   head.append(el('h3', '', language==='ru' && !matches.length && !market ? 'Уточним задачу' : tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
+  if(state.assessment&&language==='ru'){
+    results.append(decision.panel(state,values=>turn('assessment','',values),el,button));
+    if(matches.length&&market)results.append(el('p','compare-count','В каталоге АЦРКК — '+matches.length+'. Внешних вариантов для сравнения — '+market.cards.length+'. Заявку здесь можно оформить только для участника каталога.'));
+  }
   if (market?.priority)results.append(marketResults(market));
   if (market && matches.length) results.append(el('h4','member-heading',market.priority?'Участники АЦРКК · смежные услуги':'Участники АЦРКК'));
   if (!matches.length && !market) {
     const empty = el('div', 'empty-results');
-    empty.append(el('p', '', language==='ru' ? 'Пока нет подтверждённого совпадения. Напишите уточнение прямо в чат, и я проверю ещё раз.' : tr('nomatch')));
+    empty.append(el('p', '', language==='ru' ? 'Пока нет подтверждённого совпадения. Сохраните бриф для запроса подрядчикам или уточните задачу.' : tr('nomatch')));
+    if(state.canMatch&&language==='ru')empty.append(button('Скопировать ТЗ','secondary',copyBrief),' ');
     const browse = el('a', 'text-link', tr('browse')+' →'); browse.href = '#catalog';
     empty.append(browse); results.append(empty);
     if (language === 'ru') results.append(marketDirectoryLink());
@@ -472,10 +503,10 @@ function renderResults() {
     const card = el('article', i === 0 && !market?.priority ? 'result first' : 'result');
     const top = el('div', 'result-head');
     const fit = el('div','fit fit-'+match.fitLevel);
-    fit.append(el('span','fit-label',market?.priority ? 'По общим критериям' : match.fitLabel || tr('matchScore')));
+    fit.append(el('span','fit-label',language==='ru'?'Баллы по каталогу':match.fitLabel || tr('matchScore')));
     if (Number.isFinite(match.score)) {
-      const score = el('strong', 'score', match.score + '%');
-      score.setAttribute('aria-label', tr('matchScore') + ' ' + match.score + '%');
+      const score = el('strong', 'score', language==='ru'?match.earned+' из '+match.total:match.score+'%');
+      score.setAttribute('aria-label', tr('matchScore') + ' ' + score.textContent);
       fit.append(score);
     }
     const site=companyLink(match,'match-link');
@@ -498,6 +529,7 @@ function renderResults() {
       call.append(el('h5','',tr('callTitle')),list);
       card.append(call);
     }
+    if(language==='ru')decision.evidence(card,match,el);
     card.append(detailsFor(match));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);
@@ -647,6 +679,7 @@ function renderDirectory() {
     const domain=el('span','company-domain',address);
     domain.prepend(icon(url ? 'globe2' : 'info-circle'));
     card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
+    if(c.proofs?.length)decision.evidence(card,c,el);
     return card;
   }));
   if (!companies.length) $('catalog-list').append(el('p', '', 'Попробуйте другое название или вид услуги.'));
@@ -772,15 +805,31 @@ $('catalog-search').addEventListener('input', () => { if (directory) renderDirec
 window.addEventListener('hashchange', navigate);
 const cabinet = setupAccount();
 async function start() {
-  await navigate();
   try {
-    const [session,strings,matchCopy]=await Promise.all([
-      request('/api/session'),request('/messages.json?v=43'),import('/match-copy.js?v=14'),
+    const [session,strings,matchCopy,tools]=await Promise.all([
+      request('/api/session'),request('/messages.json?v=44'),import('/match-copy.js?v=14'),import('/decision.js?v=1'),
     ]);
+    decision=tools;
     state=session;
     translations=strings;
     localizeMatch=matchCopy.localizeMatch;
     selected = (state.demoSales?null:state.receipts.at(-1)?.company) || null; render();
+    await navigate();
+    if(new URLSearchParams(location.search).get('example')==='artwork'){
+      const sample='Мы рекламное агентство. Нужно проверить рекламные макеты перед печатью на опечатки, неверные цены и нарушения брендбука. В 10 макетах PDF найти минимум 18 ошибок из 20 и допустить не более 2 ложных замечаний. Бюджет на пилот 50 000 ₽, срок 10 рабочих дней. Покажите варианты.';
+      const fill=()=>{
+        history.replaceState(history.state,'','/'+campaign+'#chat');
+        insertDraft(sample);
+        $('message').focus();
+      };
+      if(!state.revision)fill();
+      else {
+        const start=button('Открыть пример с макетами в новом чате','secondary',()=>run(async()=>{
+          state=await request('/api/new',{});selected=null;$('message').value='';start.remove();render();fill();
+        },tr('working')));
+        $('chat-page').querySelector('.route').append(start);
+      }
+    }
   }
   catch { feedback('Не удалось открыть диалог. Проверьте соединение и обновите страницу.', true); }
 }

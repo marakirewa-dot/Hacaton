@@ -15,9 +15,15 @@ import {withLocalAI} from './lib/windows-ai.mjs';
 import {contactsFrom, smtpFrom, createOutbox} from './lib/leads.mjs';
 import {chooseLanguage, fieldNames, fields, say} from './lib/dialogue.mjs';
 import {createGateway} from './lib/gateway.mjs';
+import {assessment,artworkTurn,compareOptions,tidyBrief,updateEstimate,isArtwork} from './lib/decision.mjs';
+import {validNumbers,inputsFor} from './public/impact.js';
+import {createJourney} from './lib/journey.mjs';
+import {explicitTerms} from './lib/interview.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
+  ...['impact','decision','practice'].map(name=>['/'+name+'.js',['public/'+name+'.js','text/javascript; charset=utf-8']]),
+  ['/decision.css',['public/decision.css','text/css; charset=utf-8']],
   ['/deal', ['public/deal.html', 'text/html; charset=utf-8']],
   ['/deal.html', ['public/deal.html', 'text/html; charset=utf-8']],
   ['/deal.js', ['public/deal.js', 'text/javascript; charset=utf-8']],
@@ -105,7 +111,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   const outbox = createOutbox(db, smtp);
   const notices=db.prepare("SELECT l.id, l.status, json_extract(l.payload,'$.name') name "+
     "FROM leads l JOIN sessions s ON s.id=l.session WHERE s.owner=? ORDER BY l.updated DESC LIMIT 15");
-  const deals=createDeals(db,env,mailboxTransport);
+  const journey=createJourney(db);
+  const deals=createDeals(db,env,mailboxTransport,journey);
   const signing=(env.ENABLE_SIGNING ?? '1')==='1';
   const provider=createGateway(cloudFetch);
   const active = new Set();
@@ -170,7 +177,13 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         });
         return;
       }
-      if (req.method === 'GET' && path === '/api/catalog') return json(200, {info: catalogInfo, companies: members.map(c=>{const item=publicProfile(c);return deals?{...item,email:null,profileUrl:null,hasWebsite:false}:item})});
+      if (req.method === 'GET' && path === '/api/catalog') {
+        const history=deals?.results();
+        return json(200, {info:catalogInfo,companies:members.map(c=>{
+          const item=publicProfile(c);
+          return deals?{...item,email:null,profileUrl:null,hasWebsite:false,proofs:history[c.id]||[]}:item;
+        })});
+      }
       if (req.method === 'GET' && ['/healthz','/api/health'].includes(path)) return json(200, {ok:true,
         yandex:{configured:cloudReady, model:settings.model, skills:settings.skills.length}, site:admin.publicSite(), stats:catalogInfo});
       if (path.startsWith('/api/admin/')) {
@@ -178,7 +191,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           throw httpError(403, 'Откройте панель на сайте.');
         const body = req.method === 'POST' && !['/api/admin/logout','/api/admin/test-telegram'].includes(path)
           ? await readBody(req, 65536) : {};
-        return await admin.handle({req,res,path,json,body,deals});
+        return await admin.handle({req,res,path,json,body,deals,journey});
       }
       if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
         '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
@@ -220,14 +233,25 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         ctx=await accounts.authenticate(ctx,req,res,body,path==='/api/account/register',cloudReady);
       if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
       const session=ctx.chat, state=accounts.session(ctx);
+      if(path==='/api/session'||path==='/api/new')journey.log(session,'visit',url.searchParams.get('via'));
       refreshEmptySelection(state);
       const snapshot = (session, state) => {
         const interview=publicInterview(state);
+        const ru=interview.language==='ru'&&state.guided;
+        const history=interview.matches.length?deals?.results():null;
+        if(ru){
+          interview.brief=tidyBrief(interview.brief);
+          if(state.stage==='results'){
+            interview.assessment=assessment(state);
+            interview.trial=state.trial===interview.assessment.plan;
+            interview.alternatives=compareOptions(state,interview);
+          }
+        }
         return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
         chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
-        ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?dealBrief(state):null,
-          offerCall:undefined,matches:interview.matches.map(dealMatch)}:{}),
+        ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state)):dealBrief(state)):null,
+          offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),proofs:history?.[m.id]||[]}))}:{}),
         receipts:outbox.list(session, state.resultRevision ?? state.revision)};
       };
       if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));
@@ -235,6 +259,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (body.revision !== state.revision || active.has(session)) throw httpError(409, 'Диалог обновился. Проверьте последнюю реплику.');
       if(deals && path==='/api/leads'){
         deals.create(req,ctx,state,body);
+        journey.log(session,'lead');
         return json(200,snapshot(session,state));
       }
       const linked=deals?.active(session);
@@ -245,6 +270,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         let contacts;
         try { contacts = contactsFrom(body); } catch (error) { throw httpError(422, error.message); }
         const id = outbox.enqueue(session, state.resultRevision ?? state.revision, match, state.brief, contacts, admin.notify);
+        journey.log(session,'lead');
         await outbox.deliver(id);
         return json(200, snapshot(session, state));
       }
@@ -256,7 +282,23 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         delete state.offerCall;
         if(body.dialogue==='guided')state.guided=true;
         state.mode = cloudReady ? 'script' : 'local';
-        if (body.action==='edit') {
+        const previous=state.brief.problem;
+        const oldTask=tidyBrief(state.brief);
+        const beforePlan=assessment(state).plan;
+        if(body.action==='assessment' && state.stage==='results' && state.language==='ru' && state.guided){
+          const {kind,plan}=assessment(state);
+          const inputs=validNumbers(kind,body.inputs);
+          if(linked)throw httpError(409,'В этой заявке ТЗ уже передано менеджеру.');
+          if(body.kind!==kind||!body.inputs||typeof body.inputs!=='object'||Array.isArray(body.inputs)||
+             (body.plan!=null&&body.plan!==plan)||Object.keys(inputs).length!==Object.keys(body.inputs).length||
+             inputsFor(kind).some(([k])=>body.inputs[k]!=null&&!(k in inputs)))throw httpError(422,'Проверьте значения расчёта.');
+          state.resultRevision??=state.revision;
+          state.estimate={kind,inputs};
+          if(body.plan===plan)state.trial=plan;
+          if(body.plan===null)delete state.trial;
+        }
+        else if (body.action==='edit') {
+          delete state.artwork;
           const clean=fields.map(k=>[k,typeof body.brief?.[k]==='string'?cleanMessage(body.brief[k]).replace(/\s+/g,' '):'']);
           const lines=clean.map(([key,value])=>say(state.language,key)+' — '+(value||say(state.language,'unknown')));
           const paste=[say(state.language,'title'),'',...lines].join('\n');
@@ -269,8 +311,13 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if (!pilot && (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800))
             throw httpError(400, 'Введите вопрос длиной до 1800 символов.');
           const question = pilot ? (state.language==='ru'?'Как проверить решение до внедрения?':say(state.language,'pilot')) : cleanMessage(body.text);
-          const quick = !pilot && serviceReply(state,question);
-          if (linked || pilot || quick || (!importBrief(state,question) && !await amendResults(settings,state,question,gateway))) {
+          const clarified=!pilot&&!linked&&state.artwork&&/макет|опечат|ложн|эталон|брендбук|ошибок из|прайс|таблиц[а-я]* цен/iu.test(question)&&
+            !/вместо|теперь (?:нуж|хоч)|другая задача|новая задача|не нужны|как провер/iu.test(question)&&artworkTurn(state,question);
+          const economic=!pilot&&!linked&&state.language==='ru'&&state.guided&&/окуп[иа]|выгод|сколько денег|экономическ[а-я]* эффект/iu.test(question)
+            &&!/(?:вместо|новая задача|теперь нужно)/iu.test(question);
+          if(economic)updateEstimate(state,question);
+          const quick = economic ? (assessment(state).summary||'В блоке «Оценка эффекта» укажите объём за месяц, ожидаемые изменения и затраты. Отдельно проверьте, сколько обращений уже возвращается без автоматизации.') : !pilot && serviceReply(state,question);
+          if (!clarified && (linked || pilot || quick || (!importBrief(state,question) && !await amendResults(settings,state,question,gateway)))) {
             const answer = quick ? {text:quick,mode:state.mode} :
               (pilot && state.pilot) || await advise(settings,state,question,pilot,gateway);
             if (pilot && answer.mode === 'yandex') state.pilot = answer;
@@ -283,7 +330,19 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800) throw httpError(400, 'Введите сообщение длиной до 1800 символов.');
           const text = cleanMessage(body.text);
           await intakeTurn(settings,state,text,gateway);
+          if(state.guided&&state.language==='ru')explicitTerms(state.brief,text);
         } else throw httpError(400, 'Это действие сейчас недоступно.');
+        if(state.guided&&state.language==='ru'&&!linked){
+          const edited=body.action==='edit'&&['problem','goal','tools'].some(k=>oldTask[k]!==state.brief[k]);
+          if(body.action==='edit'&&isArtwork(state.brief.problem))state.artwork=true;
+          if(edited||body.action==='refine'||beforePlan!==assessment(state).plan&&previous&&previous!==state.brief.problem){
+            delete state.trial;
+            delete state.estimate;
+          }
+          if(body.action==='say'||edited||(body.action==='consult'&&previous!==state.brief.problem)){
+            updateEstimate(state,edited?Object.values(state.brief).join('. '):body.text);
+          }
+        }
         if(deals){
           const current=deals.active(session);
           if(linked?.id!==current?.id||current&&current.stage!=='waiting')throw httpError(409,'Собеседник изменился. Черновик менеджеру не передан.');
@@ -294,6 +353,9 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         if (accounts.read(req)?.chat!==session || !persist.run(state.revision, JSON.stringify(state), Date.now(), session, body.revision).changes) {
           throw httpError(409, 'Диалог изменился в другой вкладке.');
         }
+        journey.log(session,'chat');
+        if(state.stage==='results')journey.log(session,'brief');
+        if(state.trial)journey.log(session,'trial');
         json(200, snapshot(session, state));
       } finally { active.delete(session); }
     } catch (error) {

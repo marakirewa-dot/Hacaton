@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/brand.css?v=15">
+  <link rel="stylesheet" href="/brand.css?v=16">
   <title>Админ-панель · Связка АЦРКК</title>
   <style>
     :root {
@@ -350,6 +350,12 @@
     <!-- TAB 2: LEADS -->
     <section class="tab-pane" id="pane-leads" hidden>
       <div class="card">
+        <h2>Путь до пилота · последние 30 дней</h2>
+        <p class="card-desc">Каждый диалог учитывается один раз по первому источнику. Учебная проверка необязательна. Тестовые переходы с пометкой ?via=test исключены.</p>
+        <div id="journey"></div>
+        <p class="card-desc">Конверсия за 14 дней показывает долю диалогов с согласованными условиями в первые две недели. Считаем только диалоги, которым уже исполнилось 14 дней. Сравнение групп описательное. На результат влияет самостоятельный выбор клиентов. Демо фиксирует согласование и приёмку без денежных переводов.</p>
+      </div>
+      <div class="card">
         <h2>Входящие заявки клиентов (брифы)</h2>
         <p class="card-desc">Здесь хранятся подтверждённые заявки с контактами, брифом и выбранным исполнителем. Переписка остаётся в диалоге клиента.</p>
         <p id="leads-msg" class="alert" role="alert" hidden></p>
@@ -560,7 +566,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=15"></script>
-  <script src="/admin.js?v=15"></script>
+  <script src="/admin-mail.js?v=16"></script>
+  <script src="/admin.js?v=16"></script>
 </body>
 </html>

@@ -98,7 +98,8 @@ window.DealDesk=(()=>{
     const brief=state.dealBrief||state.brief;
     const current=Object.entries(state.labels).filter(([k])=>brief[k]&&brief[k]!==tr('unknown')&&brief[k]!=='Уточним с исполнителем')
       .map(([k,label])=>label+' — '+brief[k]).join('\n');
-    return d?.closed?d.brief:current||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
+    const draft=[current,decision?.trialText(state)].filter(Boolean).join('\n');
+    return d?.closed?d.brief:draft||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
   }
   function preview(match){
     const box=el('section','handoff dk-review');
@@ -281,11 +282,34 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       const fee=Math.round(gross*b.rate/10000)-b.commission;
       const amount=gross-b.paid-b.commission;
       m.append(el('b','','Этап '+(b.accepted+1)+' · '+rub(amount)),sm('Исполнителю '+rub(amount-fee)+' · комиссия '+rub(fee)));
-      if(b.status==='working'&&!client)m.append(ask('submitWork','Сдать этап','Опишите результат. Материалы можно приложить в чате.'));
+      const agreed=d.events.findLast(e=>e.type==='confirm');
+      const kpi=b.accepted===b.count-1&&agreed&&d.events[agreed.offerIndex].offer.kpi;
+      if(kpi)m.append(sm('Нужно пройти не менее '+kpi.minimum+' из '+kpi.sample+' проверок.'));
+      if(b.status==='working'&&!client){
+        if(kpi)m.append(link('Сдать этап',()=>{
+          const permission=el('label','dk-consent'),check=el('input');
+          check.type='checkbox';
+          permission.append(check,'Разрешаю показать тип задачи, дату, номер сдачи и числа проверок как учебный результат в каталоге после согласия заказчика.');
+          form(dialog('Сдать этап'),'Сдать этап',[
+            input('Опишите результат и приложите протокол в чате','reason',800,'','area'),
+            input('Сколько проверок пройдено из '+kpi.sample,'passed',5),permission
+          ],fields=>send('submitWork',{...fields,share:check.checked},ctx));
+        }));
+        else m.append(ask('submitWork','Сдать этап','Опишите результат. Материалы можно приложить в чате.'));
+      }
       if(b.status==='review'&&client){
-        m.append(el('p','',d.events.findLast(e=>e.type==='submitWork').note),
-          commit('acceptWork','Принять этап','Из учебного резерва уйдёт '+rub(amount)+', включая комиссию '+rub(fee)+'.'),
-          ask('reviseWork','Вернуть на доработку','Что нужно исправить?'));
+        const work=d.events.findLast(e=>e.type==='submitWork');
+        const info='Из учебного резерва уйдёт '+rub(amount)+', включая комиссию '+rub(fee)+'.';
+        m.append(el('p','',work.note));
+        if(!kpi)m.append(commit('acceptWork','Принять этап',info));
+        else if(work.passed>=kpi.minimum){
+          const box=el('input');box.type='checkbox';
+          const consent=el('label','dk-consent');
+          consent.append(box,'Показать в каталоге учебный результат под названием компании. Видны только тип задачи, дата, номер сдачи и числа проверок.');
+          m.append(sm('Сверьте протокол и остальные ограничения ТЗ до приёмки.'),work.share?consent:sm('Менеджер оставил результат закрытым.'),
+            action('Принять этап',()=>confirmAction('Принять этап?',info,'Принять этап',()=>send('acceptWork',{publish:box.checked},ctx))));
+        }else m.append(el('p','dk-warning','Результат ниже согласованного порога. Выплата недоступна.'));
+        m.append(ask('reviseWork','Вернуть на доработку','Что нужно исправить?'));
       }
       m.append(ask('dispute','Открыть спор','Опишите разногласия. Администратор увидит историю расчётов. Выплаты будут приостановлены.'));
     }
@@ -298,6 +322,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function offerSummary(o){
     const a=div('dk-quote',el('strong','',o.scope),el('p','',o.result));
+    if(o.kpi)a.append(el('b','','Порог последнего этапа · '+o.kpi.minimum+' из '+o.kpi.sample+' проверок'));
     a.append(div('dk-price',o.price),sm(o.duration),line(ic('calendar3'),date(o.when)+' мск'),sm(o.place));if(o.plan){
       const p=o.plan;
       a.append(sm('Демо · этапов '+p.count+' · комиссия '+p.rate/100+'% ('+rub(p.fee)+') · исполнителю '+rub(p.net)));
@@ -383,6 +408,8 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     form(m,'Предложить клиенту',[
       input('Что сделаем','scope',800,o.scope||d.brief.slice(0,800),'area'),
       input('Как клиент проверит результат','result',600,o.result||'Проверим на контрольном примере заказчика.','area'),
+      input('Всего проверок на последнем этапе · необязательно','sample',5,o.kpi?.sample||'','text',false),
+      input('Минимум успешных проверок · если указан объём','minimum',5,o.kpi?.minimum||'','text',false),
       input('Цена в рублях · комиссия '+d.rate/100+'% включена','price',25,o.plan?(o.plan.total/100).toFixed(2):o.price||''),
       input('Равные этапы · от 1 до 5','count',1,o.plan?.count||1),
       input('Срок выполнения','duration',160,o.duration||''),
