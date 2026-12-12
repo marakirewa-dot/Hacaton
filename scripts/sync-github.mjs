@@ -118,6 +118,14 @@ function run(config){
   }
   log('started');
   if(once){tick();return}
+  // Windows can stop the scheduled PowerShell action while leaving Node alive.
+  if(process.argv.includes('--watch-parent')){
+    const parent=process.ppid;
+    setInterval(()=>{
+      try{process.kill(parent,0)}
+      catch(e){if(e.code==='ESRCH'){log('scheduler stopped');process.exit(0)}}
+    },1500).unref();
+  }
   let timer;
   watch(root,{recursive:true},(_,path)=>{
     if(!path||!eligible(path.replaceAll('\\','/'),true))return;
