@@ -54,7 +54,7 @@ test('Вход менеджера без фиктивной реплики, ув
   assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img'));
   const check=await fetch(origin+'/deal-sign');
   assert.equal(check.status,200);assert.ok(check.headers.get('content-security-policy').includes("connect-src 'none'"));
-  assert.equal((await fetch(origin+'/sign')).status,404);
+  assert.equal((await fetch(origin+'/sign')).status,200);
   assert.equal(a.notifications[0].id,id);
   assert.ok(a.matches.every(m=>!m.profileUrl&&!m.email&&!m.hasWebsite&&m.criteria.every(c=>!c.source?.url&&!c.source?.offerUrl)));
   const directory=await c('catalog');

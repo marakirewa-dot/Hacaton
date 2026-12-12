@@ -14,6 +14,17 @@ const siteMail = (() => {
     node.textContent = message;
     if (message) node.scrollIntoView({block:'nearest'});
   }
+  function showCheck(check) {
+    el('check').hidden=!check;
+    if(!check)return;
+    const demo=status?.simulated;
+    for(const key of ['imap','smtp']){
+      el(key).className='pill '+(check[key]?'pass':'fail');
+      put(key,key.toUpperCase()+' · '+(demo?'демо':check[key]?'доступ есть':'ошибка'));
+    }
+    const when=new Date(check.checkedAt).toLocaleString('ru-RU');
+    put('checked',(demo?'Имитация проверки':'Последняя проверка')+' · '+when);
+  }
   async function request(action, body = {}) {
     const started = epoch;
     const r = await fetch('/api/admin/mail/' + action, {method:'POST',
@@ -24,6 +35,7 @@ const siteMail = (() => {
     });
     if (started !== epoch) throw Error();
     if (r.status === 401) { reset(); await loadAdminState(); throw Error(); }
+    if(action==='verify')showCheck(result.check);
     if (!r.ok) throw Error(result.error || 'Почта временно недоступна.');
     return result;
   }
@@ -70,6 +82,7 @@ const siteMail = (() => {
     folder = 'inbox';
     offset = 0;
     status = null;
+    showCheck(null);
   }
   async function openLetter(item, btn) {
     const result = await request('read',{folder,id:item.id});
@@ -120,13 +133,16 @@ const siteMail = (() => {
   }
   async function load() {
     status = await request('status');
-    put('address',status.address || 'Почта сайта');
-    put('state',!status.enabled ? 'Для подключения задайте на сервере MAILBOX_ADDRESS и MAILBOX_KEY.' :
+    put('address',status.simulated?'Почта · локальное демо':status.address || 'Почта сайта');
+    showCheck(status.check);
+    el('compose').hidden=!!status.simulated;
+    put('state',status.simulated ? 'Учебный ящик. Проверка IMAP и SMTP имитируется, письма не отправляются.' :
+      !status.enabled ? 'Для подключения задайте на сервере MAILBOX_ADDRESS и MAILBOX_KEY.' :
       status.connected ? 'Настройки сохранены · ' + (status.provider === 'regru' ? 'REG.RU' : 'Beget') :
       'Ящик ещё не подключён. После создания у провайдера проверьте доступ ниже.');
     el('provider').value = status.provider || 'regru';
     put('setup-title',status.connected ? 'Изменить провайдера или пароль' : 'Подключение ящика');
-    el('setup').hidden = !status.enabled;
+    el('setup').hidden = !status.enabled || status.simulated;
     el('setup').open = !status.connected;
     el('workspace').hidden = el('controls').hidden = !status.connected;
     if (status.connected) {
@@ -154,8 +170,9 @@ const siteMail = (() => {
   const checking = 'Проверяю входящие и отправку… Это может занять до минуты.';
   const verified = 'Доступ к входящей почте (IMAP) и серверу отправки (SMTP) подтверждён.';
   button('verify',() => task(checking,async () => {
+    showCheck(null);
     await request('verify');
-    notice(true,verified);
+    notice(true,status.simulated?'Учебная проверка завершена. Подключения к провайдеру не было.':verified);
   }));
   el('connect').addEventListener('submit',e => {
     e.preventDefault();

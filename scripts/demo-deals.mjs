@@ -5,15 +5,16 @@ import {createApp} from '../server.mjs';
 
 const env={AI_OFFLINE:'1',DEAL_DEMO:'1',ADMIN_PASSWORD:randomBytes(16).toString('hex'),
   MAILBOX_ADDRESS:'info@rtyujbvb.ru',MAILBOX_KEY:randomBytes(32).toString('hex')};
-const app=createApp({env,dbPath:':memory:',smtp:null,
-  mailboxTransport:()=>({
+const mailboxTransport=Object.assign(()=>({
     async verify(){},
+    async list(){return {total:0,letters:[]};},
     async send(message){
       const links=message.text?.match(/https:\/\/rtyujbvb\.ru\/(?:manager|deal-sign)#access=[\w-]+/g)||[];
       for(const link of links)console.log('Локальное приглашение',link.replace('https://rtyujbvb.ru',origin));
       return {accepted:true,saved:true};
     }
-  }),
+  }),{simulated:true});
+const app=createApp({env,dbPath:':memory:',smtp:null,mailboxTransport,
   registrationSender:async (_,code)=>console.log('Учебный код регистрации',code)
 });
 app.listen(0,'127.0.0.1');

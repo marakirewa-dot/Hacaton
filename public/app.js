@@ -739,7 +739,10 @@ $('sign-brief').addEventListener('click',()=>{
   // One snapshot, same origin only. No chat identifiers or contents in the URL or storage.
   const id=crypto.randomUUID(), text=briefText();
   const channel=new BroadcastChannel('sign-brief-'+id);
-  const timeout=setTimeout(()=>channel.close(),30000);
+  const timeout=setTimeout(()=>{
+    channel.close();
+    feedback('Вкладка подписи не ответила. Разрешите открытие новой вкладки и повторите попытку.',true);
+  },30000);
   channel.onmessage=event=>{
     if (event.data!=='ready') return;
     channel.postMessage(text);

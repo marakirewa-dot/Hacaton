@@ -115,3 +115,5 @@ dd{font-weight:560}
   dt{margin-top:8px}
   select{font-size:16px}
 }
+
+.brief-help{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--lilac);color:var(--ink);font-size:14px}

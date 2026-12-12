@@ -106,6 +106,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   const notices=db.prepare("SELECT l.id, l.status, json_extract(l.payload,'$.name') name "+
     "FROM leads l JOIN sessions s ON s.id=l.session WHERE s.owner=? ORDER BY l.updated DESC LIMIT 15");
   const deals=createDeals(db,env,mailboxTransport);
+  const signing=(env.ENABLE_SIGNING ?? '1')==='1';
   const provider=createGateway(cloudFetch);
   const active = new Set();
   let flushing = false;
@@ -129,7 +130,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
       const signingPage = path==='/sign'||path==='/deal-sign';
-      if ((!deals && ['/deal-sign','/manager'].includes(path)) || (env.ENABLE_SIGNING!=='1' &&
+      if ((!deals && ['/deal-sign','/manager'].includes(path)) || (!signing &&
           (path==='/sign' || (!deals && ['/sign.css','/sign.js','/cades.js','/vendor/cadesplugin_api.js'].includes(path)))))
         throw httpError(404,'Страница не найдена.');
       if(deals && ['/api/deals','/api/deals/upload'].includes(path))
@@ -223,7 +224,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       const snapshot = (session, state) => {
         const interview=publicInterview(state);
         return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
-        chatId:session, account:accounts.profile(ctx), signing:env.ENABLE_SIGNING==='1', mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
+        chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
         ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?dealBrief(state):null,
           offerCall:undefined,matches:interview.matches.map(dealMatch)}:{}),

@@ -40,7 +40,8 @@ test('До подтверждения гость остаётся гостем. 
   assert.equal(guest.site.brandTitle,'Связка');
   assert.equal(guest.site.brandSub,'Бизнес-ассистент');
   assert.deepEqual(guest.notifications,[]);
-  assert.equal((await fetch(origin+'/sign')).status,404);
+  assert.equal(guest.signing,true);
+  assert.equal((await fetch(origin+'/sign')).status,200);
   const post=async(path,data,status)=>{
     const res=await fetch(origin+'/api/account/'+path,{method:'POST',
       headers:{cookie,origin,'content-type':'application/json'},body:JSON.stringify(data)});

@@ -19,7 +19,8 @@ try {
     await page.goto(origin);
     await page.waitForSelector('#notice-open:enabled');
     assert.match(await page.title(),/Связка/);
-    assert.equal(await page.locator('#rail:visible,#nav-sign:visible,.sign-link:visible,#sign-brief:visible,.trash-chat:visible').count(),0);
+    assert.equal(await page.locator('#rail:visible,#sign-brief:visible,.trash-chat:visible').count(),0);
+    assert.ok(await page.isVisible('#nav-sign'));
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     console.log(width,'overflow',overflow);
     await page.click('#notice-open');

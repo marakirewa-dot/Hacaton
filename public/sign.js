@@ -46,6 +46,7 @@ function resetDocument() {
   $('document-info').hidden = true;
   $('pick').hidden = false;
   download('brief-download');
+  if (mode==='sign') $('action').textContent='Подписать документ';
   resetSignature();
 }
 function error(message, setup = false) {
@@ -85,7 +86,7 @@ function switchMode(next, internal = false) {
   $('verify-mode').setAttribute('aria-pressed', String(!signing));
   $('file-heading').textContent = signing ? 'Документ' : 'Исходный документ';
   $('pin').hidden = !signing;
-  $('action').textContent = signing ? 'Подписать документ' : 'Проверить подпись';
+  $('action').textContent = signing ? (doc?.brief ? 'Подписать бриф' : 'Подписать документ') : 'Проверить подпись';
   $('submit').querySelector('i').className = signing ? 'bi bi-pen' : 'bi bi-shield-check';
   $('guide-title').textContent = signing ? 'Два файла для отправки' : 'Что проверяем';
   $('guide-text').textContent = signing
@@ -255,11 +256,13 @@ async function receiveBrief(id) {
       channel.postMessage('ready');
     });
     await prepare(new File([text], 'Бриф.txt'), true);
+    $('action').textContent='Подписать бриф';
   } finally { clearTimeout(timer); channel.close(); }
 }
 
 let transfer;
 const briefId = location.hash.match(/^#brief=([a-f0-9-]{36})$/)?.[1];
+if (location.pathname==='/sign' && !briefId) $('brief-help').hidden=false;
 if (briefId) {
   history.replaceState(null, '', location.pathname);
   run('Открываем бриф…', () => receiveBrief(briefId));

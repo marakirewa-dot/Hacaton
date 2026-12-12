@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/brand.css?v=14">
+  <link rel="stylesheet" href="/brand.css?v=15">
   <title>Админ-панель · Связка АЦРКК</title>
   <style>
     :root {
@@ -195,6 +195,10 @@
       max-height: 280px;
     }
     #pane-mail { overflow-wrap: anywhere; }
+    #mail-check {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+    #mail-check .pill {font-size:13px;padding:6px 12px}
+    #mail-check .pass {color:#116545;background:#e5f7ef}
+    #mail-check .fail {color:#973527;background:#fff0eb}
     #pane-mail summary { cursor: pointer; color: var(--violet); font-size: 14px; padding: 10px 0; }
     #pane-mail :disabled { opacity: .58; cursor: wait; }
     #mail-workspace { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr); align-items: start; gap: 16px; }
@@ -358,12 +362,17 @@
         <div class="item-head">
           <h2 id="mail-address">Почта сайта</h2>
           <div class="actions-row" id="mail-controls" hidden>
-            <button type="button" class="btn btn-outline btn-sm" id="mail-verify">Проверить подключение</button>
+            <button type="button" class="btn btn-outline btn-sm" id="mail-verify">Повторно проверить подключение</button>
             <button type="button" class="btn btn-outline btn-sm" id="mail-refresh">Обновить</button>
             <button type="button" class="btn btn-primary" id="mail-compose">Написать</button>
           </div>
         </div>
         <p id="mail-state" class="card-desc" role="status"></p>
+        <div id="mail-check" hidden role="status">
+          <span id="mail-imap" class="pill"></span>
+          <span id="mail-smtp" class="pill"></span>
+          <span id="mail-checked" class="meta-line"></span>
+        </div>
         <details id="mail-setup" hidden>
           <summary id="mail-setup-title">Подключение ящика</summary>
           <p class="card-desc">Введите пароль самого почтового ящика. Сайт проверит доступ к входящим и серверу отправки без тестового письма. Пароль сохранится в зашифрованном виде только после успешной проверки.</p>
@@ -551,7 +560,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=14"></script>
-  <script src="/admin.js?v=14"></script>
+  <script src="/admin-mail.js?v=15"></script>
+  <script src="/admin.js?v=15"></script>
 </body>
 </html>

@@ -57,12 +57,20 @@ test('Письма доступны только администратору и
   assert.doesNotMatch(await failed.text(),/hidden-value/);
   assert.equal((await mail('connect',credentials)).status,200);
   assert.equal((await (await mail('status')).json()).connected,true);
-  assert.equal((await mail('verify')).status,200);
+  for(let i=0;i<2;i++){
+    const verified=await mail('verify');
+    assert.equal(verified.status,200);
+    const {check}=await verified.json();
+    assert.equal(check.imap,true);
+    assert.equal(check.smtp,true);
+    assert.ok(Date.parse(check.checkedAt));
+    assert.deepEqual((await (await mail('status')).json()).check,check);
+  }
   for (const path of ['/healthz','/api/session','/api/admin/state']) {
     const data = await (await send(path,undefined,session)).text();
     for (const value of [credentials.password,env.MAILBOX_ADDRESS,env.MAILBOX_KEY]) assert.ok(!data.includes(value));
   }
-  assert.deepEqual(calls,['verify','verify']);
+  assert.deepEqual(calls,['verify','verify','verify']);
   await send('/api/admin/logout',{},session);
   assert.equal((await mail('read',ref)).status,401);
 });
@@ -135,7 +143,14 @@ test('REG.RU допускает задержку AUTH более 15 секунд
   outgoing = Object.assign(Error(account.password),{code:'EAUTH'});
   await assert.rejects(mail.verify(),e=>e.status===502 && /SMTP.*пароль/.test(e.message) && !e.message.includes(account.password));
   outgoing.code='ETIMEDOUT';
-  await assert.rejects(mail.verify(),{status:504,message:/SMTP.*вовремя/});
+  await assert.rejects(mail.verify(),{status:504,message:/SMTP.*вовремя/,checks:{imap:true,smtp:false}});
+  incoming=Object.assign(Error(account.password),{code:'EAUTH'});
+  await assert.rejects(mail.verify(),e=>{
+    assert.deepEqual(e.checks,{imap:false,smtp:false});
+    assert.match(e.message,/IMAP.*SMTP/);
+    assert.ok(!e.message.includes(account.password));
+    return true;
+  });
 });
 
 test('Повтор отправки допустим после отказа SMTP, но блокируется при потере подтверждения',async t=>{

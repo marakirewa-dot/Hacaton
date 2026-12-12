@@ -1,3 +1,5 @@
 ai-studio/skills/** text eol=lf
 deploy/** text eol=lf
 legacy/** linguist-vendored=true
+# Preserve the SHA-384 integrity of the CryptoPro browser script on Windows.
+public/vendor/cadesplugin_api.js text eol=lf
