@@ -8,7 +8,7 @@ RUN npm ci --omit=dev --no-fund --no-audit \
 COPY server.mjs agent-instructions.md ./
 COPY lib/ ./lib/
 COPY public/ ./public/
-COPY data/contractors.json ./data/
+COPY data/contractors.json data/services-knowledge.json data/semantic-dictionary.json ./data/
 
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 DB_PATH=/var/lib/navigator/navigator.sqlite
 USER node

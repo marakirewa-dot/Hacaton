@@ -1,0 +1,3717 @@
+{
+  "meta": {
+    "as_of": "2026-12-12",
+    "region": "Краснодарский край",
+    "scope": "Коммерческие юридические лица и действующие ИП. Регион определяется по адресу на сайте, профилю или реквизитам. Проект в крае и отдельная страница услуги показаны отдельно.",
+    "method": "Сайт с описанием услуги, публичный канал связи, компания или ИП с действующей регистрацией по источнику. Для ФНС использован поиск по ИНН и запись без даты прекращения. Указано одно из юрлиц, связанных с брендом. До согласования договора подтвердите реквизиты, доступность, сроки и цену.",
+    "limits": "Оценка по открытым публикациям, без отправки заявок, звонков, контрольной покупки или фактического тестирования продуктов. Пригодность для конкретной задачи и доступность в регионе требуют уточнения.",
+    "published_offers": 69,
+    "counts": {
+      "by_area": {
+        "local": 11,
+        "case": 3,
+        "service": 1,
+        "russia": 54
+      },
+      "by_type": {
+        "ЮЛ": 65,
+        "ИП": 4
+      },
+      "by_registry": {
+        "ФНС": 39,
+        "tbank.ru": 11,
+        "rusprofile.ru": 15,
+        "companies.rbc.ru": 2,
+        "ruinn.ru": 1,
+        "check.tochka.com": 1
+      },
+      "local_topics": {
+        "phone": 1,
+        "chat": 5,
+        "knowledge": 3,
+        "reports": 4,
+        "speech": 2,
+        "crm": 4,
+        "docs": 1,
+        "content": 1,
+        "training": 1,
+        "vision": 1
+      }
+    },
+    "source_files": {
+      "50": 50,
+      "20": 20,
+      "overlap": 13,
+      "unique": 57,
+      "included": 55,
+      "archive_additional": 0
+    },
+    "delivery": "Открыть сайт и обратиться самостоятельно. Каталог не даёт статуса участника АЦРКК. Встроенная отправка заявки не используется."
+  },
+  "geo": {
+    "local": "В Краснодарском крае",
+    "case": "Проект в крае",
+    "service": "Услуга для края",
+    "russia": "Россия · регион уточнить"
+  },
+  "kinds": {
+    "build": "Разработка и внедрение",
+    "platform": "Готовое решение",
+    "tool": "Инструмент для разработчика",
+    "voice": "Голосовой сервис"
+  },
+  "topics": {
+    "chat": "Переписка и заявки",
+    "phone": "Телефон и запись",
+    "speech": "Разбор разговоров",
+    "crm": "Продажи и CRM",
+    "knowledge": "Поиск по инструкциям",
+    "docs": "Чтение документов",
+    "reports": "Отчёты и данные",
+    "content": "Карточки и контент",
+    "retail": "Рекомендации товаров",
+    "forecast": "Спрос и запасы",
+    "vision": "Анализ фото и видео",
+    "agro": "Сельхозтехника",
+    "health": "Медицина",
+    "training": "Обучение команды",
+    "process": "Автоматизация операций",
+    "strategy": "Обследование и план"
+  },
+  "companies": [
+    {
+      "id": "C01",
+      "name": "Айти Спектр",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "voice",
+      "topics": [
+        "phone"
+      ],
+      "offer": "Голосовой помощник принимает входящие звонки, записывает и переносит визиты.",
+      "question": "Как обрабатываются два запроса на одно время?",
+      "offer_url": "https://www.it-spectrum.tech/",
+      "contact": "cto@it-spectrum.tech",
+      "contact_url": "https://www.it-spectrum.tech/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «АЙТИ СПЕКТР»",
+      "inn": "2311321723",
+      "ogrn": "1212300041502",
+      "legal_sources": [
+        "https://www.it-spectrum.tech/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C02",
+      "name": "Пятый Элемент",
+      "geo": "local",
+      "city": "Новороссийск",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "knowledge",
+        "reports"
+      ],
+      "offer": "Помощник ищет ответ в инструкциях, показывает источник и создаёт заявку. Есть отдельный пример подготовки отчёта.",
+      "question": "Можно увидеть ссылку на нужную редакцию инструкции и передачу оператору?",
+      "offer_url": "https://5-element.tech/cases/AISupport",
+      "contact": "info@5-element.tech",
+      "contact_url": "https://5-element.tech/about",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ПЯТЫЙ ЭЛЕМЕНТ»",
+      "inn": "3123457353",
+      "ogrn": "1193123018538",
+      "legal_sources": [
+        "https://5-element.tech/about"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Подготовка отчёта",
+          "url": "https://5-element.tech/cases/AIReport"
+        }
+      ],
+      "note": "Услуги и примеры на сайте загружаются с JavaScript.",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт с динамической загрузкой и содержание из веб-поиска",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C03",
+      "name": "Портал-Юг",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "platform",
+      "topics": [
+        "speech"
+      ],
+      "offer": "Распознавание речи в приложениях 1С. Публично описан сервис и варианты подключения.",
+      "question": "Для какой версии 1С доступна настройка и кто выполняет доработку?",
+      "offer_url": "https://portal-yug.ru/direction-1s/escort-cloud/services/1s-raspoznavanie-rechi/",
+      "contact": "mail@portal-yug.ru",
+      "contact_url": "https://portal-yug.ru/rekvizity_krasnodar/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Портал-Юг»",
+      "inn": "2311064931",
+      "ogrn": "1032306432135",
+      "legal_sources": [
+        "https://portal-yug.ru/rekvizity_krasnodar/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1032306432135/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Подтверждена публикация сервиса 1С. Объём работ партнёра уточнить.",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C04",
+      "name": "Кортекс",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "platform",
+      "topics": [
+        "reports"
+      ],
+      "offer": "«Кортекс.Аналитика» для обработки данных, построения моделей, отчётов и панелей показателей.",
+      "question": "Какие исходные таблицы можно подключить и как проверить расчёт показателя?",
+      "offer_url": "https://cortex.ooo/services/iskusstvennyy-intellekt-i-mashinnoe-obuchenie/platforma-analiza-dannykh-korteks-analitika/",
+      "contact": "info@cortex.ooo",
+      "contact_url": "https://cortex.ooo/services/iskusstvennyy-intellekt-i-mashinnoe-obuchenie/platforma-analiza-dannykh-korteks-analitika/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «КОРТЕКС»",
+      "inn": "2310199943",
+      "ogrn": "1172375030410",
+      "legal_sources": [
+        "https://cortex.ooo/services/iskusstvennyy-intellekt-i-mashinnoe-obuchenie/platforma-analiza-dannykh-korteks-analitika/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Отзывы по проектам",
+          "url": "https://cortex.ooo/company/reviews/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C05",
+      "name": "МАВИИ",
+      "geo": "local",
+      "city": "Усть-Лабинск",
+      "kind": "build",
+      "topics": [
+        "speech",
+        "crm",
+        "reports"
+      ],
+      "offer": "Анализ разговоров и сделок, подготовка коммерческих предложений и сводок из CRM.",
+      "question": "Покажете пример ошибки в звонке и задачу, которую увидит менеджер?",
+      "offer_url": "https://mavii.ru/",
+      "contact": "Оставить заявку",
+      "contact_url": "https://mavii.ru/",
+      "entity_type": "ИП",
+      "entity": "ИП Юнусов Максим Эрнестович",
+      "inn": "235606731027",
+      "ogrn": "326237500122258",
+      "legal_sources": [
+        "https://mavii.ru/dokumenty/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "«Империя Купелей»",
+          "url": "https://mavii.ru/"
+        },
+        {
+          "title": "«Матрёшка»",
+          "url": "https://mavii.ru/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C06",
+      "name": "BD Integra",
+      "geo": "local",
+      "city": "Новороссийск",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "crm",
+        "reports"
+      ],
+      "offer": "Ответы на вопросы, обработка заявок и работа с CRM. Есть отдельные этапы обследования, пробы и запуска.",
+      "question": "Какие поля CRM робот заполняет и что точно входит в пилот?",
+      "offer_url": "https://bd-integra.ru/ai-agenty-novorossiysk/",
+      "contact": "sales@bd-integra.ru",
+      "contact_url": "https://bd-integra.ru/ai-agenty-novorossiysk/",
+      "entity_type": "ИП",
+      "entity": "ИП Бордей Игорь Сергеевич",
+      "inn": "230110849313",
+      "ogrn": "320237500065050",
+      "legal_sources": [
+        "https://bd-integra.ru/ai-agenty-novorossiysk/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт с динамической загрузкой и содержание из веб-поиска",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C07",
+      "name": "SHARK DEV",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "build",
+      "topics": [
+        "docs",
+        "knowledge",
+        "chat",
+        "crm"
+      ],
+      "offer": "Чтение и сверка документов, поиск по внутренним материалам, помощники и интеграция с 1С и CRM.",
+      "question": "Какие поля сверяются, как показывается оригинал и куда попадают спорные суммы?",
+      "offer_url": "https://www.shark-dev.com/uslugi/",
+      "contact": "info@shark-dev.com",
+      "contact_url": "https://www.shark-dev.com/uslugi/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ШАРК-ДЕВ»",
+      "inn": "2309167792",
+      "ogrn": "1182375051814",
+      "legal_sources": [
+        "https://www.shark-dev.com/o-kompanii/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C08",
+      "name": "Clyovo AI",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "build",
+      "topics": [
+        "content",
+        "chat"
+      ],
+      "offer": "Карточки товаров, ролики, боты и автоматизация одного процесса.",
+      "question": "Что входит в стоимость карточек и кто сверяет факты с описанием товара?",
+      "offer_url": "https://clyovo.ru/o-studii",
+      "contact": "Оставить заявку",
+      "contact_url": "https://clyovo.ru/o-studii",
+      "entity_type": "ИП",
+      "entity": "ИП Розовик Герман Алексеевич",
+      "inn": "231219373257",
+      "ogrn": "325237500355942",
+      "legal_sources": [
+        "https://clyovo.ru/o-studii"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C11",
+      "name": "Виртуальный офис",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "build",
+      "topics": [
+        "training",
+        "knowledge"
+      ],
+      "offer": "Обучение сотрудников, подбор инструментов и пробное внедрение на внутренних материалах компании.",
+      "question": "Можно обучить команду на одном нашем процессе и проверить работу через две недели?",
+      "offer_url": "https://virtualoff.ru/ai/",
+      "contact": "Обсудить задачу",
+      "contact_url": "https://virtualoff.ru/ai/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ВИРТУАЛЬНЫЙ ОФИС»",
+      "inn": "2312308186",
+      "ogrn": "1222300009062",
+      "legal_sources": [
+        "https://virtualoff.ru/ai/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Сайт также указывает ИП. Запросить договор с указанным ООО.",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C12",
+      "name": "Сектор-К",
+      "geo": "local",
+      "city": "Краснодар",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "crm"
+      ],
+      "offer": "Боты для вопросов, записи и передачи заявок. Интеграции с CRM и подключение нейросетей.",
+      "question": "Какие действия выполняются по правилам и где нужна нейросеть?",
+      "offer_url": "https://sektor-k.ru/",
+      "contact": "Обсудить проект",
+      "contact_url": "https://sektor-k.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «СЕКТОР-К»",
+      "inn": "2312340790",
+      "ogrn": "1262300011764",
+      "legal_sources": [
+        "https://sektor-k.ru/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C18",
+      "name": "ItFox",
+      "geo": "local",
+      "city": "Сочи",
+      "kind": "build",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Разработка ИИ и прикладного ПО. Опубликован пример распознавания блюд на линии питания в отеле.",
+      "question": "Можно оценить ошибки на похожих блюдах в реальном освещении до установки оборудования?",
+      "offer_url": "https://itfox-web.ru/ru",
+      "contact": "hello@itfox-web.com",
+      "contact_url": "https://itfox-web.ru/ru",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Айтифокс»",
+      "inn": "2367016947",
+      "ogrn": "1202300067056",
+      "legal_sources": [
+        "https://itfox-web.ru/ru"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1202300067056/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Распознавание блюд в отеле",
+          "url": "https://itfox-web.ru/ru/cases/ii-dlia-raspoznavaniia-bliud-na-shvedskoi-linii-otelia"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C14",
+      "name": "aiso",
+      "geo": "case",
+      "city": "Проект в Сочи",
+      "kind": "platform",
+      "topics": [
+        "chat"
+      ],
+      "offer": "Помощник по вопросам гостей и услугам отеля. В Сочи опубликован пример работы с материалами санатория.",
+      "question": "Откуда берутся актуальные цены и как вопрос переходит администратору?",
+      "offer_url": "https://aiso.team/",
+      "contact": "contact@aiso.team",
+      "contact_url": "https://aiso.team/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Инноватрикс»",
+      "inn": "5040188559",
+      "ogrn": "1235000154168",
+      "legal_sources": [
+        "https://aiso.team/privacy",
+        "https://reestr.registration.group/po/33421-aiso/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1235000154168/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Санаторий «Заполярье»",
+          "url": "https://aiso.team/blog/kejs-aiso-dlya-sanatoriya-zapolyare"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C15",
+      "name": "AiBotManager",
+      "geo": "case",
+      "city": "Проект в Краснодаре",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "crm",
+        "content"
+      ],
+      "offer": "Продажи и контент. В проекте Woodart помощник уточнял запросы покупателей на Авито и показывал примеры.",
+      "question": "Как подключается наш аккаунт и когда переписку забирает человек?",
+      "offer_url": "https://aibotmanager.ru/",
+      "contact": "Записаться на разбор",
+      "contact_url": "https://aibotmanager.ru/",
+      "entity_type": "ИП",
+      "entity": "ИП Мулюкова Екатерина Васильевна",
+      "inn": "430502324175",
+      "ogrn": "315860300010561",
+      "legal_sources": [
+        "https://aibotmanager.ru/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Woodart",
+          "url": "https://aibotmanager.ru/keys-woodart-ii-prodavec-avito/"
+        }
+      ],
+      "note": "Исполнитель из Тюмени. Авито здесь является каналом заказчика.",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C16",
+      "name": "Южная Софтверная Компания",
+      "geo": "case",
+      "city": "Проект в Новороссийске",
+      "kind": "build",
+      "topics": [
+        "vision"
+      ],
+      "offer": "В порту внедрено распознавание номеров вагонов и контейнеров с передачей в учёт. Указана система АРСИС.",
+      "question": "Доступна ли система сейчас и как меняется точность в темноте и при загрязнении?",
+      "offer_url": "https://usk-b2b.ru/projects/videokontrol-i-uchyet-transporta/nmtp-pao/",
+      "contact": "info@usk-software.ru",
+      "contact_url": "https://usk-b2b.ru/projects/videokontrol-i-uchyet-transporta/nmtp-pao/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Южная Софтверная Компания»",
+      "inn": "6164085607",
+      "ogrn": "1026103270225",
+      "legal_sources": [
+        "https://usk-b2b.ru/company/requisites/index.htm"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/3136395",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Новороссийский морской торговый порт",
+          "url": "https://usk-b2b.ru/projects/videokontrol-i-uchyet-transporta/nmtp-pao/"
+        }
+      ],
+      "note": "Пример промышленного распознавания. Современная поставка и используемый алгоритм требуют подтверждения.",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "C17",
+      "name": "МТС Бизнес",
+      "geo": "service",
+      "city": "Новороссийск и край",
+      "kind": "voice",
+      "topics": [
+        "phone"
+      ],
+      "offer": "Голосовой робот для входящих и исходящих звонков, обучения на материалах компании и записи клиентов.",
+      "question": "Какие расходы добавляют номер, минуты и интеграция с расписанием?",
+      "offer_url": "https://business.mts.ru/novorossiysk/golosovoj-robot",
+      "contact": "8 800 234-00-10",
+      "contact_url": "https://business.mts.ru/novorossiysk/golosovoj-robot",
+      "entity_type": "ЮЛ",
+      "entity": "ПАО «МТС»",
+      "inn": "7740000076",
+      "ogrn": "1027700149124",
+      "legal_sources": [
+        "https://nao.mts.ru/about/investoram-i-akcioneram/drugoe/rekviziti"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "Краснодарский край"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R01",
+      "name": "Yandex AI Studio",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "tool",
+      "topics": [
+        "knowledge"
+      ],
+      "offer": "Облачные инструменты для разработки помощника, который ищет ответы в материалах компании.",
+      "question": "Потребуется ли отдельная команда для настройки доступа и подключения к сайту?",
+      "offer_url": "https://aistudio.yandex.ru/",
+      "contact": "Связаться с нами",
+      "contact_url": "https://aistudio.yandex.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Яндекс.Облако»",
+      "inn": "7704458262",
+      "ogrn": "1187746678580",
+      "legal_sources": [
+        "https://yandex.ru/legal/cloud_partnership_procurement/ru/"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/11503286",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Облачная среда разработки. Отдельно выяснить, кто выполнит интеграцию.",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R02",
+      "name": "Сбер2В · Сбер Бизнес Софт",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "process"
+      ],
+      "offer": "Оценка готовности и внедрение ИИ-помощников для бизнес-процессов.",
+      "question": "Какое юрлицо группы заключит договор и что входит в первый этап?",
+      "offer_url": "https://sber2b.ru/competence/ai-competence",
+      "contact": "client@sber2b.ru",
+      "contact_url": "https://sber2b.ru/competence/ai-competence",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «СБЕР БИЗНЕС СОФТ»",
+      "inn": "7730269550",
+      "ogrn": "1217700484814",
+      "legal_sources": [
+        "https://sber2b.ru/competence/ai-competence"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Под брендом работает несколько юридических лиц. Указано одно из них.",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R03",
+      "name": "MWS AI",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "speech",
+        "process",
+        "knowledge"
+      ],
+      "offer": "Корпоративные помощники Cotype, платформа агентов и речевые технологии Audiogram.",
+      "question": "Где будут храниться разговоры и какие системы поддерживаются?",
+      "offer_url": "https://mts.ai/",
+      "contact": "sales@mts.ai",
+      "contact_url": "https://mts.ai/kejsy-vnedreniya-ii/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «МВС ИИ»",
+      "inn": "9725021438",
+      "ogrn": "1197746575146",
+      "legal_sources": [
+        "https://mts.ai/cookie-usage-policy/"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/11895195",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "ИИ-помощник МТС Банка",
+          "url": "https://mts.ai/keysy/mts-bank-zapustil-sobstvennogo-ii-pomoshhnika-na-baze-mws-ai-agents-platform/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R04",
+      "name": "Napoleon IT",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "forecast",
+        "vision"
+      ],
+      "offer": "Прогноз спроса и запасов, оптимизация цен и компьютерное зрение в торговле.",
+      "question": "Как будете сравнивать прогноз с действующим заказом с учётом акций?",
+      "offer_url": "https://napoleonit.ru/solutions/",
+      "contact": "info@napoleonit.ru",
+      "contact_url": "https://main.napoleonit.ru/accreditation",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «НАПОЛЕОН АЙТИ»",
+      "inn": "7734434413",
+      "ogrn": "1207700163330",
+      "legal_sources": [
+        "https://main.napoleonit.ru/accreditation"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Распознавание выкладки товаров в аптечной сети",
+          "url": "https://napoleonit.ru/cases/powerprice-merchandising-farm"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R05",
+      "name": "red_mad_robot",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy"
+      ],
+      "offer": "Консультации по внедрению ИИ и разработка цифровых продуктов с генеративными моделями.",
+      "question": "Что будет готово по окончании обследования и как выбрать один процесс?",
+      "offer_url": "https://redmadrobot.ai/",
+      "contact": "hello@redmadrobot.ai",
+      "contact_url": "https://redmadrobot.ai/contacts",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Рэдмэдробот МСК»",
+      "inn": "7703435262",
+      "ogrn": "5177746084632",
+      "legal_sources": [
+        "https://iot.redmadrobot.ru/project",
+        "https://aienter.ru/u/redmadrobot"
+      ],
+      "registry": "companies.rbc.ru",
+      "registry_url": "https://companies.rbc.ru/id/5177746084632-ooo-redmedrobot-msk/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Связь с направлением ИИ дополнительно сверена по карточке Aienter.",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R06",
+      "name": "КОРУС Консалтинг",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "docs",
+        "knowledge",
+        "process"
+      ],
+      "offer": "Разработка помощников для обработки документов и ответов сотрудникам.",
+      "question": "Какие права доступа учитываются при поиске и подготовке ответа?",
+      "offer_url": "https://korusconsulting.ru/services/ii-dlya-biznesa/ai-agenty/",
+      "contact": "Связаться с нами",
+      "contact_url": "https://korusconsulting.ru/services/ii-dlya-biznesa/ai-agenty/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Корус Консалтинг ГК»",
+      "inn": "7811090505",
+      "ogrn": "1037825022553",
+      "legal_sources": [
+        "https://wms.korusconsulting.ru/upload/consent_ad.pdf#page=1"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/2889670",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "В опубликованном документе группы используется более раннее наименование.",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R08",
+      "name": "Рексофт",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "process",
+        "strategy"
+      ],
+      "offer": "Корпоративная платформа «Рексофт ИИ Хаб» для внедрения генеративного ИИ.",
+      "question": "Для какого числа сотрудников подходит платформа и что оплачивается отдельно?",
+      "offer_url": "https://www.reksoft.com/solutions/reksoft-ai-hub/",
+      "contact": "info@reksoft.com",
+      "contact_url": "https://www.reksoft.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «РЕКСОФТ»",
+      "inn": "7802020639",
+      "ogrn": "1027801578628",
+      "legal_sources": [
+        "https://www.reksoft.com/wp-content/uploads/2026/02/instrukcziya-po-ustanovke-po-sob-amg.pdf#page=1"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R09",
+      "name": "Softline",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy",
+        "process"
+      ],
+      "offer": "Подбор ИИ-решений и внедрение под задачи предприятия.",
+      "question": "С каким процессом вы начнёте и как отделите стоимость лицензий от работ?",
+      "offer_url": "https://softline.ru/ii-page",
+      "contact": "info@softline.com",
+      "contact_url": "https://softline.ru/ii-page",
+      "entity_type": "ЮЛ",
+      "entity": "ПАО «СОФТЛАЙН»",
+      "inn": "7736227885",
+      "ogrn": "1027736009333",
+      "legal_sources": [
+        "https://softline.ru/ii-page"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R10",
+      "name": "GlowByte",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "forecast",
+        "reports"
+      ],
+      "offer": "Прогнозирование спроса и аналитика на корпоративных данных. Есть пример прогноза нагрузки на услуги.",
+      "question": "Достаточно ли нашей истории и какой простой прогноз используете для сравнения?",
+      "offer_url": "https://retail.glowbyteconsulting.com/",
+      "contact": "contact@glowbyteconsulting.com",
+      "contact_url": "https://glowbyteconsulting.com/contacts",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ГЛОУБАЙТ»",
+      "inn": "7703379427",
+      "ogrn": "1157746422240",
+      "legal_sources": [
+        "https://glowbyteconsulting.com/lemana-tech-sovmestno-s-glowbyte-vnedrila-ai"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Прогноз спроса на услуги «Лемана Тех»",
+          "url": "https://glowbyteconsulting.com/lemana-tech-sovmestno-s-glowbyte-vnedrila-ai"
+        }
+      ],
+      "note": "На сайте указано несколько юрлиц группы. Выбрано ООО «ГлоуБайт».",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R11",
+      "name": "ЛАНИТ · LANIT AI",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy",
+        "process"
+      ],
+      "offer": "Подготовка данных, разработка и внедрение моделей под задачу компании.",
+      "question": "Кто отвечает за данные, интеграцию и повторные проверки модели?",
+      "offer_url": "https://ai.lanit.ru/",
+      "contact": "ai@lanit.ru",
+      "contact_url": "https://ai.lanit.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ЛТ»",
+      "inn": "7717152779",
+      "ogrn": "1147748137844",
+      "legal_sources": [
+        "https://ai.lanit.ru/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Внутренняя поддержка в группе ЛАНИТ",
+          "url": "https://lanit.ru/press/archive/lanit-proekty-na-tret-uskorila-obrabotku-zaprosov-v-tekhpodderzhku-s-pomoshchyu-landev-ai"
+        }
+      ],
+      "note": "Указано юрлицо со страницы LANIT AI. Уточнить исполнителя конкретного проекта.",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R12",
+      "name": "НОРБИТ",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "knowledge",
+        "process"
+      ],
+      "offer": "Корпоративные помощники для поиска информации и автоматизации повторяющихся действий сотрудников.",
+      "question": "Какие вопросы можно закрыть только по утверждённым правилам?",
+      "offer_url": "https://www.norbit.ru/resheniya/iskusstvennyy-intellekt/bolshie-yazykovye-modeli/",
+      "contact": "info@norbit.ru",
+      "contact_url": "https://www.norbit.ru/resheniya/iskusstvennyy-intellekt/bolshie-yazykovye-modeli/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «НОРБИТ»",
+      "inn": "7702314674",
+      "ogrn": "1027700305490",
+      "legal_sources": [
+        "https://www.norbit.ru/rekvizity/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R13",
+      "name": "Навикон",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "process",
+        "training"
+      ],
+      "offer": "Внедрение ИИ-агентов поверх существующих систем и обучение пользователей.",
+      "question": "Какие операции доступны без замены наших систем?",
+      "offer_url": "https://www.navicons.com/ai/",
+      "contact": "info@navicons.com",
+      "contact_url": "https://www.navicons.com/ai/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «УК „Навикон“»",
+      "inn": "7813590373",
+      "ogrn": "1147847194000",
+      "legal_sources": [
+        "https://navicons.com/pdf/privacy-policy.pdf#page=1"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/7224267",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Указана управляющая компания группы. Сторону договора подтвердить отдельно.",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R14",
+      "name": "SimbirSoft",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "process",
+        "strategy"
+      ],
+      "offer": "Заказная разработка и внедрение решений на основе машинного обучения.",
+      "question": "Какая часть теста пройдёт на новых данных, которых разработчики ещё не видели?",
+      "offer_url": "https://www.simbirsoft.com/help/data/",
+      "contact": "request@simbirsoft.com",
+      "contact_url": "https://www.simbirsoft.com/help/data/",
+      "entity_type": "ЮЛ",
+      "entity": "АО «СИМБИРСОФТ»",
+      "inn": "7300044805",
+      "ogrn": "1257300005929",
+      "legal_sources": [
+        "https://www.simbirsoft.com/contacts/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R15",
+      "name": "KTS",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "knowledge",
+        "process"
+      ],
+      "offer": "Корпоративные помощники с поиском по материалам компании и разработка моделей.",
+      "question": "Можно ограничить доступ по отделам и вывести ссылку на первоисточник?",
+      "offer_url": "https://kts.tech/ai",
+      "contact": "hello@kts.tech",
+      "contact_url": "https://kts.tech/ai",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «СТУДИЯ КТС»",
+      "inn": "7733257480",
+      "ogrn": "5157746026280",
+      "legal_sources": [
+        "https://kts.tech/posts/legal-information"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R16",
+      "name": "Nord Clan · ML Sense",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Визуальный контроль качества, маркировки и подсчёт изделий на производстве.",
+      "question": "Какую камеру и сколько примеров брака нужно для испытания?",
+      "offer_url": "https://mlsense.nordclan.com/",
+      "contact": "welcome@nordclan.com",
+      "contact_url": "https://mlsense.nordclan.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «НОРД КЛАН»",
+      "inn": "7325165872",
+      "ogrn": "1197325010211",
+      "legal_sources": [
+        "https://mlsense.nordclan.com/contacts/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R17",
+      "name": "AGIMA",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "knowledge",
+        "strategy"
+      ],
+      "offer": "Защищённые решения с ИИ и работа с накопленными знаниями компании.",
+      "question": "Можно показать раздельные права доступа на одном комплекте инструкций?",
+      "offer_url": "https://www.agima.ru/",
+      "contact": "info@agima.ru",
+      "contact_url": "https://www.agima.ru/contacts/",
+      "entity_type": "ЮЛ",
+      "entity": "АО «АГИМА ИНТЕРАКТИВ»",
+      "inn": "9707055441",
+      "ogrn": "1267700028573",
+      "legal_sources": [
+        "https://www.agima.ru/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R18",
+      "name": "AWG · AiWG",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "content",
+        "vision",
+        "forecast"
+      ],
+      "offer": "Решения для электронной торговли, создания контента, контроля выкладки и прогноза спроса.",
+      "question": "Есть внедрение на похожем ассортименте и как оценивают долю ошибок?",
+      "offer_url": "https://www.awg.ru/aiawg/",
+      "contact": "info@awg.ru",
+      "contact_url": "https://www.awg.ru/contacts/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «АВГ»",
+      "inn": "7730221809",
+      "ogrn": "5167746386165",
+      "legal_sources": [
+        "https://www.awg.ru/contacts/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R19",
+      "name": "Neoflex",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy",
+        "process"
+      ],
+      "offer": "AI Ready для выбора задач, оценки потенциала и проектирования ИИ-агентов.",
+      "question": "Включён ли в обследование рабочий пример и кто оценит эффект?",
+      "offer_url": "https://neoflex.ru/services/ai-ready",
+      "contact": "info@neoflex.ru",
+      "contact_url": "https://neoflex.ru/services/ai-ready",
+      "entity_type": "ЮЛ",
+      "entity": "АО «НЕОФЛЕКС КОНСАЛТИНГ»",
+      "inn": "7701839238",
+      "ogrn": "1097746303050",
+      "legal_sources": [
+        "https://neoflex.ru/services/ai-ready"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R20",
+      "name": "EORA",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "knowledge",
+        "chat",
+        "training"
+      ],
+      "offer": "Поиск по документам, помощники для поддержки и обучение сотрудников.",
+      "question": "Что произойдёт при отсутствии ответа и можно ли проверить его источник?",
+      "offer_url": "https://eora.ru/",
+      "contact": "hello@eora.ru",
+      "contact_url": "https://eora.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ЗЕН СОЛЮШНС»",
+      "inn": "7733888439",
+      "ogrn": "1147746825050",
+      "legal_sources": [
+        "https://eora.ru/privacy"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Поиск похожих товаров по фотографии для KazanExpress",
+          "url": "https://eora.ru/cases/poisk-po-foto/kazanexpress-uluchshennaya-sistema-poiska-po-foto"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R21",
+      "name": "Just AI",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "phone",
+        "chat",
+        "knowledge"
+      ],
+      "offer": "Голосовые и текстовые помощники для контакт-центров и сотрудников.",
+      "question": "Можно передать разговор оператору вместе с уже собранными данными?",
+      "offer_url": "https://just-ai.com/",
+      "contact": "Оставить заявку",
+      "contact_url": "https://just-ai.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Маинд Крафт»",
+      "inn": "7813286694",
+      "ogrn": "1177847289290",
+      "legal_sources": [
+        "https://just-ai.com/docs/pd/agreement.pdf#page=1"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1177847289290/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Голосовой робот страховщика «Кардиф»",
+          "url": "https://just-ai.com/success-stories/cardif/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R22",
+      "name": "Naumen",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "phone",
+        "chat"
+      ],
+      "offer": "Naumen Erudite для создания голосовых роботов и чат-ботов.",
+      "question": "Кто настроит диалоги для нашего контакт-центра и сколько стоит сопровождение?",
+      "offer_url": "https://www.naumen.ru/",
+      "contact": "sales@naumen.ru",
+      "contact_url": "https://www.naumen.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "АО «Наумен»",
+      "inn": "6671111140",
+      "ogrn": "1026605241607",
+      "legal_sources": [
+        "https://www.naumen.ru/company/it-accreditation/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1026605241607/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Поддержка пассажиров московского транспорта",
+          "url": "https://www.naumen.ru/products/phone/clients/3791/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R23",
+      "name": "Центр речевых технологий",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "phone",
+        "speech"
+      ],
+      "offer": "VoiceNavigator для голосового меню с распознаванием и синтезом речи.",
+      "question": "Какие телефонные платформы поддерживаются и как тестируют ошибки распознавания?",
+      "offer_url": "https://www.speechpro.ru/product/sistemy-upravleniya-kachestvom-i-avtomatizatsii/voicenavigator/specification",
+      "contact": "stc-spb@speechpro.com",
+      "contact_url": "https://www.speechpro.ru/contacts",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ЦРТ»",
+      "inn": "7805093681",
+      "ogrn": "1027810243295",
+      "legal_sources": [
+        "https://www.speechpro.ru/upload/productspecificationdocument/file/%D0%97%D0%B0%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5__719_%D0%9E%D0%9E%D0%9E_%D0%A6%D0%B5%D0%BD%D1%82%D1%80_%D0%A0%D0%B5%D1%87%D0%B5%D0%B2%D1%8B%D1%85_%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B9_6328.pdf#page=1"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Речевая аналитика в билайне",
+          "url": "https://www.speechpro.ru/media/news/bilajn-uluchshaet-servisy-obsluzhivaniya-klientov-s-pomoshyu-rechevoj-analitiki-gruppy-crt"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R24",
+      "name": "BSS",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "speech",
+        "phone"
+      ],
+      "offer": "Речевая аналитика и автоматизация обслуживания в контакт-центре.",
+      "question": "Можно увидеть примеры ошибочной оценки звонка и её исправления?",
+      "offer_url": "https://bssys.com/",
+      "contact": "Оставить заявку",
+      "contact_url": "https://bssys.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «БСС»",
+      "inn": "7726587769",
+      "ogrn": "1087746170181",
+      "legal_sources": [
+        "https://bssys.com/it/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Помощник контакт-центра «Петровича» вместе с К2Тех",
+          "url": "https://bssys.com/about/press-center/newsc/std-petrovich-uskoril-obsluzhivanie-v-kontakt-tsentre-v-1-7-raza-s-pomoshchyu-ii/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R25",
+      "name": "Neuro.net",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "voice",
+      "topics": [
+        "phone"
+      ],
+      "offer": "Nebo для ответа на звонки и исходящих разговоров по сценарию.",
+      "question": "Сколько стоят минуты, перевод оператору и изменение сценария?",
+      "offer_url": "https://neuro.net/ru/nebo/",
+      "contact": "info@neuro.net",
+      "contact_url": "https://neuro.net/ru/nebo/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «НЕЙРОСЕТЬ»",
+      "inn": "9703142340",
+      "ogrn": "1237700290519",
+      "legal_sources": [
+        "https://neuro.net/ru/nebo/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R26",
+      "name": "Cleverbots",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "phone",
+        "knowledge"
+      ],
+      "offer": "Голосовые и текстовые боты, корпоративные помощники с развёртыванием в компании.",
+      "question": "Что потребуется для размещения внутри компании?",
+      "offer_url": "https://cleverbots.ru/",
+      "contact": "info@cleverbots.ru",
+      "contact_url": "https://cleverbots.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «УМНЫЕ ТЕХНОЛОГИЧЕСКИЕ РЕШЕНИЯ»",
+      "inn": "7743218955",
+      "ogrn": "1177746707049",
+      "legal_sources": [
+        "https://cleverbots.ru/contact/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R27",
+      "name": "TWIN",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "phone",
+        "chat"
+      ],
+      "offer": "Агенты для телефонных звонков и диалогов в нескольких каналах.",
+      "question": "Как менеджер увидит переписку и итоги звонка одного клиента?",
+      "offer_url": "https://twin24.ai/",
+      "contact": "Заказать демонстрацию",
+      "contact_url": "https://twin24.ai/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Уралинновация»",
+      "inn": "6670442252",
+      "ogrn": "1169658110324",
+      "legal_sources": [
+        "https://twin24.ai/company/"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/10647294",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R28",
+      "name": "Tomoru",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "voice",
+      "topics": [
+        "phone"
+      ],
+      "offer": "Разговорные роботы для телефонного обслуживания клиентов.",
+      "question": "Можно проверить сценарий на сложных ответах клиентов до подключения?",
+      "offer_url": "https://tomoru.ru/",
+      "contact": "hello@tomoru.ru",
+      "contact_url": "https://tomoru.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Томору»",
+      "inn": "2543144866",
+      "ogrn": "1192536035746",
+      "legal_sources": [
+        "https://tomoru.ru/license"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/11940452",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R29",
+      "name": "Voximplant",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "tool",
+      "topics": [
+        "phone"
+      ],
+      "offer": "Инструменты для разработки голосовых ИИ-сервисов и подключения телефонии.",
+      "question": "Кто будет программировать сценарий и поддерживать телефонию?",
+      "offer_url": "https://voximplant.ru/",
+      "contact": "sales@voximplant.com",
+      "contact_url": "https://voximplant.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Фастком»",
+      "inn": "7702764401",
+      "ogrn": "1117746465440",
+      "legal_sources": [
+        "https://voximplant.ru/contacts"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1117746465440/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R30",
+      "name": "CraftTalk",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "chat",
+        "knowledge"
+      ],
+      "offer": "Чат-боты и единое рабочее место поддержки с базой знаний.",
+      "question": "Можно посмотреть передачу диалога от бота к оператору без потери истории?",
+      "offer_url": "https://crafttalk.ru/",
+      "contact": "info@crafttalk.ru",
+      "contact_url": "https://crafttalk.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «КРАФТ-ТОЛК»",
+      "inn": "7728371814",
+      "ogrn": "1177746544601",
+      "legal_sources": [
+        "https://crafttalk.ru/about"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Чат-бот для страховой компании «Согласие»",
+          "url": "https://crafttalk.ru/cases/soglasie-chatbot"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R31",
+      "name": "3iTech",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "speech",
+        "process"
+      ],
+      "offer": "Речевая аналитика, распознавание разговоров и конструктор ИИ-агентов.",
+      "question": "Какая доля найденных нарушений подтверждается контролёром?",
+      "offer_url": "https://3itech.ru/",
+      "contact": "info@3itech.ru",
+      "contact_url": "https://3itech.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ДСС ЛАБ»",
+      "inn": "7716554066",
+      "ogrn": "1067746831855",
+      "legal_sources": [
+        "https://3itech.ru/contacts"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R32",
+      "name": "Content AI",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "docs",
+        "knowledge"
+      ],
+      "offer": "Распознавание и извлечение данных из документов, поиск по корпоративным материалам.",
+      "question": "Как отмечаются суммы, в которых система сомневается?",
+      "offer_url": "https://contentai.ru/",
+      "contact": "office@contentai.ru",
+      "contact_url": "https://contentai.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Контент ИИ»",
+      "inn": "9715416652",
+      "ogrn": "1227700186174",
+      "legal_sources": [
+        "https://contentai.ru/kontakty",
+        "https://reestr.registration.group/po/20814-contentreader-server/"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/1227700186174",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Работа с закупочными документами ТЭК-Торг",
+          "url": "https://contentai.ru/istorii-uspeha/tek-torg"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R33",
+      "name": "Smart Engines",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "tool",
+      "topics": [
+        "docs"
+      ],
+      "offer": "Программные компоненты для чтения документов и извлечения полей из изображений.",
+      "question": "Какие типы наших бланков поддерживаются и кто интегрирует распознавание?",
+      "offer_url": "https://smartengines.ru/",
+      "contact": "sales@smartengines.ru",
+      "contact_url": "https://smartengines.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «СМАРТ ЭНДЖИНС СЕРВИС»",
+      "inn": "7728328449",
+      "ogrn": "1167746085297",
+      "legal_sources": [
+        "https://smartengines.ru/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Обработка документов в РСХБ Лизинг",
+          "url": "https://smartengines.ru/cases/lizingovyj-konvejer-bez-oblakov-kak-rshb-lizing-avtomatiziroval-obrabotku-dokumentov-s-pomoshhyu-lokalnogo-ii-smart-engines/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json",
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R34",
+      "name": "VisionLabs",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Распознавание объектов на изображениях и видео для корпоративных систем.",
+      "question": "Как проверить качество на реальном освещении и обойтись без идентификации людей?",
+      "offer_url": "https://visionlabs.ru/",
+      "contact": "sales@visionlabs.ru",
+      "contact_url": "https://visionlabs.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ВижнЛабс»",
+      "inn": "7701954054",
+      "ogrn": "1127746276470",
+      "legal_sources": [
+        "https://visionlabs.ru/docs/cookie_policy.pdf#page=1"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1127746276470/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R35",
+      "name": "NtechLab",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Машинное зрение для производственных площадок и анализа транспорта.",
+      "question": "Какие условия съёмки обязательны и как считать ложные срабатывания?",
+      "offer_url": "https://ntechlab.com/",
+      "contact": "info@ntechlab.com",
+      "contact_url": "https://ntechlab.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «НТех Лаб»",
+      "inn": "7710499161",
+      "ogrn": "1157746622109",
+      "legal_sources": [
+        "https://ntechlab.ru/privacy-policy",
+        "https://ntechlab.ru/wp-content/uploads/sites/3/2022/08/privacy_policy_ru.pdf#page=6"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/7784616",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "Продукт и электронная почта на международной версии сайта. Для договора уточнить российское юрлицо.",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R36",
+      "name": "DSSL · TRASSIR",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Модуль Neuro Counter для подсчёта посетителей и объектов по видео.",
+      "question": "Какая точность получается в час пик и на наших камерах?",
+      "offer_url": "https://trassir.ru/products/programmnoe_obespechenie_trassir/trassir_videoanalitika/trassir_neuro_counter/",
+      "contact": "in@trassir.ru",
+      "contact_url": "https://trassir.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ДССЛ»",
+      "inn": "7709423841",
+      "ogrn": "1037709044460",
+      "legal_sources": [
+        "https://trassir.ru/about/"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/2917866",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R37",
+      "name": "Macroscop",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Подсчёт посетителей, контроль полок и распознавание автомобильных номеров.",
+      "question": "Какой модуль подходит для задачи и кто установит его в нашем городе?",
+      "offer_url": "https://macroscop.com/",
+      "contact": "sale@macroscop.com",
+      "contact_url": "https://macroscop.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Сателлит»",
+      "inn": "5902851746",
+      "ogrn": "1085902012800",
+      "legal_sources": [
+        "https://macroscop.com/kontakty"
+      ],
+      "registry": "companies.rbc.ru",
+      "registry_url": "https://companies.rbc.ru/id/1085902012800-ooo-satellit-innovatsiya/?from=amp_company_detail",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R38",
+      "name": "Tevian",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "vision",
+        "docs"
+      ],
+      "offer": "Распознавание объектов и событий, чтение и проверка документов.",
+      "question": "Какие именно события и виды документов уже поддерживаются?",
+      "offer_url": "https://tevian.ai/",
+      "contact": "info@tevian.ai",
+      "contact_url": "https://tevian.ai/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Технологии Видеоанализа»",
+      "inn": "7729647374",
+      "ogrn": "1107746005751",
+      "legal_sources": [
+        "https://tevian.ai/terms"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/3180871",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R39",
+      "name": "ITV Group",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Обучение моделей для адаптации видеоаналитики под нестандартную задачу.",
+      "question": "Сколько записей с нужным событием потребуется для обучения и теста?",
+      "offer_url": "https://www.itv.ru/produkty/videoanalitika-i-audioanalitika/obuchenie-neyrosetey",
+      "contact": "Связаться с нами",
+      "contact_url": "https://www.itv.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Ай Ти Ви Групп»",
+      "inn": "7717502208",
+      "ogrn": "1037789064081",
+      "legal_sources": [
+        "https://reestr.registration.group/po/488-intellekt-intellect/"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/1750972",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт с динамической загрузкой и содержание из веб-поиска",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R40",
+      "name": "NVI Solutions",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "vision"
+      ],
+      "offer": "Поиск событий на производственных площадках по видеопотоку.",
+      "question": "Как отличить нужное событие от похожего и кто проверит результат?",
+      "offer_url": "https://www.nvi-solutions.com/",
+      "contact": "info@nvi-solutions.com",
+      "contact_url": "https://www.nvi-solutions.com/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Нвиай Солюшенс»",
+      "inn": "9731001888",
+      "ogrn": "1187746473320",
+      "legal_sources": [
+        "https://www.nvi-solutions.com/contacts"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/11437945",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R41",
+      "name": "Cognitive Pilot",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "agro"
+      ],
+      "offer": "Системы помощи вождению сельхозтехники, автопилоты для комбайнов и тракторов.",
+      "question": "Как проверить совместимость техники и провести выездной тест в крае?",
+      "offer_url": "https://cognitivepilot.com/",
+      "contact": "info@cognitivepilot.com",
+      "contact_url": "https://cognitivepilot.com/contacts/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Когнитив Роботикс»",
+      "inn": "9718131366",
+      "ogrn": "1197746164505",
+      "legal_sources": [
+        "https://cognitivepilot.com/about-company/privacy-policy/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1197746164505/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R42",
+      "name": "GreenData",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "process"
+      ],
+      "offer": "Платформа для автоматизации процессов с ИИ и настройкой бизнес-приложений.",
+      "question": "Покажете один маршрут от входящего обращения до решения сотрудника?",
+      "offer_url": "https://greendata.ru/",
+      "contact": "info@greendata.ru",
+      "contact_url": "https://greendata.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Гриндата»",
+      "inn": "5906855741",
+      "ogrn": "1145958041900",
+      "legal_sources": [
+        "https://greendata.ru/requisites/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1145958041900/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R43",
+      "name": "Siberian.pro",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "knowledge",
+        "process"
+      ],
+      "offer": "Поиск по материалам компании и разработка ИИ-решений для бухгалтерии и юристов.",
+      "question": "Покажете проверку ответа по действующей версии документа?",
+      "offer_url": "https://siberian.pro/",
+      "contact": "sales@siberian.pro",
+      "contact_url": "https://siberian.pro/it-deyatelnost/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «СИБЕРИАН.ПРО»",
+      "inn": "5408007435",
+      "ogrn": "1155476134186",
+      "legal_sources": [
+        "https://siberian.pro/it-deyatelnost/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R44",
+      "name": "DIS Group",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "reports"
+      ],
+      "offer": "Хранилище данных «Селена» с ИИ-помощником для работы с данными.",
+      "question": "Какие источники подключаются и можно ли проверить расчёт по исходной таблице?",
+      "offer_url": "https://dis-group.ru/products/selena/",
+      "contact": "info@dis-group.ru",
+      "contact_url": "https://dis-group.ru/products/selena/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ДАТА ИНТЕГРЕЙШН СОФТВЕР»",
+      "inn": "7713555858",
+      "ogrn": "1057747068642",
+      "legal_sources": [
+        "https://dis-group.ru/about-us/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R45",
+      "name": "Primo RPA",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "process"
+      ],
+      "offer": "Программные роботы и Primo AI Server для повторяющихся действий в системах.",
+      "question": "Какие шаги выполняются по правилам и как сотрудник отменит ошибочную операцию?",
+      "offer_url": "https://primo-rpa.ru/",
+      "contact": "info@primo-rpa.ru",
+      "contact_url": "https://primo-rpa.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Примо РПА»",
+      "inn": "9715426731",
+      "ogrn": "1227700545588",
+      "legal_sources": [
+        "https://primo-rpa.ru/confident"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/1227700545588",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R46",
+      "name": "PIX Robotics",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "process"
+      ],
+      "offer": "PIX IPA и PIX Оператор для выполнения бизнес-операций с помощью роботов и ИИ-агентов.",
+      "question": "Кто проверяет изменения в учётной системе до их записи?",
+      "offer_url": "https://pix.ru/",
+      "contact": "info@pix.ru",
+      "contact_url": "https://pix.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ПИКС РОБОТИКС»",
+      "inn": "9731050726",
+      "ogrn": "1197746528715",
+      "legal_sources": [
+        "https://pix.ru/events/vebinary/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R48",
+      "name": "К-Скай · Webiomed",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "health"
+      ],
+      "offer": "Прогнозная аналитика медицинских данных для профильных организаций.",
+      "question": "С какими медицинскими системами есть интеграция и как организована проверка специалистом?",
+      "offer_url": "https://webiomed.ru/",
+      "contact": "sales@webiomed.ru",
+      "contact_url": "https://webiomed.ru/kontakti/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «К-Скай»",
+      "inn": "9731049287",
+      "ogrn": "1197746481360",
+      "legal_sources": [
+        "https://webiomed.ru/kontakti/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1197746481360/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R49",
+      "name": "Celsus",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "health"
+      ],
+      "offer": "Анализ медицинских изображений для организаций здравоохранения.",
+      "question": "Какие виды исследований и форматы поддерживаются в нашей системе?",
+      "offer_url": "https://celsus.ai/",
+      "contact": "celsus@celsus.ai",
+      "contact_url": "https://celsus.ai/en/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «МЕДИЦИНСКИЕ СКРИНИНГ СИСТЕМЫ»",
+      "inn": "4027136373",
+      "ogrn": "1184027003940",
+      "legal_sources": [
+        "https://celsus.ai/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R50",
+      "name": "Платформа Третье Мнение",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "health"
+      ],
+      "offer": "Обработка медицинских изображений и видеомониторинг пациентов.",
+      "question": "Какие модули доступны для конкретной клиники и что должен проверить врач?",
+      "offer_url": "https://thirdopinion.ai/",
+      "contact": "ask@3opinion.ai",
+      "contact_url": "https://thirdopinion.ai/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ПТМ»",
+      "inn": "7714420229",
+      "ogrn": "5177746328106",
+      "legal_sources": [
+        "https://thirdopinion.ai/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [],
+      "note": "",
+      "origins": [
+        "ai-companies-russia-50.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R51",
+      "name": "Epoch8",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "vision",
+        "chat"
+      ],
+      "offer": "Разработка систем машинного зрения и диалоговых помощников.",
+      "question": "Как протестировать модель на товарах, которые не использовали в обучении?",
+      "offer_url": "https://epoch8.ru/",
+      "contact": "Оставить заявку",
+      "contact_url": "https://epoch8.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Эпоха Восемь»",
+      "inn": "7743447874",
+      "ogrn": "1247700318898",
+      "legal_sources": [
+        "https://epoch8.ru/"
+      ],
+      "registry": "ruinn.ru",
+      "registry_url": "https://ruinn.ru/company/7743447874-ooo-epokha-vosem",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Определение товаров в видео",
+          "url": "https://epoch8.ru/keysy/kompyuternoe-zrenie/tpost/9et4reby51-opredelenie-tovarov-v-videorolike-dlya-s"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R52",
+      "name": "Наносемантика",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "chat",
+        "phone"
+      ],
+      "offer": "Разработка виртуальных консультантов, чат-ботов и голосовых решений.",
+      "question": "На каких вопросах клиента подключается оператор и в каком канале?",
+      "offer_url": "https://nanosemantics.ai/",
+      "contact": "hello@nanosemantics.ai",
+      "contact_url": "https://nanosemantics.ai/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «ЛАБОРАТОРИЯ НАНОСЕМАНТИКА»",
+      "inn": "7703761097",
+      "ogrn": "1127746015517",
+      "legal_sources": [
+        "https://nanosemantics.ai/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Виртуальный консультант ЛЭТУАЛЬ",
+          "url": "https://nanosemantics.ai/customers/100"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R53",
+      "name": "Инфосистемы Джет",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy",
+        "process"
+      ],
+      "offer": "Аудит и внедрение машинного обучения в действующие системы предприятия.",
+      "question": "Какие данные нужны для сравнения с текущим способом работы?",
+      "offer_url": "https://jet.su/services/mashinnoe-obuchenie-i-iskusstvennyy-intellekt/",
+      "contact": "info@jet.su",
+      "contact_url": "https://ngfw.jet.su/requisites/",
+      "entity_type": "ЮЛ",
+      "entity": "АО «ИНФОСИСТЕМЫ ДЖЕТ»",
+      "inn": "7729058675",
+      "ogrn": "1027700121195",
+      "legal_sources": [
+        "https://ngfw.jet.su/requisites/"
+      ],
+      "registry": "ФНС",
+      "registry_url": "https://egrul.nalog.ru/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Товарные рекомендации для аптечной сети",
+          "url": "https://jet.su/projects/vnedrenie-ml-algoritma-dlya-tovarnykh-rekomendatsiy/"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "запись ФНС без даты прекращения",
+        "service": "веб-публикация поставщика, просмотр через поиск",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R55",
+      "name": "AXENIX",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy",
+        "training"
+      ],
+      "offer": "Выбор задач для генеративного ИИ, внедрение моделей и развитие навыков команды.",
+      "question": "Что команда сможет делать самостоятельно после пилота?",
+      "offer_url": "https://axenix.pro/generative-ai",
+      "contact": "info-russia@axenix.pro",
+      "contact_url": "https://axenix.pro/generative-ai",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «АксТим»",
+      "inn": "7705476338",
+      "ogrn": "1027705028405",
+      "legal_sources": [
+        "https://axenix.pro/rekvizity"
+      ],
+      "registry": "rusprofile.ru",
+      "registry_url": "https://www.rusprofile.ru/id/2238335",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Обучение команды АГРОЭКО работе с ИИ",
+          "url": "https://axenix.pro/news/agrojeko-povysil-kompetencii-sotrudnikov-v-oblasti-ii-s-pomoshhju-komandy-axenix"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R56",
+      "name": "Retail Rocket",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "platform",
+      "topics": [
+        "retail"
+      ],
+      "offer": "Персональные товарные рекомендации и коммуникации с покупателями.",
+      "question": "Как отделить эффект рекомендаций от скидки и сезонности?",
+      "offer_url": "https://retailrocket.ru/",
+      "contact": "hello@retailrocket.io",
+      "contact_url": "https://retailrocket.ru/",
+      "entity_type": "ЮЛ",
+      "entity": "ООО «Ритейл Рокет»",
+      "inn": "7705549272",
+      "ogrn": "1137746805052",
+      "legal_sources": [
+        "https://retailrocket.ru/contacts"
+      ],
+      "registry": "check.tochka.com",
+      "registry_url": "https://check.tochka.com/company/1137746805052/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Рекомендации товаров для «Гуд Мебель»",
+          "url": "https://retailrocket.ru/cases/good-mebel-personalization"
+        }
+      ],
+      "note": "",
+      "origins": [
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    },
+    {
+      "id": "R57",
+      "name": "К2Тех",
+      "geo": "russia",
+      "city": "Россия",
+      "kind": "build",
+      "topics": [
+        "strategy",
+        "process"
+      ],
+      "offer": "Интеграция ИИ в процессы и инфраструктуру предприятия. Есть пример автоматизации контакт-центра с BSS.",
+      "question": "Кто из партнёров отвечает за подключение, обучение и поддержку?",
+      "offer_url": "https://k2.tech/",
+      "contact": "info@k2.tech",
+      "contact_url": "https://k2.tech/contact/",
+      "entity_type": "ЮЛ",
+      "entity": "АО «К2 Интеграция»",
+      "inn": "7701829110",
+      "ogrn": "1097746072797",
+      "legal_sources": [
+        "https://k2int.ru/profile/",
+        "https://habr.com/ru/companies/k2tech/profile/"
+      ],
+      "registry": "tbank.ru",
+      "registry_url": "https://www.tbank.ru/business/contractor/legal/1097746072797/",
+      "checked_on": "2026-12-12",
+      "examples": [
+        {
+          "title": "Помощник контакт-центра «Петровича» вместе с BSS",
+          "url": "https://www.cnews.ru/news/line/2026-10-08_k2teh_i_bss_pomogli_std_petrovich"
+        }
+      ],
+      "note": "К2Тех объединяет несколько компаний. Проверено АО «К2 Интеграция».",
+      "origins": [
+        "ai_company_catalog_ru_20.json"
+      ],
+      "verification": {
+        "registration": "действующая организация по открытой карточке",
+        "service": "сайт поставщика",
+        "contact": "опубликован на сайте",
+        "response_confirmed": false,
+        "order_acceptance_confirmed": false
+      }
+    }
+  ],
+  "pricing": [
+    {
+      "company": "C01",
+      "item": "Пакет 2 000 минут",
+      "price": "14 990 ₽",
+      "duration": "Действует 3 месяца",
+      "type": "Пакет минут",
+      "check": "На том же сайте есть оговорка об индивидуальной цене. Настройку и доступность тарифа подтвердить.",
+      "url": "https://www.it-spectrum.tech/",
+      "id": "T01",
+      "name": "Айти Спектр"
+    },
+    {
+      "company": "C01",
+      "item": "Пакет 7 700 минут",
+      "price": "35 990 ₽",
+      "duration": "Действует 12 месяцев",
+      "type": "Пакет минут",
+      "check": "Уточнить стоимость сценария, интеграции и превышения лимита.",
+      "url": "https://www.it-spectrum.tech/",
+      "id": "T02",
+      "name": "Айти Спектр"
+    },
+    {
+      "company": "C06",
+      "item": "Обследование задачи",
+      "price": "от 80 000 ₽",
+      "duration": "5 дней",
+      "type": "Анализ",
+      "check": "Согласовать, что войдёт в отчёт, и его дальнейшее использование.",
+      "url": "https://bd-integra.ru/ai-agenty-novorossiysk/",
+      "id": "T03",
+      "name": "BD Integra"
+    },
+    {
+      "company": "C06",
+      "item": "Пилот с CRM",
+      "price": "200–400 тыс. ₽",
+      "duration": "4 недели",
+      "type": "Пилот",
+      "check": "Уточнить включённые доработки и пределы теста.",
+      "url": "https://bd-integra.ru/ai-agenty-novorossiysk/",
+      "id": "T04",
+      "name": "BD Integra"
+    },
+    {
+      "company": "C06",
+      "item": "Полное внедрение",
+      "price": "от 500 000 ₽",
+      "duration": "2–3 месяца",
+      "type": "Запуск",
+      "check": "Уточнить, как учтены суммы предыдущих этапов.",
+      "url": "https://bd-integra.ru/ai-agenty-novorossiysk/",
+      "id": "T05",
+      "name": "BD Integra"
+    },
+    {
+      "company": "C07",
+      "item": "Ассистент в одном канале",
+      "price": "от 100 000 ₽",
+      "duration": "от 3 недель",
+      "type": "Один канал",
+      "check": "Отдельный вариант входа. Уточнить границы поставки.",
+      "url": "https://www.shark-dev.com/uslugi/ai-agenty/",
+      "id": "T06",
+      "name": "SHARK DEV"
+    },
+    {
+      "company": "C07",
+      "item": "Агенты и ассистенты",
+      "price": "от 150 000 ₽",
+      "duration": "прототип от 3 недель",
+      "type": "Работа по проекту",
+      "check": "Проверить действия в других системах.",
+      "url": "https://www.shark-dev.com/uslugi/",
+      "id": "T07",
+      "name": "SHARK DEV"
+    },
+    {
+      "company": "C07",
+      "item": "Обработка документов",
+      "price": "от 130 000 ₽",
+      "duration": "прототип от 3 недель",
+      "type": "Работа по проекту",
+      "check": "Какие формы, сколько полей и как проверять спорные значения.",
+      "url": "https://www.shark-dev.com/uslugi/",
+      "id": "T08",
+      "name": "SHARK DEV"
+    },
+    {
+      "company": "C07",
+      "item": "Поиск по документам",
+      "price": "от 140 000 ₽",
+      "duration": "прототип от 3 недель",
+      "type": "Работа по проекту",
+      "check": "Спросить про разграничение доступа и обновление документов.",
+      "url": "https://www.shark-dev.com/uslugi/",
+      "id": "T09",
+      "name": "SHARK DEV"
+    },
+    {
+      "company": "C07",
+      "item": "Интеграции с 1С и CRM",
+      "price": "от 220 000 ₽",
+      "duration": "прототип от 4 недель",
+      "type": "Работа по проекту",
+      "check": "Сопоставить конфигурацию, объекты и обмен в обе стороны.",
+      "url": "https://www.shark-dev.com/uslugi/",
+      "id": "T10",
+      "name": "SHARK DEV"
+    },
+    {
+      "company": "C07",
+      "item": "Поддержка",
+      "price": "от 25 000 ₽/мес.",
+      "duration": "Пакеты 10, 20, 40 часов",
+      "type": "Сопровождение",
+      "check": "Отдельная услуга. Уточнить часы и скорость реакции.",
+      "url": "https://www.shark-dev.com/uslugi/",
+      "id": "T11",
+      "name": "SHARK DEV"
+    },
+    {
+      "company": "C08",
+      "item": "Бот",
+      "price": "от 50 000 ₽",
+      "duration": "5 дней",
+      "type": "Пакет работ",
+      "check": "Уточнить включение ИИ и доработок.",
+      "url": "https://clyovo.ru/o-studii",
+      "id": "T12",
+      "name": "Clyovo AI"
+    },
+    {
+      "company": "C08",
+      "item": "Автоматизация процесса",
+      "price": "от 80 000 ₽",
+      "duration": "Уточнить",
+      "type": "Пакет работ",
+      "check": "Одна операция или цепочка. Запросить схему.",
+      "url": "https://clyovo.ru/o-studii",
+      "id": "T13",
+      "name": "Clyovo AI"
+    },
+    {
+      "company": "C08",
+      "item": "ИИ-агент",
+      "price": "от 150 000 ₽",
+      "duration": "Уточнить",
+      "type": "Пакет работ",
+      "check": "Уточнить набор действий, каналов и поддержки.",
+      "url": "https://clyovo.ru/o-studii",
+      "id": "T14",
+      "name": "Clyovo AI"
+    },
+    {
+      "company": "C08",
+      "item": "10 карточек товаров",
+      "price": "от 30 000 ₽",
+      "duration": "Уточнить",
+      "type": "Контент",
+      "check": "Разовая работа по материалам.",
+      "url": "https://clyovo.ru/o-studii",
+      "id": "T15",
+      "name": "Clyovo AI"
+    },
+    {
+      "company": "C14",
+      "item": "Один ИИ-ассистент",
+      "price": "от 10 000 ₽/мес.",
+      "duration": "Пробный срок 15 дней",
+      "type": "Подписка",
+      "check": "Базовая цена сервиса. Проверить тариф для отеля.",
+      "url": "https://aiso.team/pricing",
+      "id": "T17",
+      "name": "aiso"
+    },
+    {
+      "company": "C15",
+      "id": "T18",
+      "item": "Контент",
+      "price": "от 50 000 ₽",
+      "duration": "Уточнить",
+      "type": "Внедрение",
+      "check": "Запросить состав работ. Это стартовая цена пакета. Срок гарантии не равен сроку разработки.",
+      "url": "https://aibotmanager.ru/",
+      "name": "AiBotManager"
+    },
+    {
+      "company": "C15",
+      "id": "T19",
+      "item": "Маркетинг",
+      "price": "от 150 000 ₽",
+      "duration": "Уточнить",
+      "type": "Внедрение",
+      "check": "Запросить состав работ. Это стартовая цена пакета. Срок гарантии не равен сроку разработки.",
+      "url": "https://aibotmanager.ru/",
+      "name": "AiBotManager"
+    },
+    {
+      "company": "C15",
+      "id": "T20",
+      "item": "Продажи",
+      "price": "от 350 000 ₽",
+      "duration": "Уточнить",
+      "type": "Внедрение",
+      "check": "Запросить состав работ. Это стартовая цена пакета. Срок гарантии не равен сроку разработки.",
+      "url": "https://aibotmanager.ru/",
+      "name": "AiBotManager"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Заявки на Авито",
+      "question": "Когда вы теряете заказ — до первого ответа или после расчёта цены?",
+      "first_step": "Выписать типовые вопросы, согласовать ответ и расписание дежурств.",
+      "ai_trial": "Уточнение параметров, подбор по прайсу, передача диалога продавцу.",
+      "complexity": "Средняя",
+      "trial_time": "1–3 нед.",
+      "rollout_time": "3–8 нед.",
+      "metric": "Доля обращений с содержательным ответом за 10 минут, доля передач в расчёт.",
+      "guard": "Не называть неутверждённую цену. Проверить подключение конкретного аккаунта.",
+      "caveat": "CRM сама по себе не подтверждает ответы на Авито.",
+      "reference": "K01",
+      "id": "S01",
+      "example": "Мне пишут на Авито вечером, утром уже купили у других.",
+      "goal": "Нужно отвечать на вопросы клиентов в чате Авито по прайсу и передавать заявки менеджеру.",
+      "sector": "Изготовление беседок",
+      "candidates": [
+        "C15"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Вопросы гостей",
+      "question": "Вам нужно рассказать об условиях или подтвердить наличие и цену на даты?",
+      "first_step": "Собрать 20 частых вопросов в памятке и настроить шаблоны.",
+      "ai_trial": "Отвечать по актуальной памятке, нестандартные вопросы направлять администратору.",
+      "complexity": "Простая",
+      "trial_time": "3–10 дней",
+      "rollout_time": "2–4 нед.",
+      "metric": "Доля верных ответов и повторных обращений по одной теме.",
+      "guard": "Не подтверждать бронь без связи с календарём.",
+      "caveat": "Проверить тематику и подключение виджета сайта.",
+      "reference": "K02",
+      "id": "S02",
+      "example": "Весь день объясняю гостям, как доехать и можно ли с собакой.",
+      "goal": "Нужен чат-бот отеля на сайте для ответов на частые вопросы по базе знаний без оформления брони.",
+      "sector": "Гостевой дом в Сочи",
+      "candidates": [
+        "C14"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Входящие звонки",
+      "question": "Нужно принять звонок, записать клиента или напомнить перезвонить?",
+      "first_step": "Уведомление о пропущенном звонке и очередь обратных звонков.",
+      "ai_trial": "Голосовой помощник уточняет услугу и передаёт звонок или запрос записи.",
+      "complexity": "Средняя",
+      "trial_time": "2–4 нед.",
+      "rollout_time": "1–3 мес.",
+      "metric": "Потерянные звонки, подтверждённые записи, ошибки брони.",
+      "guard": "Проверить доступ к расписанию и переход к оператору.",
+      "caveat": "Бот уместен только для ответа в реальном времени.",
+      "reference": "B06",
+      "id": "S03",
+      "example": "Пропускаем звонки, пока стрижём клиентов.",
+      "goal": "Нужен голосовой бот, который отвечает на звонки и записывает клиентов в салон красоты.",
+      "sector": "Салон красоты",
+      "candidates": [
+        "C01",
+        "C17",
+        "R25",
+        "R27"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Неявки на запись",
+      "question": "Клиент забывает о визите или не может быстро его перенести?",
+      "first_step": "Напоминание из календаря и кнопка переноса.",
+      "ai_trial": "При свободном тексте распознать просьбу о переносе. Простой сценарий оставить по правилам.",
+      "complexity": "Простая",
+      "trial_time": "1–3 дня",
+      "rollout_time": "до 2 нед.",
+      "metric": "Доля неявок среди подтверждённых записей.",
+      "guard": "Не создавать двойную запись. Проверить повторные отправки.",
+      "caveat": "Сначала попробуйте напоминание и ссылку для переноса в системе записи.",
+      "reference": null,
+      "id": "S04",
+      "example": "Люди забывают про запись и не приходят.",
+      "goal": "Нужны автоматические напоминания о записи в салон за день до визита.",
+      "sector": "Салон красоты",
+      "candidates": [],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Счета и накладные",
+      "question": "Приходит скан, таблица или электронный документ с полями?",
+      "first_step": "Проверить импорт файла или электронный обмен без распознавания.",
+      "ai_trial": "На сканах извлекать поля, показывать оригинал, сложные случаи отдавать бухгалтеру.",
+      "complexity": "Средняя",
+      "trial_time": "2–4 нед.",
+      "rollout_time": "1–3 мес.",
+      "metric": "Время на документ с проверкой, доля критичных ошибок в суммах и реквизитах.",
+      "guard": "Без автоматического проведения и оплаты.",
+      "caveat": "Поддержка 1С и чтение сканов требуют разных подтверждений.",
+      "reference": "C07",
+      "id": "S05",
+      "example": "Сотрудники полдня переносят цифры с бумажек в компьютер.",
+      "goal": "Нужно распознавать счета и накладные в PDF и переносить данные в 1С с проверкой бухгалтером.",
+      "sector": "Оптовая торговля",
+      "candidates": [
+        "C07",
+        "R32",
+        "R33"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Сравнение предложений",
+      "question": "Сложнее найти одинаковые позиции или пересчитать цену с доставкой?",
+      "first_step": "Единая форма запроса и правила сравнения единиц, налогов и доставки.",
+      "ai_trial": "Извлекать позиции, предлагать пары со ссылкой на строку, помечать сомнения.",
+      "complexity": "Сложная",
+      "trial_time": "3–6 нед.",
+      "rollout_time": "2–4 мес.",
+      "metric": "Минуты на пакет, ложные совпадения и пропуски обязательных условий.",
+      "guard": "Не выбирать поставщика автоматически. Проверить артикулы, различающиеся одной буквой.",
+      "caveat": "Подтверждена только работа с документами. Сопоставление смет и единиц измерения показать на примере.",
+      "reference": "K05",
+      "id": "S06",
+      "example": "Три поставщика присылают цены кто как, сижу свожу руками.",
+      "goal": "Нужно сравнивать коммерческие предложения поставщиков в PDF со сметой в Excel, отмечать расхождения.",
+      "sector": "Строительство",
+      "candidates": [
+        "C07",
+        "R32"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Качество разговоров",
+      "question": "Нужен ответ на новый звонок или разбор уже состоявшегося?",
+      "first_step": "Чек-лист и ручной аудит случайной выборки.",
+      "ai_trial": "Найти отклонения от стандарта с цитатой, временем и проверкой руководителем.",
+      "complexity": "Средняя",
+      "trial_time": "2–4 нед.",
+      "rollout_time": "1–3 мес.",
+      "metric": "Совпадение с независимой оценкой, ложные тревоги, пропущенные нарушения.",
+      "guard": "Не принимать кадровые решения по одному выводу модели.",
+      "caveat": "Попросите сравнить автоматическую оценку с разметкой нескольких звонков руководителем.",
+      "reference": "B05",
+      "id": "S07",
+      "example": "Вечером приходится самому слушать, что наговорили клиентам.",
+      "goal": "Нужна речевая аналитика звонков менеджеров и контроль качества разговоров по скрипту.",
+      "sector": "Агентство недвижимости",
+      "candidates": [
+        "C05",
+        "R24",
+        "R31"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Инструкции для сотрудников",
+      "question": "Где хранится утверждённая версия и кто её обновляет?",
+      "first_step": "Собрать актуальные инструкции и сделать поиск по ним.",
+      "ai_trial": "Отвечать по внутренним материалам с указанием версии и страницы.",
+      "complexity": "Средняя",
+      "trial_time": "2–4 нед.",
+      "rollout_time": "1–3 мес.",
+      "metric": "Доля подтверждённых ответов и корректных отказов, время поиска.",
+      "guard": "Отдельно проверять доступы разных ролей.",
+      "caveat": "Проверить ссылки на источник, ограничения доступа и обновление.",
+      "reference": "C02",
+      "id": "S08",
+      "example": "Новички каждый раз дёргают самого опытного мастера.",
+      "goal": "Нужен поиск по базе знаний для сотрудников с ответом и ссылкой на инструкцию.",
+      "sector": "Автосервис",
+      "candidates": [
+        "C02",
+        "C07",
+        "R20"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Карточки товаров",
+      "question": "Общая проблема в нехватке фактов, написании текста или загрузке карточек?",
+      "first_step": "Сделать шаблон и пример на 10 позициях.",
+      "ai_trial": "Готовить черновики только по данным о товаре. Массовую загрузку оценивать отдельно.",
+      "complexity": "Простая",
+      "trial_time": "1–3 дня",
+      "rollout_time": "1–2 нед.",
+      "metric": "Минуты на принятую карточку, доля правок, выдуманные свойства.",
+      "guard": "Публикацию подтверждает владелец.",
+      "caveat": "Для редких запросов достаточно инструмента и примера.",
+      "reference": "F05",
+      "id": "S09",
+      "example": "На Озоне сто товаров, всё время уходит на описания.",
+      "goal": "Нужно генерировать описания и карточки товаров для маркетплейса Ozon по характеристикам.",
+      "sector": "Интернет-магазин",
+      "candidates": [
+        "C08",
+        "C15"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Спрос и остатки",
+      "question": "Сейчас не видны остатки или нужно понять, сколько купят через месяц?",
+      "first_step": "Проверить движение, сроки поставки и точку дозаказа.",
+      "ai_trial": "Сравнить прогноз по группам товаров с простым сезонным правилом.",
+      "complexity": "Сложная",
+      "trial_time": "4–8 нед.",
+      "rollout_time": "3–6+ мес.",
+      "metric": "Ошибка прогноза на отложенных неделях, дефицит и излишки.",
+      "guard": "Если нет истории отсутствия товара, продажи занижают спрос.",
+      "caveat": "Проверить спрос по отдельным товарам и учесть дни отсутствия товара. В местной выборке точного подтверждения нет.",
+      "reference": "K06",
+      "id": "S10",
+      "example": "Одних товаров вечно не хватает, другие лежат месяцами.",
+      "goal": "Нужно прогнозировать спрос по истории продаж и остаткам магазина в 1С.",
+      "sector": "Розничная торговля",
+      "candidates": [
+        "R04",
+        "R10"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Распознавание вагонов",
+      "question": "Какая доля номеров плохо читается ночью и что произойдёт при ошибке?",
+      "first_step": "Сверять номер со списком ожидаемых вагонов.",
+      "ai_trial": "Проверка распознавания на объекте с ручным подтверждением спорных номеров.",
+      "complexity": "Сложная",
+      "trial_time": "1–3 мес.",
+      "rollout_time": "3–9+ мес.",
+      "metric": "Доля полностью верных номеров и пропуски по сменам.",
+      "guard": "Проверить разные условия видимости и регламент ручной сверки.",
+      "caveat": "Потребуется работа на площадке. Общей метки видеонаблюдения недостаточно.",
+      "reference": "K08",
+      "id": "S11",
+      "example": "В конце смены вручную переписываем номера вагонов.",
+      "goal": "Нужно распознавать номера вагонов на видео и передавать их в систему учёта.",
+      "sector": "Логистика",
+      "candidates": [
+        "C16"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Контроль обратных звонков",
+      "question": "Звонок пропущен или менеджер не выполнил обещание перезвонить?",
+      "first_step": "Назначать ответственного и срок в системе заявок.",
+      "ai_trial": "Извлекать из переписки обещание и срок, если их никто не вносит.",
+      "complexity": "Простая",
+      "trial_time": "1–5 дней",
+      "rollout_time": "1–3 нед.",
+      "metric": "Доля просроченных обещаний и необработанных заявок.",
+      "guard": "Запросить выгрузку пропущенных задач. Начать с правила.",
+      "caveat": "Сначала проверьте настройки CRM. Повторный звонок можно назначить обычным правилом.",
+      "reference": "K04",
+      "id": "S12",
+      "example": "Не вижу, кто из менеджеров забыл перезвонить.",
+      "goal": "Нужно настроить в Битрикс24 контроль просроченных задач по заявкам и уведомления менеджерам.",
+      "sector": "Продажи мебели",
+      "candidates": [
+        "C06",
+        "C05",
+        "C12"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Отчёты из таблиц",
+      "question": "Столбцы каждую неделю одинаковые или нужно читать комментарии?",
+      "first_step": "Связать таблицы по ключу и сверять контрольные суммы.",
+      "ai_trial": "Объяснять отклонения в виде черновика после расчёта формулами.",
+      "complexity": "Простая",
+      "trial_time": "2–7 дней",
+      "rollout_time": "2–4 нед.",
+      "metric": "Часы на отчёт, совпадение итогов с источником.",
+      "guard": "Суммы считает формула. Выводы подтверждает аналитик.",
+      "caveat": "Для пяти таблиц запрашивать отдельную оценку.",
+      "reference": "K04",
+      "id": "S13",
+      "example": "Каждый понедельник собираю одни и те же цифры из пяти таблиц.",
+      "goal": "Нужно автоматически собирать еженедельные отчёты из таблиц Excel.",
+      "sector": "Торговля",
+      "candidates": [
+        "C06",
+        "C02",
+        "C04"
+      ],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Аналитика полей",
+      "question": "Есть сопоставимые сезоны, контрольные участки и ответственный специалист?",
+      "first_step": "Начать с карты затрат и результатов по полям.",
+      "ai_trial": "Проверить полезность прогноза на контрольных участках по согласованному плану.",
+      "complexity": "Сложная",
+      "trial_time": "1–3 мес. на анализ",
+      "rollout_time": "сезон и более",
+      "metric": "Разница маржи на гектар с учётом всех затрат и сопоставимости условий.",
+      "guard": "Нужен профильный партнёр и сезон для проверки эффекта.",
+      "caveat": "Оценка урожая и управление трактором требуют разных технологий. Подходящий подрядчик по этому сценарию не найден.",
+      "reference": "K07",
+      "id": "S14",
+      "example": "У меня хозяйство, затраты на разных полях одинаковые, а отдача разная.",
+      "goal": "Нужна аналитика для сельского хозяйства по эффективности полей на основе исторических данных.",
+      "sector": "Сельское хозяйство",
+      "candidates": [],
+      "evidence_level": "planning_estimate"
+    },
+    {
+      "name": "Обучение команды",
+      "question": "Какую одну задачу сотрудник должен научиться выполнять сам?",
+      "first_step": "Собрать 5 обезличенных примеров и эталон хорошего результата.",
+      "ai_trial": "Практикум по черновикам, проверке фактов и ограничениям на ввод данных.",
+      "complexity": "Простая",
+      "trial_time": "1–3 дня",
+      "rollout_time": "2–4 нед. практики",
+      "metric": "Доля принятых работ без подсказки преподавателя через две недели.",
+      "guard": "При отсутствии повторяемой задачи начать с короткой консультации.",
+      "caveat": "Уточнить именно практическую программу по ИИ.",
+      "reference": "F15",
+      "id": "S15",
+      "example": "Сотрудники просят научить их пользоваться нейросетями.",
+      "goal": "Нужно обучить команду составлять запросы для нейросетей, проверять ответы и писать тексты.",
+      "sector": "Рекламное агентство",
+      "candidates": [
+        "C11",
+        "R13",
+        "R55"
+      ],
+      "evidence_level": "planning_estimate"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "video_archive_search",
+      "industry": "Видеопродакшен и образовательные медиа",
+      "problem": "Редактор долго ищет нужную реплику или кадр в отснятом материале.",
+      "user_phrasings": [
+        "У нас сотни часов записей, где момент, в котором говорят о возвратах?",
+        "Нужен кадр, где показывают коробку крупным планом."
+      ],
+      "root_cause_checks": [
+        "Можно ли связать расшифровку с таймкодами?",
+        "Проблема в поиске по смыслу или в отсутствии общего архива?"
+      ],
+      "applicability_conditions": [
+        "Видео доступны в общем хранилище; файлы можно индексировать.",
+        "Есть эталонная выборка запросов и подходящих фрагментов."
+      ],
+      "not_applicable_when": [
+        "Весь архив уже ищется по стабильным тегам.",
+        "Нет права передавать медиа в выбранный контур обработки."
+      ],
+      "non_ai_alternatives": [
+        "Ручные метки при загрузке, поиск по именам и расшифровкам."
+      ],
+      "service_type_ids": [
+        "speech_recognition",
+        "rag_knowledge",
+        "video_analytics"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Распознавать речь и искать фразы по смыслу с таймкодом.",
+        "medium": "Индексировать расшифровки и кадры, давать фильтры по клиенту, съёмке и спикеру.",
+        "large": "Подключить медиахранилище, разграничить доступ и переиндексировать архив после изменений."
+      },
+      "pilot_metrics": [
+        "Время до нужного фрагмента",
+        "Доля релевантных результатов среди первых пяти"
+      ],
+      "name": "Поиск фрагмента видео",
+      "candidates": []
+    },
+    {
+      "id": "rental_damage_compare",
+      "industry": "Прокат оборудования и инвентаря",
+      "problem": "Между выдачей и возвратом трудно отличить новое повреждение от старого.",
+      "user_phrasings": [
+        "У нас спорят, была ли царапина до выдачи.",
+        "Кладовщик долго сравнивает фото с прошлого осмотра."
+      ],
+      "root_cause_checks": [
+        "Снимаются ли одни и те же ракурсы при выдаче и возврате?",
+        "Можно ли связать обе фотографии с инвентарным номером?"
+      ],
+      "applicability_conditions": [
+        "Есть парные фотографии и разметка расхождений.",
+        "Ответственный проверяет найденный дефект до любых действий с залогом."
+      ],
+      "not_applicable_when": [
+        "Нет сопоставимых снимков.",
+        "Повреждения выявляются только приборными измерениями."
+      ],
+      "non_ai_alternatives": [
+        "Единый чек-лист осмотра и шаблон с обязательными фото."
+      ],
+      "service_type_ids": [
+        "computer_vision",
+        "document_workflow"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Подсвечивать отличия на паре фото и сохранять их в акте.",
+        "medium": "Распознавать серийный номер, группировать фото по договору и ставить задачу на проверку.",
+        "large": "Интегрировать фото точки выдачи с учётом имущества и оценивать качество модели на разных категориях техники."
+      },
+      "pilot_metrics": [
+        "Полнота обнаружения новых дефектов",
+        "Время осмотра",
+        "Частота ложных предупреждений"
+      ],
+      "name": "Повреждения при возврате",
+      "candidates": []
+    },
+    {
+      "id": "sponsor_exposure_evidence",
+      "industry": "Организация мероприятий и спортивный маркетинг",
+      "problem": "Трудно собрать подтверждения, что спонсорские материалы появились на площадке или в трансляции.",
+      "user_phrasings": [
+        "Спонсор просит показать, где мелькал его логотип.",
+        "Отчёт по размещениям собираем вручную из десятков роликов."
+      ],
+      "root_cause_checks": [
+        "Зафиксированы ли обязательные зоны и интервалы показа?",
+        "Есть ли читаемые эталоны логотипов и исходные записи?"
+      ],
+      "applicability_conditions": [
+        "Логотипы или надписи можно визуально различить.",
+        "Договор задаёт правила, что считать показом."
+      ],
+      "not_applicable_when": [
+        "Обязательства сводятся к нескольким статичным баннерам.",
+        "Качество исходного видео не позволяет различить знак."
+      ],
+      "non_ai_alternatives": [
+        "Чек-лист фотографа, журнал эфира и ручная выборка кадров."
+      ],
+      "service_type_ids": [
+        "computer_vision",
+        "video_analytics",
+        "ocr_idp"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Находить логотипы на фото и предлагать материалы для отчёта.",
+        "medium": "Отмечать появления знаков по таймкодам и собирать выдержки по зонам.",
+        "large": "Индексировать потоки нескольких площадок, дедуплицировать показы и собирать отчёты по условиям каждого договора."
+      },
+      "pilot_metrics": [
+        "Время подготовки отчёта",
+        "Точность обнаружения размещений"
+      ],
+      "name": "Показы спонсора",
+      "candidates": []
+    },
+    {
+      "id": "itinerary_conflicts",
+      "industry": "Туроператоры и деловой туризм",
+      "problem": "Ваучеры, билеты и подтверждения от поставщиков могут противоречить друг другу.",
+      "user_phrasings": [
+        "Ваучер на другой день, клиент заметил уже в поездке.",
+        "Надо сверять билет, трансфер и отель по каждой заявке."
+      ],
+      "root_cause_checks": [
+        "Все документы связаны с одним номером тура или поездки?",
+        "Согласованы часовые пояса, допустимые интервалы и правила пересадки?"
+      ],
+      "applicability_conditions": [
+        "Документы доступны в электронном виде.",
+        "Менеджер подтверждает исправления и общение с покупателем."
+      ],
+      "not_applicable_when": [
+        "Все заказы уже хранятся в одной структурированной системе.",
+        "Нет исходных документов или связующего идентификатора."
+      ],
+      "non_ai_alternatives": [
+        "Правила сверки дат и городов в таблице с единым шаблоном ваучеров."
+      ],
+      "service_type_ids": [
+        "ocr_idp",
+        "text_analytics",
+        "system_integration"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Извлекать даты, имена и места из документов. Подсветить конфликты простыми правилами.",
+        "medium": "Автоматически привязывать файлы из почты к заявкам, создавать очередь расхождений и показывать оригиналы полей.",
+        "large": "Связать несколько систем бронирования и проверять изменения маршрутов после обновлений поставщиков."
+      },
+      "pilot_metrics": [
+        "Число пропущенных конфликтов",
+        "Время сверки заявки"
+      ],
+      "name": "Сверка билетов и ваучеров",
+      "candidates": []
+    },
+    {
+      "id": "legal_redaction",
+      "industry": "Юридическая практика и договорные подразделения",
+      "problem": "Для передачи договора нужно убрать персональные и конфиденциальные сведения из файлов с разными форматами.",
+      "user_phrasings": [
+        "Хотим дать подрядчику пример договора без реквизитов и персональных данных.",
+        "В приложении к договору легко пропустить скрытую страницу или подпись."
+      ],
+      "root_cause_checks": [
+        "Какие сущности нужно скрывать, включая метаданные?",
+        "Кто утверждает выдаваемую копию и как проверять необратимость удаления?"
+      ],
+      "applicability_conditions": [
+        "Есть перечень категорий сведений и выборка документов.",
+        "Публикацию разрешает сотрудник после проверки результата."
+      ],
+      "not_applicable_when": [
+        "Нужно только удалять одну фиксированную колонку.",
+        "Выбранный инструмент не может работать в требуемом контуре."
+      ],
+      "non_ai_alternatives": [
+        "Шаблоны без чувствительных полей, ручное обезличивание, регулярные выражения для известных форматов."
+      ],
+      "service_type_ids": [
+        "ocr_idp",
+        "text_analytics",
+        "document_workflow"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Находить чувствительные сущности в PDF и готовить черновую обезличенную копию.",
+        "medium": "Создать очередь проверки с правилами по типам документа и журналом действий.",
+        "large": "Встроить извлечение и необратимую очистку в закрытый документооборот, проверять слой текста и метаданные."
+      },
+      "pilot_metrics": [
+        "Доля пропущенных чувствительных полей на выборке",
+        "Время проверки документа"
+      ],
+      "name": "Скрытие данных в документах",
+      "candidates": []
+    },
+    {
+      "id": "listing_image_text_mismatch",
+      "industry": "Маркетплейсы и классифайды",
+      "problem": "Карточка товара содержит расхождения между фото, заголовком и характеристиками.",
+      "user_phrasings": [
+        "На фото стул, а в заголовке стол.",
+        "Продавцы загружают правильную упаковку, но неправильную фасовку в описании."
+      ],
+      "root_cause_checks": [
+        "Какова доля спорных карточек и есть ли типология нарушений?",
+        "Какие сведения доступны на фото и в прайс-листе?"
+      ],
+      "applicability_conditions": [
+        "Есть набор корректных и ошибочных карточек для проверки.",
+        "Спорные случаи смотрит модератор перед снятием публикации."
+      ],
+      "not_applicable_when": [
+        "Расхождение легко исключить обязательным выбором справочного артикула.",
+        "Достоверных изображений нет."
+      ],
+      "non_ai_alternatives": [
+        "Обязательные атрибуты, сверка с каталогом производителя и ручная выборка."
+      ],
+      "service_type_ids": [
+        "computer_vision",
+        "ocr_idp",
+        "text_analytics",
+        "retail_analytics"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Подсвечивать вероятные расхождения в одной категории.",
+        "medium": "Сверять изображения, текст и характеристики и выстраивать очередь по уверенности.",
+        "large": "Разделить правила по товарным группам, провести контроль качества и собирать решения модераторов для переоценки."
+      },
+      "pilot_metrics": [
+        "Точность флагов",
+        "Доля пропущенных расхождений",
+        "Нагрузка модераторов"
+      ],
+      "name": "Проверка фото и описания",
+      "candidates": []
+    },
+    {
+      "id": "interview_evidence_coding",
+      "industry": "Исследовательские агентства и продуктовые исследования",
+      "problem": "Аналитики вручную кодируют интервью и ищут подтверждающие высказывания в записях.",
+      "user_phrasings": [
+        "После десяти интервью долго раскладываем ответы по темам.",
+        "Нужны цитаты с таймкодами к каждому выводу."
+      ],
+      "root_cause_checks": [
+        "Получено ли согласие на обработку записей?",
+        "Есть ли схема кодирования и проверенная вручную выборка?"
+      ],
+      "applicability_conditions": [
+        "Записи и расшифровки можно обработать в разрешённом контуре.",
+        "Исследователь подтверждает разметку и выводы."
+      ],
+      "not_applicable_when": [
+        "Интервью единичные и ручной разбор занимает мало времени.",
+        "Есть запрет на обработку записей в доступных контурах."
+      ],
+      "non_ai_alternatives": [
+        "Единый шаблон заметок и ручное кодирование в таблице."
+      ],
+      "service_type_ids": [
+        "speech_recognition",
+        "text_analytics",
+        "rag_knowledge"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Расшифровывать интервью, предлагать темы и ссылки на фрагменты.",
+        "medium": "Кодировать высказывания по согласованному словарю и сравнивать сегменты с проверкой аналитиком.",
+        "large": "Объединить транскрипты проектов, разделить доступ по заказчикам и проверять устойчивость разметки по языкам и темам."
+      },
+      "pilot_metrics": [
+        "Время кодирования интервью",
+        "Согласие разметки модели с экспертной разметкой"
+      ],
+      "name": "Разбор интервью",
+      "candidates": []
+    },
+    {
+      "id": "cloud_cost_release_anomalies",
+      "industry": "Разработка ПО и облачные сервисы",
+      "problem": "Расходы на инфраструктуру скачут после релизов. Трудно установить, какая команда или сервис связаны с изменением.",
+      "user_phrasings": [
+        "Биллинг вырос ночью после релиза, где искать причину?",
+        "Нам нужны подсказки, какие изменения привели к росту расходов."
+      ],
+      "root_cause_checks": [
+        "Есть ли единые теги ресурсов, история биллинга и события релизов?",
+        "Можно ли отделить ожидаемое изменение тарифов или нагрузки?"
+      ],
+      "applicability_conditions": [
+        "Данные имеют сопоставимую детализацию и временные метки.",
+        "Владелец сервиса проверяет предполагаемую причину."
+      ],
+      "not_applicable_when": [
+        "Нет истории расходов или действий по поставщикам.",
+        "Задача сводится к разовому превышению известного лимита."
+      ],
+      "non_ai_alternatives": [
+        "Бюджетные лимиты, обязательные теги, недельная сверка затрат и релизов."
+      ],
+      "service_type_ids": [
+        "forecasting",
+        "aiops",
+        "data_platform"
+      ],
+      "evidence_level": "hypothesis",
+      "reviewed_at": null,
+      "solutions_by_business_size": {
+        "small": "Искать отклонения от типичного уровня и показывать ближайшие события релиза.",
+        "medium": "Строить сезонную базу по отдельным сервисам и предлагать вероятные объяснения с исходными данными.",
+        "large": "Объединить биллинг нескольких облаков, релизы и телеметрию, управлять сигналами через ответственных за сервисы."
+      },
+      "pilot_metrics": [
+        "Время обнаружения скачка",
+        "Доля предупреждений с подтверждённым объяснением"
+      ],
+      "name": "Расходы после обновления ПО",
+      "candidates": []
+    }
+  ]
+}

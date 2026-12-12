@@ -23,13 +23,21 @@ def catalog():
     # Use the same membership filter and single-service matches as the site.
     # Only export public fields needed by the agent. No contacts or lead records.
     script = """
-      import {members, topics, catalogInfo, rankCompanies, publicProfile} from './lib/matching.mjs';
+      import {members, topics, catalogInfo, rankCompanies, publicProfile, serviceDocuments} from './lib/matching.mjs';
+      import {dictionary} from './lib/dictionary.mjs';
+      const services=serviceDocuments();
+      const routing=services.map(({serviceId,topicIds,questions})=>{
+        const entry=dictionary.services.find(item=>item.id===serviceId);
+        if (!entry) throw Error('Missing dictionary entry: '+serviceId);
+        return {...entry,topicIds,questions};
+      });
       const byService = topics.map(({id, label}) => [id, label, rankCompanies({}, [id])
         .map(c => [c.id, c.criteria[0].partial])]);
       const cards = members.map(c => ({id:c.id, name:c.name, task:c.task, skills:c.skills,
         industries:c.industries, note:c.qualification_note,
         url:publicProfile(c).profileUrl}));
-      console.log(JSON.stringify({byService, cards, date:catalogInfo.asOf}));
+      console.log(JSON.stringify({byService, cards, date:catalogInfo.asOf, services,
+        dictionary:{...dictionary,services:routing}}));
     """
     raw = subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=ROOT)
     data = json.loads(raw.decode('utf-8'))
@@ -37,6 +45,9 @@ def catalog():
     day = '.'.join(reversed(data['date'].split('-')))
     routing = read(SKILLS / 'service-routing' / 'SKILL.md')
     assert set(re.findall(r'^\| ([a-zA-Z]+) \|', routing, re.M)) == {t[0] for t in data['byService']}
+    lookup = SKILLS / 'service-routing' / 'references' / 'semantic-dictionary.json'
+    lookup.parent.mkdir(parents=True, exist_ok=True)
+    lookup.write_text(json.dumps(data['dictionary'], ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     index = ['# Участники АЦРКК', '',
              f'Срез каталога проекта «Код внедрения» от {day}. '
              f'Число участников — {len(cards)}. Сведения из карточек могут измениться.',
@@ -50,7 +61,7 @@ def catalog():
         listed = [ident + (' (частично)' if partial else '') for ident, partial in results]
         included.update(ident for ident, _ in results)
         if key == 'learning' and 'm12' in cards:
-            listed.append('m12 (только медицинский тренажёр)')
+            listed.append('m12 (учебные платформы и медицинский тренажёр)')
         if key == 'mobile' and 'm9' in cards:
             listed.append('m9 (только в составе сервиса для зарядных станций)')
         index.append(f"- {key} · {label} — {', '.join(listed) or 'нет подтверждённых вариантов'}")
@@ -61,6 +72,15 @@ def catalog():
                       c['task'], '', 'Компетенции — ' + ', '.join(c['skills']) + '.',
                       '', 'Отрасли — ' + ', '.join(c['industries']) + '.',
                       '', '> ' + c['note']])
+        for service in data['services']:
+            if service['companyId'] != key:
+                continue
+            kind = 'Опубликованный пример' if service['verification']=='published_case' else 'Предложение'
+            index.extend(['', f"### {service['serviceId']} · {service['name']}", '',
+                          f"[{kind}]({service['url']}). {service['summary']}"])
+            if service['aiStatus'] != 'explicit':
+                index.append('Применение ИИ в этой услуге не подтверждено.')
+            index.extend(service['limitations'])
     reference = SKILLS / 'acrkk-match' / 'references' / 'catalog.md'
     reference.parent.mkdir(parents=True, exist_ok=True)
     reference.write_text('\n'.join(index) + '\n', encoding='utf-8', newline='\n')
@@ -75,6 +95,8 @@ def main():
         skill = SKILLS / name
         assert read(skill / 'SKILL.md').startswith(f'---\nname: {name}\ndescription: ')
         contents = [skill / 'SKILL.md']
+        if name == 'service-routing':
+            contents.append(skill / 'references' / 'semantic-dictionary.json')
         if name == 'acrkk-match':
             contents.append(skill / 'references' / 'catalog.md')
         archive = OUT / f'{number:02d}-{name}.zip'

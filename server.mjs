@@ -5,8 +5,8 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync, createReadStream, readFileSync, existsSync, statSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {publicInterview, cleanMessage, applyAnswer, beginRevision, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
-import {members, catalogInfo, publicProfile, rankCompanies} from './lib/matching.mjs';
+import {publicInterview, cleanMessage, applyAnswer, beginRevision, canMatch, findMatches, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
+import {members, catalogInfo, publicProfile} from './lib/matching.mjs';
 import {understand} from './lib/yandex.mjs';
 import {createAdmin} from './lib/admin.mjs';
 import {advise} from './lib/advisor.mjs';
@@ -19,7 +19,12 @@ import {createGateway} from './lib/gateway.mjs';
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
+  ['/ai-market', ['public/ai-market.html', 'text/html; charset=utf-8']],
+  ['/ai-market.js', ['public/ai-market.js', 'text/javascript; charset=utf-8']],
+  ['/ai-market.css', ['public/ai-market.css', 'text/css; charset=utf-8']],
+  ['/ai-market.json', ['public/ai-market.json', 'application/json; charset=utf-8']],
   ['/app.js', ['public/app.js', 'text/javascript; charset=utf-8']],
+  ['/match-copy.js', ['public/match-copy.js', 'text/javascript; charset=utf-8']],
   ['/messages.json', ['public/messages.json', 'application/json; charset=utf-8']],
   ['/dictation.js', ['public/dictation.js', 'text/javascript; charset=utf-8']],
   ['/speech-worker.js', ['public/speech-worker.js', 'text/javascript; charset=utf-8']],
@@ -174,7 +179,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (path === '/api/turn' && body.requestId && state.lastRequest === body.requestId) return json(200, snapshot(session, state));
       if (body.revision !== state.revision || active.has(session)) throw httpError(409, 'Диалог обновился. Проверьте последнюю реплику.');
       if (path === '/api/leads') {
-        const match = state.stage === 'results' && rankCompanies(state.brief, state.needs).find(c => c.id === body.companyId);
+        const match = state.stage === 'results' && findMatches(state).find(c => c.id === body.companyId);
         if (!match) throw httpError(400, 'Выберите компанию из текущих рекомендаций.');
         let contacts;
         try { contacts = contactsFrom(body); } catch (error) { throw httpError(422, error.message); }
@@ -192,9 +197,9 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           const clean=fields.map(k=>[k,typeof body.brief?.[k]==='string'?cleanMessage(body.brief[k]).replace(/\s+/g,' '):'']);
           const lines=clean.map(([key,value])=>say(state.language,key)+' — '+(value||say(state.language,'unknown')));
           const paste=[say(state.language,'title'),'',...lines].join('\n');
-          if(!clean[0][1] || paste.length>1800 || !importBrief(state,paste)) throw httpError(422,'Заполните задачу и сократите бриф до 1800 символов.');
+          if(!clean[0][1] || paste.length>1800 || !importBrief(state,paste,{editing:true})) throw httpError(422,'Заполните задачу и сократите бриф до 1800 символов.');
         }
-        else if (body.action === 'match' && state.stage === 'intake' && state.brief.problem) showMatches(state, true);
+        else if (body.action === 'match' && state.stage === 'intake' && canMatch(state)) showMatches(state, true);
         else if (body.action === 'refine' && state.stage === 'results') beginRevision(state);
         else if (['consult','pilot'].includes(body.action) && state.stage === 'results') {
           const pilot = body.action === 'pilot';

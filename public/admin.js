@@ -21,6 +21,7 @@ async function loadAdminState() {
   const r = await fetch('/api/admin/state');
   if (r.status === 401) {
     state.data = null;
+    $('#leads-msg').hidden = true;
     $('#leads-list').replaceChildren();
     $('#companies-list').replaceChildren();
     for (const form of document.querySelectorAll('#view-app form')) form.reset();
@@ -107,17 +108,30 @@ function renderLeads(leads) {
       if (!item) return;
       const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json;charset=utf-8' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+      a.href = url;
       a.download = item.leadId + '.json';
-      a.click();
+      try { a.click(); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
     });
   });
 
   box.querySelectorAll('[data-del-lead]').forEach(btn => {
     btn.addEventListener('click', async () => {
       if (!confirm('Удалить заявку ' + btn.dataset.delLead + '?')) return;
-      await fetch('/api/admin/lead/' + encodeURIComponent(btn.dataset.delLead), { method: 'DELETE' });
-      loadAdminState();
+      const message = $('#leads-msg');
+      message.hidden = true;
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/admin/lead/' + encodeURIComponent(btn.dataset.delLead), { method: 'DELETE' });
+        if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
+          showAlert(message,false,data.error || 'Не удалось удалить заявку. Попробуйте ещё раз.');
+          return;
+        }
+        await loadAdminState();
+      } catch {
+        showAlert(message,false,'Не удалось обновить список заявок. Попробуйте обновить страницу.');
+      } finally { btn.disabled = false; }
     });
   });
 }

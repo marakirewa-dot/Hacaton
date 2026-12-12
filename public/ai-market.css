@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#123735;--dim:#4d6563;--green:#006554;--border:#c9dbd5;--shade:#e5f4ed;--white:#fff}
+body{margin:0;font:16px/1.53 "Segoe UI",Arial,sans-serif;background:#f4f7f5;color:var(--ink)}
+.wrap{max-width:1180px;padding-inline:30px;margin:auto}
+header{background:#0b3736;color:white;border-bottom:5px solid #65d8ae;padding:22px 0 30px}
+.bar,.caption,nav,.counts,.pills,.links,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar,.caption{justify-content:space-between}
+.bar{font-size:12px;letter-spacing:1px;color:#c9e6e1}
+.bar b,header a{color:#97edd3}
+header p{max-width:760px;margin:6px 0 18px;font-size:17px;color:#e3f2ef}
+.counts span{border:1px solid #45726c;border-radius:6px;padding:5px 12px;font-size:14px}
+.counts b{color:#a7f1d5}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em}
+h1{font-size:clamp(28px,4vw,44px);margin:23px 0 10px}
+h2{font-size:26px;margin:6px 0 12px}
+h3{font-size:22px;margin:10px 0}
+p{margin:8px 0 14px}
+button,input,select,.primary{font:inherit;font-size:15px;min-height:43px;border-radius:9px;padding:10px 13px;border:1px solid var(--border);background:white;color:var(--ink);max-width:100%}
+button,select{cursor:pointer}
+a{color:var(--green);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+button:hover,a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #bf7616;outline-offset:3px}
+nav{margin:23px 0}
+nav button,.primary,button.plain{font-weight:600}
+nav [aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green);text-decoration:none}
+button.plain{padding:5px 0;background:none;color:var(--green);border:0}
+.filters,.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.filters{background:#e5eee9;padding:16px;border-radius:14px}
+label{display:block;color:var(--dim);font-size:13px;font-weight:600;min-width:0}
+select,input{font-weight:400;width:100%;margin-top:5px;padding:9px 10px}
+.caption{margin-top:10px}
+.hint,footer,small{font-size:14px;color:var(--dim)}
+.hint{max-width:940px;margin-top:1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;align-items:start}
+article{background:white;border:1px solid var(--border);padding:22px;border-radius:16px;min-width:0;overflow-wrap:anywhere}
+article+article.block,.grid+article,article+.grid{margin-top:16px}
+.pills span,.tag{font-weight:600;border-radius:6px;font-size:13px;color:var(--green);background:var(--shade);padding:4px 9px}
+.pills span+span{background:#f1f3f5;color:#465769}
+small{display:block}
+.ask{margin:16px 0;border-left:3px solid #49b08c;padding:1px 0 1px 13px;color:#26524b}
+.actions{gap:9px 17px;font-size:15px}
+details{margin-top:15px;border-top:1px solid var(--border);padding-top:11px;font-size:14px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+.links{gap:7px 16px}
+.picker{max-width:630px;margin:18px 0}
+.reading label{margin:18px 0 6px}
+.reading textarea{font:inherit;width:100%;padding:12px;resize:vertical;min-height:145px;border:1px solid var(--border);border-radius:8px;color:var(--ink);background:#f9fbfa}
+.reading button{background:var(--green);color:white;margin:6px 0}
+#diagnosis,.reading{max-width:860px}
+#diagnosis b,.reading b,.mathlabel{display:block;margin:14px 0 3px}
+.block p{margin:5px 0 10px}
+li{margin:5px 0} ul{padding-left:22px;margin:7px 0}
+.prices{padding-top:14px;margin-top:14px;border-top:1px solid var(--border)}
+.prices a{font-size:16px}.prices div{margin-top:3px}
+.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+strong{color:var(--green);font-size:24px;line-height:1.2}
+footer{padding:18px 0 34px;border-top:1px solid var(--border);margin-top:30px}
+[hidden]{display:none!important}
+@media(max-width:940px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.wrap{padding-inline:16px}.grid{grid-template-columns:1fr}.counts{gap:5px}.counts span{padding:4px 7px}article{padding:17px}nav{gap:6px;margin:17px 0}nav button{font-size:14px;padding:8px}header{padding:15px 0 21px}header p{font-size:16px}.bar{font-size:11px}.actions{gap:7px 13px}.caption{font-size:14px}}
+@media(max-width:520px){.filters{grid-template-columns:1fr;gap:10px;padding:13px}.numbers{grid-template-columns:1fr}h1{margin-top:14px}.caption{gap:1px 7px}input,select{font-size:16px}}

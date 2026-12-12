@@ -19,7 +19,7 @@ function setupAccount() {
     avatar.classList.toggle('signed-in',!user.guest);
     $('history-shortcut').hidden=!state.revision;
     $('contact-hint').hidden=Boolean(state.revision);
-    $('history-shortcut').querySelector('span').textContent=user.guest ? 'Сохранить чаты в аккаунте' : 'История чатов';
+    $('history-shortcut').querySelector('span').textContent=tr(user.guest?'saveChatHistory':'chatHistory');
     $('avatar').replaceChildren(initials || icon('person'));
     $('identity-title').textContent=user.name || (user.guest ? 'Гостевой профиль' : 'Мой профиль');
     $('identity-email').textContent=user.email || 'Без привязки почты';
@@ -182,7 +182,10 @@ function setupAccount() {
   });
   dialog.addEventListener('cancel',event=>{ if (pending) event.preventDefault(); });
   dialog.addEventListener('click',event=>{
-    if (event.target===dialog && event.clientX<dialog.getBoundingClientRect().left && !pending) dialog.close();
+    const {clientX:x,clientY:y}=event;
+    if (event.target!==dialog || pending || (x===0 && y===0)) return;
+    const {left,right,top,bottom}=dialog.getBoundingClientRect();
+    if (x<left || x>right || y<top || y>bottom) dialog.close();
   });
   dialog.addEventListener('close',()=>{
     ++loadNumber;

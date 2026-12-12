@@ -1,10 +1,14 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
+const heroFields = [['page-title','brandSub','heroHeading'],['hero-text','brandMeta','heroDescription']];
+const heroDefaults = Object.fromEntries(heroFields.map(([id,field])=>[field,$(id).textContent]));
+const sourceDefault = $('catalog-source-label').textContent;
 let state;
 let selected = null;
 let busy = false;
 let directory;
+let localizeMatch;
 let translations={},dictated='',dictatedLang='';
 const languages=['ru','en','de','fr','es'];
 function chatLanguage(){
@@ -14,9 +18,38 @@ function chatLanguage(){
   return languages.includes(fallback)?fallback:'ru';
 }
 function tr(id) { return translations[id]?.[languages.indexOf(chatLanguage())]||translations[id]?.[0]||id; }
+function renderHero() {
+  const catalog=location.hash==='#catalog';
+  const source=$('catalog-source-label');
+  source.textContent=!catalog && translations.catalogSource ? tr('catalogSource') : sourceDefault;
+  source.lang=!catalog && translations.catalogSource ? chatLanguage() : 'ru';
+  if (catalog) {
+    $('page-title').textContent='Каталог участников';
+    $('hero-text').textContent='Компетенции компаний Краснодарского края из открытых разделов членства АЦРКК.';
+    for (const [id] of heroFields) $(id).removeAttribute('lang');
+    return;
+  }
+  for (const [id,field,key] of heroFields) {
+    const node=$(id);
+    const value=state?.site?.[field] ?? heroDefaults[field];
+    if (value===heroDefaults[field] && translations[key]) {
+      node.textContent=tr(key);
+      node.lang=chatLanguage();
+    } else {
+      node.textContent=value;
+      node.removeAttribute('lang');
+    }
+  }
+}
 function updateLanguage() {
   const language=chatLanguage();
-  $('chat-interior').lang=language;
+  renderHero();
+  for (const id of ['chat-page','main-nav','editor','method-dialog','reset-dialog']) $(id).lang=language;
+  document.querySelectorAll('[data-chat-copy]').forEach(node=>{node.textContent=tr(node.dataset.chatCopy);});
+  $('main-nav').setAttribute('aria-label',tr('navLabel'));
+  $('chat-page').querySelector('.side').setAttribute('aria-label',tr('routeHeading'));
+  $('log').setAttribute('aria-label',tr('chatLog'));
+  $('method-dialog').querySelector('.close-dialog').setAttribute('aria-label',tr('close'));
   $('chat-title').textContent=tr('chat');
   $('welcome').querySelector('h3').textContent=language==='ru'&&state.site?.welcomeTitle||tr('welcome');
   $('welcome').querySelector('p').textContent=tr('defaultHint');
@@ -34,19 +67,29 @@ function updateLanguage() {
   $('send').title=tr('send');$('send').setAttribute('aria-label',tr('send'));
   $('message').setAttribute('aria-label',tr(state.stage==='results'?'follow':'type'));
   $('early').replaceChildren(tr('match')+' ',icon('arrow-right'));
+  $('match-in-chat').replaceChildren(tr('showCompanies')+' ',icon('arrow-right'));
+  $('match-ready-text').textContent=tr('matchReady');
+  $('typing-label').textContent=tr('typing');
   $('copy-brief').replaceChildren(icon('copy'),' '+tr('copy'));
   $('edit-brief').replaceChildren(icon('pencil'),' '+tr('edit'));
   $('contact-hint').replaceChildren(icon('lock'),' '+tr('hint'));
   $('attach').title='PDF · DOCX · XLSX · TXT · WAV · MP3 · 6 MB · '+(language==='ru'?'аудио до 30 с':'audio ≤ 30 s');
   $('attach').setAttribute('aria-label',tr('attach'));
-  if(language!=='ru' && state.mode!=='yandex')$('mode').textContent=tr(state.mode==='fallback'?'fallback':'fast');
+  const modeKey={script:state.revision?'fast':'cloudReady',yandex:'cloudModel',fallback:'fallback',local:'localMode'};
+  $('mode').textContent=tr(modeKey[state.mode] || 'localMode');
   dictation.refresh();
 }
 function displayChoices() {
   const lang=chatLanguage();
-  if(!state.messages.length && lang!=='ru')return ['stock1','voice1','crm1'].map((key,i)=>({text:tr(key),label:tr(key),icon:['box-seam','telephone','chat-left-dots'][i]}));
+  if(!state.messages.length) {
+    const base=lang==='ru'?state.choices:['stock1','voice1','crm1'].map((key,i)=>({
+      text:tr(key),label:tr(key),icon:['box-seam','telephone','chat-left-dots'][i],
+    }));
+    return [...base,...(state.starterExamples || []).map(option=>({...option,label:tr(option.id),text:tr(option.id+'Text')}))];
+  }
   if(lang===state.language)return state.choices;
   return state.choices.map(option=>{
+    if(option.id) return {...option,label:tr(option.id),text:tr(option.id+'Text')};
     const col=languages.indexOf(state.language);
     const id=Object.keys(translations).find(k=>translations[k][col]===option.label);
     return id?{...option,label:tr(id),text:tr(id)}:option;
@@ -60,6 +103,7 @@ function editBrief() {
   for(const field of Object.keys(state.labels)) {
     const label=el('label','',tr(field));
     const input=el(field==='problem'||field==='goal'?'textarea':'input');
+    if (input.tagName==='TEXTAREA') input.rows=4;
     input.name=field;input.value=state.brief[field]||'';input.maxLength=1800;
     input.required=field==='problem';input.placeholder=tr('unknown');
     label.append(input);form.append(label);
@@ -95,9 +139,20 @@ function icon(name, extra = '') {
   node.setAttribute('aria-hidden', 'true');
   return node;
 }
+function webUrl(value) {
+  if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return null;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/\.$/, '');
+    return host.includes('.') && /^[a-z\d.-]+$/i.test(host) && host.split('.').every(Boolean) &&
+      !url.username && !url.password ? url : null;
+  } catch { return null; }
+}
 function link(text, url, className = '') {
+  const parsed = webUrl(url);
+  if (!parsed) return el('span', className, text);
   const node = el('a', className, text);
-  node.href = url;
+  node.href = parsed.href;
   node.target = '_blank';
   node.rel = 'noopener noreferrer';
   return node;
@@ -120,9 +175,9 @@ function companyMark(company) {
   }
   return mark;
 }
-function companyLink(company, className) {
-  if (!company.hasWebsite || !company.profileUrl) return el('div',className+' no-website');
-  const node=link('',company.profileUrl,className);
+function companyLink(company, className, url = company.hasWebsite && webUrl(company.profileUrl)) {
+  if (!url) return el('div',className+' no-website');
+  const node=link('',url.href,className);
   node.title=translations.siteLink?tr('siteLink'):'Сайт компании · Откроется в новой вкладке';
   node.setAttribute('aria-label',company.name+' · '+node.title);
   return node;
@@ -157,24 +212,32 @@ function lock(value) {
   if (value) dictation.abort();
   $('new').disabled = value || !state?.revision;
   $('account-trigger').disabled = $('history-shortcut').disabled = value || !state;
-  $('early').disabled = value;
+  $('early').disabled = $('match-in-chat').disabled = value;
   $('copy-brief').disabled = value;
   for (const control of document.querySelectorAll('#choices button,#results button,#handoff button')) control.disabled = value;
-  $('chat-interior').setAttribute('aria-busy', String(value));
 }
-async function run(work, waiting) {
+async function run(work, waiting, typing = false) {
   if (busy) return;
   lock(true);
-  feedback(waiting);
+  feedback(typing ? '' : waiting);
+  if (typing) {
+    $('typing').hidden = false;
+    $('log').scrollTop = $('log').scrollHeight;
+  }
   try { await work(); feedback(); }
   catch (error) {
     if (error.status === 409 || error.status === 401) {
       try { state = await request('/api/session'); selected = null; $('message').value=''; render(); } catch {}
     }
-    feedback(error.message === 'Failed to fetch' ? 'Связь прервалась. Попробуйте ещё раз.' : error.message, true);
-  } finally { lock(false); }
+    const text=error.message==='Failed to fetch' ? tr('connectionLost') : error.message;
+    feedback(text, true);
+  } finally {
+    $('typing').hidden = true;
+    lock(false);
+  }
 }
 async function turn(action, text = '',brief) {
+  const typing = ['say','consult','pilot'].includes(action);
   await run(async () => {
     const speech=Boolean(dictated && text===dictated);
     const language=$('language').value!=='auto' || action==='edit'?chatLanguage():speech?dictatedLang:'auto';
@@ -187,16 +250,14 @@ async function turn(action, text = '',brief) {
     if (action === 'consult' || action === 'pilot') $('log').scrollIntoView({block:'nearest'});
     else if (state.stage === 'results') $('results').scrollIntoView({block: 'start'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
-  }, chatLanguage()!=='ru'?tr('working'):action === 'pilot' ? 'Готовлю план проверки. Это может занять до 45 секунд…' :
-    action === 'consult' ? 'Сверяю ответ с брифом и карточками…' :
-    action === 'say' ? 'Разбираю задачу…' : 'Обновляю подбор…');
+  }, tr('working'), typing);
 }
 function renderMessages() {
   const initial = state.messages.length === 0;
   $('welcome').hidden = !initial;
   const nodes = state.messages.map(m => {
     const p = el('p', 'bubble ' + m.role, m.text);
-    p.setAttribute('aria-label', (m.role === 'user' ? 'Вы. ' : 'Помощник. ') + m.text);
+    p.setAttribute('aria-label', tr(m.role==='user'?'chatUser':'chatAssistant')+'. '+m.text);
     return p;
   });
   $('messages').replaceChildren(...nodes);
@@ -210,10 +271,7 @@ function renderMessages() {
     node.append(el('span', '', option.label));
     return node;
   }));
-  if (state.canMatch && state.stage === 'intake') {
-    choices.append(button(tr('match')+' →', 'choice', () => turn('match')));
-    $('choices-wrap').hidden = false;
-  }
+  $('match-ready').hidden = !state.canMatch || state.stage!=='intake';
   if (state.stage === 'results' && !selected) {
     $('choices-label').textContent = tr('more');
     $('choices-wrap').hidden = false;
@@ -262,10 +320,22 @@ function ratingText(rating) {
 }
 function detailsFor(match) {
   const details = el('details');
+  if (match.score===null) {
+    details.append(el('summary','',tr('details')));
+    for (const criterion of match.criteria) {
+      const source=criterion.source;
+      const row=el('p','',criterion.label);
+      if (source?.url) row.append(' · ',link(tr('source'),source.url));
+      if (source?.text) row.append(el('small','criterion-evidence',source.text));
+      details.append(row);
+    }
+    details.append(el('p','',tr('cost')));
+    return details;
+  }
   if(chatLanguage()!=='ru'){
     details.append(el('summary','',tr('details')+' · '+match.earned+'/'+match.total));
-    for (const c of match.criteria.filter(c=>c.id)) {
-      const row=el('p','',tr(c.id)+' — '+(c.met?'+'+c.weight:c.partial?tr('some'):tr('missing')));
+    for (const c of match.criteria) {
+      const row=el('p','',c.label+' — '+(c.met?'+'+c.weight:c.partial?'+2 / '+c.weight+' · '+tr('some'):tr('missing')));
       if(c.source?.url)row.append(' · ',link(tr('source'),c.source.url));
       details.append(row);
     }
@@ -281,6 +351,7 @@ function detailsFor(match) {
       const label=c.source.companyHome ? 'сайт компании' : c.source.offerUrl ? 'функции почты' : 'основание';
       li.append(' · ',link(label,c.source.url));
     } else if (c.source) li.append(' · по данным каталога');
+    if (c.source?.text) li.append(el('small','criterion-evidence',c.source.text));
     list.append(li);
   }
   details.append(list);
@@ -310,6 +381,19 @@ function selectCompany(id) {
   const heading = target.querySelector('h3');
   if (heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); }
 }
+function marketDirectoryLink() {
+  // Pass only a known category. The brief and the contact details stay in the interview.
+  const categories = {documentData:'docs', voice:'phone', crm:'crm', messages:'chat',
+    knowledge:'knowledge', automation:'process', learning:'training', video:'vision'};
+  const key = state.topicIds?.find(id => Object.hasOwn(categories, id));
+  const link = el('a', 'text-link', 'Сравнить ИИ-услуги компаний и ИП ↗');
+  link.href = '/ai-market' + (key ? '#'+categories[key] : '');
+  link.target = '_blank';
+  link.rel = 'noopener';
+  const row = el('p', 'directory-market');
+  row.append(link, el('span', '', 'Отдельный каталог. Обращение напрямую, без передачи брифа.'));
+  return row;
+}
 function renderResults() {
   const results = $('results');
   results.replaceChildren();
@@ -317,42 +401,50 @@ function renderResults() {
   $('composer').hidden = Boolean(selected);
   $('message').placeholder = tr(state.stage==='results'?'follow':'type');
   if (state.stage !== 'results') return;
-  const chosen = state.matches.find(m => m.id === selected);
+  const language=chatLanguage();
+  const matches=language===state.language ? state.matches : state.matches.map(match=>localizeMatch(match,language,tr));
+  const chosen = matches.find(m => m.id === selected);
   if (chosen) { renderHandoff(chosen); return; }
   const head = el('div', 'results-head');
   head.append(el('h3', '', tr('ready')), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
-  if (!state.matches.length) {
+  if (!matches.length) {
     const empty = el('div', 'empty-results');
     empty.append(el('p', '', tr('nomatch')));
     const browse = el('a', 'text-link', tr('browse')+' →'); browse.href = '#catalog';
-    empty.append(browse); results.append(empty); return;
+    empty.append(browse); results.append(empty);
+    if (language === 'ru') results.append(marketDirectoryLink());
+    return;
   }
-  for (const [i, match] of state.matches.entries()) {
+  for (const [i, match] of matches.entries()) {
     const card = el('article', i === 0 ? 'result first' : 'result');
     const top = el('div', 'result-head');
-    const score = el('strong', 'score', match.score + '%');
-    score.setAttribute('aria-label', 'Совпадение по критериям ' + match.score + '%');
+    const fit = el('div','fit fit-'+match.fitLevel);
+    fit.append(el('span','fit-label',match.fitLabel || tr('matchScore')));
+    if (Number.isFinite(match.score)) {
+      const score = el('strong', 'score', match.score + '%');
+      score.setAttribute('aria-label', tr('matchScore') + ' ' + match.score + '%');
+      fit.append(score);
+    }
     const site=companyLink(match,'match-link');
     const name=el('h4','',match.name);
-    if (match.hasWebsite) name.append(' ',icon('arrow-up-right'));
+    if (site.tagName==='A') name.append(' ',icon('arrow-up-right'));
     else name.append(el('small','',tr('missing')));
     site.append(companyMark(match),name);
-    top.append(site,score);
-    const explanation=match.criteria.find(c=>['mail','mes','mailServer'].includes(c.id) && c.detail);
-    const reason=match.criteria.find(c=>c.met && c.weight===5);
-    card.append(top);
-    if(chatLanguage()!=='ru') {
-      card.append(el('p','',match.criteria.filter(c=>c.id&&(c.met||c.partial)).map(c=>tr(c.id)+(c.partial?' · '+tr('some'):'')).join(' / ')));
-    } else {
-    if (explanation) {
-      card.append(el('p','match-kind',explanation.id!=='mail'?explanation.label:explanation.met ? 'Поиск писем в продукте' : 'Смежный опыт · поиск по смыслу'),
-        el('p','',explanation.detail));
-    } else card.append(el('p','',match.task));
-    if (reason && reason!==explanation) card.append(el('p', '', 'По вашему запросу подтверждено направление «' + reason.label + '».'));
-    for (const criterion of match.criteria) {
-      if (criterion!==explanation && criterion.partial && criterion.detail) card.append(el('p','',criterion.detail));
+    top.append(site,fit);
+    card.append(top,el('p','plain-summary',match.plainSummary || match.summary || match.task));
+    const directions = match.whyList || match.criteria.filter(c=>c.id && (c.met || c.partial)).map(c=>c.label);
+    if (directions.length) {
+      const list=el('ul','match-directions');
+      list.append(...directions.map(text=>el('li','',text)));
+      card.append(list);
     }
+    if (match.verifyPoints?.length) {
+      const call=el('div','verify-points');
+      const list=el('ul');
+      list.append(...match.verifyPoints.map(text=>el('li','',text)));
+      call.append(el('h5','',tr('callTitle')),list);
+      card.append(call);
     }
     card.append(detailsFor(match));
     const actions = el('div', 'actions');
@@ -362,6 +454,7 @@ function renderResults() {
     actions.append(choose);
     card.append(actions); results.append(card);
   }
+  if (language === 'ru') results.append(marketDirectoryLink());
 }
 function contactField(label, name, type, placeholder, full = false) {
   const wrapper = el('label', full ? 'span-all' : '', label);
@@ -371,21 +464,13 @@ function contactField(label, name, type, placeholder, full = false) {
   wrapper.append(input);
   return wrapper;
 }
-const statusMessages = {
-  accepted: 'Почтовый сервер исполнителя принял письмо с брифом и вашими контактами.',
-  awaiting_address: 'Заявка сохранена. Отправка станет возможной, когда в каталоге появится рабочая почта этой компании.',
-  sending: 'Идёт отправка письма исполнителю.',
-  queued: 'Заявка сохранена в очереди. Письмо ещё не отправлено.',
-  rejected: 'Почтовый сервер отклонил письмо. Заявка сохранена для проверки адреса и почтовых настроек.',
-  verify: 'Не удалось подтвердить приём письма. Статус требует проверки по журналу почты.',
-};
 function renderHandoff(match) {
   const box = el('section', 'handoff');
   box.append(button('← '+tr('back'), 'back', () => selectCompany(null)));
   const receipt = state.receipts.find(r => r.company === match.id);
   if (receipt) {
     box.append(el('h3', '', tr('lead')+' '+receipt.id), el('p', '',match.name),
-      el('p', '', tr(statusMessages[receipt.status]?receipt.status:'verify')));
+      el('p', '', tr(Object.hasOwn(translations,receipt.status)?receipt.status:'verify')));
     if (state.inbox && !state.mailReady) box.append(el('p', '',tr('forward')));
     if (receipt.status !== 'accepted') box.append(button(tr('refresh'), 'secondary', () => run(async () => {
       state = await request('/api/session'); render();
@@ -437,17 +522,7 @@ function render() {
     $('footer-title').textContent = [site.brandTitle, site.associationContact].filter(Boolean).join(' · ');
     $('welcome').querySelector('h3').textContent = site.welcomeTitle;
     document.title = site.brandSub + ' · ' + site.brandTitle;
-    if (location.hash !== '#catalog') {
-      $('page-title').textContent = site.brandSub;
-      $('hero-text').textContent = site.brandMeta;
-    }
   }
-  $('mode').textContent = ({
-    script: state.revision ? 'Быстрый ответ · без вызова ИИ' : 'Онлайн · ИИ для сложных вопросов',
-    yandex:'Yandex AI Studio',
-    fallback:'Резервный режим · подбор по каталогу',
-    local:'Локальный режим · подбор по каталогу',
-  })[state.mode];
   $('mode').classList.toggle('live', state.mode === 'yandex' || state.mode === 'script');
   updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); lock(busy);
 }
@@ -457,13 +532,14 @@ function renderDirectory() {
     .join(' ').toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(query));
   $('catalog-count').textContent = 'Найдено ' + companies.length + ' из ' + directory.info.memberCount;
   $('catalog-list').replaceChildren(...companies.map(c => {
-    const card=companyLink(c,'catalog-card');
+    const url=c.hasWebsite && webUrl(c.profileUrl);
+    const card=companyLink(c,'catalog-card',url);
     const header=el('div','logo-row');
     header.append(companyMark(c));
-    if (c.hasWebsite) header.append(icon('arrow-up-right','external-arrow'));
-    const address=c.hasWebsite ? new URL(c.profileUrl).hostname.replace(/^www\./,'') : 'Сайт не подтверждён';
+    if (url) header.append(icon('arrow-up-right','external-arrow'));
+    const address=url ? url.hostname.replace(/^www\./,'') : 'Сайт не подтверждён';
     const domain=el('span','company-domain',address);
-    domain.prepend(icon(c.hasWebsite ? 'globe2' : 'info-circle'));
+    domain.prepend(icon(url ? 'globe2' : 'info-circle'));
     card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
     return card;
   }));
@@ -474,9 +550,7 @@ async function navigate() {
   $('chat-page').hidden = catalog; $('catalog-page').hidden = !catalog;
   $('nav-chat').removeAttribute('aria-current'); $('nav-catalog').removeAttribute('aria-current');
   $(catalog ? 'nav-catalog' : 'nav-chat').setAttribute('aria-current', 'page');
-  $('page-title').textContent = catalog ? 'Каталог участников' : state?.site?.brandSub || 'Навигатор решений';
-  $('hero-text').textContent = catalog ? 'Компетенции компаний Краснодарского края из открытых разделов членства АЦРКК.' :
-    state?.site?.brandMeta || 'Найдите исполнителя для задачи вашего бизнеса среди участников Ассоциации цифрового развития.';
+  renderHero();
   if (catalog) {
     try { directory = await request('/api/catalog'); renderDirectory(); }
     catch { $('catalog-count').textContent = 'Не удалось загрузить каталог. Обновите страницу.'; }
@@ -547,10 +621,20 @@ $('message').addEventListener('keydown', event => {
   }
 });
 $('early').addEventListener('click', () => turn('match'));
+$('match-in-chat').addEventListener('click', () => turn('match'));
 $('copy-brief').addEventListener('click',copyBrief);
 $('how').addEventListener('click', () => $('method-dialog').showModal());
 $('new').addEventListener('click', () => $('reset-dialog').showModal());
 document.querySelectorAll('.close-dialog').forEach(node => node.addEventListener('click', () => node.closest('dialog').close()));
+for (const id of ['method-dialog','editor','reset-dialog']) {
+  const dialog=$(id);
+  dialog.addEventListener('click',event=>{
+    const {clientX:x,clientY:y}=event;
+    if (event.target!==dialog || (x===0 && y===0)) return;
+    const {left,right,top,bottom}=dialog.getBoundingClientRect();
+    if (x<left || x>right || y<top || y>bottom) dialog.close();
+  });
+}
 $('confirm-new').addEventListener('click', () => {
   $('reset-dialog').close();
   run(async () => { state = await request('/api/new', {}); selected = null; $('message').value = ''; render(); });
@@ -561,7 +645,12 @@ const cabinet = setupAccount();
 async function start() {
   await navigate();
   try {
-    [state,translations]=await Promise.all([request('/api/session'),request('/messages.json?v=6')]);
+    const [session,strings,matchCopy]=await Promise.all([
+      request('/api/session'),request('/messages.json?v=14'),import('/match-copy.js?v=14'),
+    ]);
+    state=session;
+    translations=strings;
+    localizeMatch=matchCopy.localizeMatch;
     selected = state.receipts.at(-1)?.company || null; render();
   }
   catch { feedback('Не удалось открыть диалог. Проверьте соединение и обновите страницу.', true); }

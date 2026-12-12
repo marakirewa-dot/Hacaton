@@ -10,3 +10,5 @@
 !data/
 data/*
 !data/contractors.json
+!data/services-knowledge.json
+!data/semantic-dictionary.json

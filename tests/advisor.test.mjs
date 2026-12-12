@@ -50,7 +50,8 @@ test('План использует только выбранные версии
   assert.equal(result.text,pilot);
   assert.equal(result.mode,'yandex');
   assert.equal(request.store,false);
-  assert.equal(request.tools[0].environment.skills.length,4);
+  assert.deepEqual(request.tools[0].environment.skills,[{type:'skill_reference',skill_id:'skill_3',version:'1'}]);
+  assert.equal(request.max_tool_calls,1);
   assert.equal(request.text,undefined);
   assert.doesNotMatch(request.input,/Секретное|Анапе/);
   assert.match(request.input,/Фитнес/);

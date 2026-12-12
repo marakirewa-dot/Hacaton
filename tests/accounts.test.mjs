@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createApp} from '../server.mjs';
 import {newInterview} from '../lib/interview.mjs';
+import {createAccounts} from '../lib/accounts.mjs';
 
 const credentials=()=>({email:randomUUID()+'@example.com',password:randomUUID()});
 async function setup(t,dbPath=':memory:',cloudFetch) {
@@ -169,4 +170,27 @@ test('Число попыток входа с одного адреса огра
   await a.call('session');
   for(let n=0;n<10;n++) await a.call('account/login',{},422);
   await a.call('account/login',credentials(),429);
+});
+
+test('Ограничитель хранит 1024 адреса и освобождает место по истечении их окна',async t=>{
+  let now=0;
+  t.mock.method(performance,'now',()=>now);
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  db.exec('CREATE TABLE sessions (id TEXT PRIMARY KEY, revision INTEGER, state TEXT NOT NULL, touched INTEGER NOT NULL)');
+  const accounts=createAccounts(db,{TRUST_PROXY:'1'});
+  const attempt = (id,status) => assert.rejects(accounts.authenticate(
+    {email:''},{headers:{'x-real-ip':'2001:db8::'+id.toString(16)},socket:{}},null,{},false,false),{status});
+  for (let i=0;i<10;i++) await attempt(0,422);
+  now=1;
+  for (let i=1;i<1024;i++) await attempt(i,422);
+  await attempt(1024,429);
+  await attempt(0,429);
+  await attempt(1,422);
+
+  now=60_000;
+  await attempt(1024,422);
+  await attempt(1025,429);
+  now++;
+  await attempt(1025,422);
 });

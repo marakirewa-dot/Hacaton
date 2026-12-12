@@ -11,8 +11,9 @@ const fitness = 'У нас фитнес-клуб. Уже ведём CRM, про�
 const facts = values => ({...Object.fromEntries(Object.keys(labels).map(k => [k, ''])), ...values});
 const turn = (values, field, question = '', needs = [], options = []) =>
   ({facts: facts(values), field, question, needs, options});
-const sample = turn({problem: 'пропускаем звонки', business: 'фитнес-клуб', tools: 'Уже ведём CRM'},
-  'goal', 'Какой результат звонка вам нужен?', [{id: 'voice', quote: 'пропускаем звонки'}], ['Записать клиента']);
+const sample = {...turn({problem: 'пропускаем звонки', business: 'фитнес-клуб', tools: 'Уже ведём CRM'},
+  'goal', 'Какой результат звонка вам нужен?', [{id: 'voice', quote: 'пропускаем звонки'}], ['Записать клиента']),
+  reply:'Понимаю, звонки легко пропустить, когда администратор занят. Давайте подумаем, как ему помочь.'};
 const reply = answer => Response.json({status: 'completed', output: [
   {type: 'message', content: [{type: 'output_text', text: JSON.stringify(answer)}]},
 ]});
@@ -27,7 +28,7 @@ test('Прямой вызов передаёт серверную инструк
     assert.equal(body.instructions, readFileSync(new URL('../agent-instructions.md', import.meta.url), 'utf8'));
     assert.equal(body.text.format.strict, true);
     assert.equal(body.text.format.type, 'json_schema');
-    assert.deepEqual(body.text.format.schema.required, ['facts','needs','field','question','options']);
+    assert.deepEqual(body.text.format.schema.required, ['facts','needs','field','question','options','reply']);
     assert.deepEqual(Object.keys(input.directions), topics.map(t => t.id));
     assert.equal(input.message, fitness);
     assert.equal(body.store, false);
@@ -39,8 +40,43 @@ test('Прямой вызов передаёт серверную инструк
   assert.equal(state.brief.budget, undefined);
   assert.equal(state.brief.tools, 'Уже ведём CRM');
   assert.equal(state.field, 'goal');
+  assert.equal(state.messages.at(-2).text, sample.reply);
   assert.equal(state.messages.at(-1).text, sample.question);
   assert.equal(state.choices[0].text, 'Записать клиента');
+});
+
+test('Извлечение принимает словоформы и вопросы о работе с почтой', () => {
+  const message='В салоне красоты мы разбираем входящую почту.';
+  const result=validateExtraction({...turn({business:'салон красоты',problem:'разбираем входящую почту',
+    tools:'работаем в YCLIENTS',budget:'100 000 ₽'},'goal','Как сейчас разбираете рабочую почту?',
+  [{id:'mail',quote:'разбираем входящую почту'},{id:'stock',quote:'салон'}],
+  ['Вручную сортируем почту','Моя личная почта','Оставьте рабочую почту']),reply:'Понимаю, входящие отнимают время. Давайте начнём с одной ситуации.'},message);
+  assert.deepEqual(result.facts,{business:'салон красоты',problem:'разбираем входящую почту'});
+  assert.deepEqual(result.needs,['mail']);
+  assert.deepEqual(result.options,['Вручную сортируем почту']);
+  assert.equal(result.question,'Как сейчас разбираете рабочую почту?');
+  assert.match(result.reply,/входящие отнимают время/);
+  assert.deepEqual(validateExtraction(turn({tools:'1С',problem:'нужна почта'},'ready'),
+    'Работаем без 1С, не нужна почта.').facts,{});
+});
+
+test('Подтверждение задачи проходит фильтр ссылок, контактов, цен и названий компаний', () => {
+  const message='Хочу найти того, кто поможет ответить клиентам.';
+  const unsafe=[
+    'Понимаю задачу. Давайте посмотрим на example.org.',
+    'Понимаю. Давайте начнём с вашего личного телефона.',
+    'Понимаю, настройка стоит пять тысяч рублей.',
+    'Понимаю, компания фейксервис подойдёт вам.',
+    'Понимаю, СуперБот возьмёт это на себя.',
+    'Понимаю, здесь поможет fox systems.',
+  ];
+  for (const reply of unsafe) {
+    const result=validateExtraction({...turn({},'problem','Какая у вас почта?'),reply},message);
+    assert.equal(result.reply,'',reply);
+    assert.equal(result.question,'');
+  }
+  const reply='Понимаю, вам важно не пропускать сообщения. Давайте начнём с одного примера.';
+  assert.equal(validateExtraction({...turn({},'problem'),reply},message).reply,reply);
 });
 
 test('Запрос без конкретной операции оставляет вопрос открытым и сохраняет сферу', () => {

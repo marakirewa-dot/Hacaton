@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Внедрение ИИ на Кубани · Компании и ИП</title>
+  <link rel="stylesheet" href="/ai-market.css">
+  <script defer src="/ai-market.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="bar"><span><b>КОД ВНЕДРЕНИЯ</b> &nbsp; / &nbsp; ИССЛЕДОВАНИЕ РЫНКА</span><a id="back" href="/#catalog">Каталог АЦРКК ↗</a></div>
+      <h1>Кому поручить внедрение ИИ</h1>
+      <p>Выберите задачу и узнайте, что проверить до заказа. Здесь собраны предложения компаний и ИП. Написать им можно напрямую.</p>
+      <div id="counts" class="counts"></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Разделы справочника">
+      <button data-view="providers">Исполнители</button>
+      <button data-view="problems">Разобрать задачу</button>
+      <button data-view="pricing">Цены и сроки</button>
+      <button data-view="roi">Окупаемость</button>
+      <button data-view="audit">Как проверяли</button>
+    </nav>
+    <p id="loading" role="status">Загружаем справочник…</p>
+    <section id="providers" hidden>
+      <div class="filters">
+        <label>Где работает исполнитель<select id="area"></select></label>
+        <label>Что нужно сделать<select id="topic"></select></label>
+        <label>Формат услуги<select id="format"></select></label>
+        <label>Название, город, ИНН или задача<input type="search" id="query" placeholder="Например, звонки"></label>
+      </div>
+      <div class="caption"><b id="found" role="status"></b><button id="clear" class="plain">Сбросить фильтры</button></div>
+      <p class="hint" id="guide"></p>
+      <div id="cards" class="grid"></div>
+    </section>
+    <section id="problems" hidden>
+      <h2>С чего начать</h2>
+      <p>Выберите похожую ситуацию. Ответьте на вопросы вместе с сотрудником, который выполняет эту работу.</p>
+      <label class="picker">Ситуация<select id="problem"></select></label>
+      <div id="diagnosis"></div>
+    </section>
+    <section id="pricing" hidden></section>
+    <section id="roi" hidden>
+      <h2>Когда затраты вернутся</h2>
+      <p>Подставьте свои данные за типичный месяц. Все стартовые значения условные. Время на проверку ответа вычтите из экономии минут.</p>
+      <div class="grid">
+        <article class="numbers" id="fields"></article>
+        <article id="math" aria-live="polite"></article>
+      </div>
+    </section>
+    <section id="audit" hidden></section>
+    <footer id="footer"></footer>
+  </main>
+</body>
+</html>

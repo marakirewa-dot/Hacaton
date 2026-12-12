@@ -1,0 +1,5261 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-12-12",
+  "language": "ru",
+  "purpose": "База услуг для диагностики и RAG-подбора исполнителей АЦРКК",
+  "policy": {
+    "unknown_is_not_false": true,
+    "price_and_timeline_are_unconfirmed": true,
+    "source_claim_is_not_a_completed_pilot": true,
+    "company_identity": "Связь только по company_id и проверенному домену/реквизитам. Учредитель не равен действующему участнику.",
+    "evidence": "Положительные функции хранятся в capabilities с source_ids; боли, вопросы и предлагаемые метрики — аналитические поля.",
+    "ai": "explicit означает публичное заявление по данной услуге, не проверенную точность; not_stated означает отсутствие подтверждения, а не отсутствие ИИ.",
+    "exclusions": "not_for и limitations не являются возможностями и не индексируются как положительное доказательство.",
+    "freshness": "checked_on — дата чтения источника или индекса, не дата изменения предложения и не подтверждение готовности взять заказ."
+  },
+  "companies": [
+    {
+      "company_id": "m1",
+      "name": "Академия Топ",
+      "website_url": "https://krd.top-academy.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m2",
+      "name": "Айти Новация",
+      "website_url": "https://itnovation.pro/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members",
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m3",
+      "name": "Айти Спектр",
+      "website_url": "https://www.it-spectrum.tech/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": "ООО «Айти Спектр»",
+        "inn": "2311321723",
+        "source_ids": [
+          "spectr"
+        ]
+      },
+      "identity_note": "Не объединять с itspectr.ru: это другой домен и не подтверждённая идентичность участнику."
+    },
+    {
+      "company_id": "m4",
+      "name": "АТИСС",
+      "website_url": "https://atiss.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": "В каталоге указан АО «АТИСС», на сайте также фигурирует ООО «АТИСС». Новые групповые услуги требуют подтверждения юрлица."
+    },
+    {
+      "company_id": "m5",
+      "name": "ВИНАВТО",
+      "website_url": null,
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m6",
+      "name": "Краснодаргражданпроект",
+      "website_url": "https://krgp.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": "Сайт представляет группу KRGP, включая институт и ООО «Институт ТИМ». Уточнить юридическое лицо подрядчика."
+    },
+    {
+      "company_id": "m7",
+      "name": "КТМ Групп",
+      "website_url": "https://ktm-gr.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m8",
+      "name": "НПП «МВС»",
+      "website_url": "https://npp-mvs.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members",
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m9",
+      "name": "ПКИ",
+      "website_url": "https://electro-port.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": "ПКИ в этом каталоге — профиль зарядной инфраструктуры. Статья о Public Key Infrastructure не подтверждает его услуги."
+    },
+    {
+      "company_id": "m10",
+      "name": "Портал-Юг",
+      "website_url": "https://portal-yug.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m11",
+      "name": "Пятый Элемент",
+      "website_url": "https://5-element.tech/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m12",
+      "name": "С.К.А.Т.",
+      "website_url": "https://www.skat-vending.com/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members",
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m13",
+      "name": "Электротайм",
+      "website_url": null,
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m15",
+      "name": "ConvertMe",
+      "website_url": "https://convertme.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m16",
+      "name": "Qstep",
+      "website_url": "https://www.qstep.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m17",
+      "name": "Russian Robotics",
+      "website_url": "https://rusrobots.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members",
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m18",
+      "name": "Технопарк РЭП",
+      "website_url": "https://technopark-krd.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m19",
+      "name": "Окос Интеллект",
+      "website_url": "https://okosint.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "m20",
+      "name": "ЖилфондСервис",
+      "website_url": "https://jfservice.ru/",
+      "listing_category": "landing_member",
+      "membership_source_urls": [
+        "https://ackk-landing.layero.app/#members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": "ООО «ЖилфондСервис»",
+        "inn": "2311131120",
+        "source_ids": [
+          "arkus"
+        ]
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "dk-isa",
+      "name": "ИСА",
+      "website_url": "https://isoit.ru/",
+      "listing_category": "directory_founder",
+      "membership_source_urls": [
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "dk-cortex",
+      "name": "Кортекс",
+      "website_url": "https://cortex.ooo/",
+      "listing_category": "directory_founder",
+      "membership_source_urls": [
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "dk-avanta",
+      "name": "Аванта Телеком",
+      "website_url": "https://avanta-telecom.ru/",
+      "listing_category": "directory_member",
+      "membership_source_urls": [
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "dk-ssbs",
+      "name": "SSBS",
+      "website_url": null,
+      "listing_category": "directory_member",
+      "membership_source_urls": [
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    },
+    {
+      "company_id": "dk-alpa",
+      "name": "АЛЬПА",
+      "website_url": "https://alpa.studio/",
+      "listing_category": "directory_member",
+      "membership_source_urls": [
+        "https://digitalkuban.ru/members"
+      ],
+      "membership_verification": "Inherited association listing; current contractual membership not independently established.",
+      "legal_identity": {
+        "legal_name": null,
+        "inn": null,
+        "source_ids": []
+      },
+      "identity_note": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "spectr",
+      "url": "https://www.it-spectrum.tech/",
+      "title": "Голосовой робот и реквизиты Айти Спектр",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "ООО \"Айти Спектр\" ИНН 2311321723",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m3"
+      ]
+    },
+    {
+      "id": "atn",
+      "url": "https://itnovation.pro/",
+      "title": "Направления Айти Новации",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Миграция на российское ПО",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m2"
+      ]
+    },
+    {
+      "id": "atn-infra",
+      "url": "https://itnovation.pro/infrastructure",
+      "title": "Инфраструктурные услуги",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "web-серверы, почтовые серверы, виртуальные серверы",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m2"
+      ]
+    },
+    {
+      "id": "atn-soc",
+      "url": "https://itnovation.pro/soc",
+      "title": "SOC и реагирование",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "мониторинг и расследование инцидентов",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m2"
+      ]
+    },
+    {
+      "id": "atn-pd",
+      "url": "https://itnovation.pro/152fz",
+      "title": "Защита персональных данных",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "152-ФЗ",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m2"
+      ]
+    },
+    {
+      "id": "atiss",
+      "url": "https://atiss.ru/",
+      "title": "Группа АТИСС: автоматизация и сервис",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "group",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Система управления производственными процессами – Manufacturing Execution System (MES);",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m4"
+      ]
+    },
+    {
+      "id": "krgp-bim",
+      "url": "https://krgp.ru/bim",
+      "title": "BIM-проектирование KRGP",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "group",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Согласование Заказчиком плана реализации BIM модели (BEP)",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m6"
+      ]
+    },
+    {
+      "id": "krgp-inspection",
+      "url": "https://krgp.ru/services/technical-inspection",
+      "title": "Обследование зданий KRGP",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "group",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Визуальное и инструментальное обследование",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m6"
+      ]
+    },
+    {
+      "id": "ktm",
+      "url": "https://ktm-gr.ru/",
+      "title": "Инженерные системы КТМ",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Автоматизация Освещения и Климат-Контроля",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m7"
+      ]
+    },
+    {
+      "id": "mvs",
+      "url": "https://npp-mvs.ru/projects/",
+      "title": "Проекты НПП МВС",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Система автоматической фотовидеофиксации нарушений ПДД",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m8"
+      ]
+    },
+    {
+      "id": "charge",
+      "url": "https://electro-port.ru/",
+      "title": "Платформа Электро Порт",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Сервер управления и биллинг, личный кабинет, контроль зарядок",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m9"
+      ]
+    },
+    {
+      "id": "portal",
+      "url": "https://portal-yug.ru/",
+      "title": "Предложения Портал-Юг",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Автоматизация торговли",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m10"
+      ]
+    },
+    {
+      "id": "portal-ecm",
+      "url": "https://portal-yug.ru/catalog/catalog-1s/1s-dokumentooborot/element/1s-dokumentooborot-8-korp/",
+      "title": "Портал-Юг: предложение 1С:Документооборот",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "1С:Документооборот 8 КОРП",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m10"
+      ]
+    },
+    {
+      "id": "1c-mail",
+      "url": "https://v8.1c.ru/doc8/funktsionalnyy-pochtovyy-klient/",
+      "title": "Документация производителя 1С",
+      "kind": "product_documentation",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Автоматическая обработка почты",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": []
+    },
+    {
+      "id": "portal-telephony",
+      "url": "https://portal-yug.ru/system-integration/korporativnaya-telefoniya-i-unifitsirovannye-kommunikatsii/",
+      "title": "Корпоративная телефония Портал-Юг",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "переходу с традиционной TDM-телефонии на IP-телефонию",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m10"
+      ]
+    },
+    {
+      "id": "fifth-rag",
+      "url": "https://5-element.tech/cases/AIMessenger",
+      "title": "Ассистент клиентских менеджеров",
+      "kind": "vendor_case",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "AI-ассистента с RAG для автоматизации подбора фин. продуктов",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "m11"
+      ]
+    },
+    {
+      "id": "fifth-support",
+      "url": "https://5-element.tech/cases/AISupport",
+      "title": "Ассистент клиентской поддержки",
+      "kind": "vendor_case",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "показывает источник ответа и оформляет заявки",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "m11"
+      ]
+    },
+    {
+      "id": "fifth-report",
+      "url": "https://5-element.tech/cases/AIReport",
+      "title": "Ассистент для отчётности",
+      "kind": "vendor_case",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Генерация визуальных и текстовых отчётов под задачи клиента",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "m11"
+      ]
+    },
+    {
+      "id": "fifth-copilot",
+      "url": "https://5-element.tech/cases/Copilot",
+      "title": "Copilot для разработки",
+      "kind": "vendor_case",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "рекомендациями ИИ до этапа Pull Request",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "m11"
+      ]
+    },
+    {
+      "id": "fifth-home",
+      "url": "https://5-element.tech/",
+      "title": "AI и разработка Пятый Элемент",
+      "kind": "vendor_page",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Обучаем сотрудников применению AI-сервисов",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "m11"
+      ]
+    },
+    {
+      "id": "skat-neurodoc",
+      "url": "https://www.skat-vending.com/NeuroDoc.php",
+      "title": "NeuroDoc: учебный виртуальный пациент",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Обучение клиническому мышлению производится с применением виртуального пациента.",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m12"
+      ]
+    },
+    {
+      "id": "skat-neurotech",
+      "url": "https://www.skat-vending.com/NeuroTech.php",
+      "title": "NeuroTech: образовательная платформа",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Образовательная платформа с искусственным интеллектом NeuroTech",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m12"
+      ]
+    },
+    {
+      "id": "skat-queue",
+      "url": "https://www.skat-vending.com/queue.php",
+      "title": "ГосКод-ОЧЕРЕДЬ",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Система управления очередями (СУО) «ГосКод-ОЧЕРЕДЬ»",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m12"
+      ]
+    },
+    {
+      "id": "convert",
+      "url": "https://convertme.ru/",
+      "title": "Услуги ConvertMe",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Внедрение и сопровождение CRM",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m15"
+      ]
+    },
+    {
+      "id": "qstep",
+      "url": "https://www.qstep.ru/",
+      "title": "Инфраструктура и защита Qstep",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Облачные решения и виртуализация",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m16"
+      ]
+    },
+    {
+      "id": "robots",
+      "url": "https://rusrobots.ru/",
+      "title": "Разработка и интеграция Russian Robotics",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Разработка мобильных приложений",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m17"
+      ]
+    },
+    {
+      "id": "robots-ai",
+      "url": "https://rusrobots.ru/razrabotka-ai-reshenij",
+      "title": "ИИ для бизнеса Russian Robotics",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Внедрение чат-ботов и виртуальных ассистентов",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m17"
+      ]
+    },
+    {
+      "id": "robots-video",
+      "url": "https://rusrobots.ru/videoanalitika-dlya-bezopasnosti",
+      "title": "Видеоаналитика безопасности Russian Robotics",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Например, распознавание лиц, анализ кассовых операций, контроль СИЗ",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m17"
+      ]
+    },
+    {
+      "id": "okos",
+      "url": "https://okosint.ru/",
+      "title": "Сетевое оборудование Окос Интеллект",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Управляемые Ethernet-коммутаторы",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m19"
+      ]
+    },
+    {
+      "id": "arkus",
+      "url": "https://help.jfservice.ru/reglament.htm",
+      "title": "Поддержка АРКУС и реквизиты ЖилфондСервис",
+      "kind": "product_documentation",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "ООО «ЖилфондСервис»",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m20"
+      ]
+    },
+    {
+      "id": "avanta",
+      "url": "https://avanta-telecom.ru/",
+      "title": "Услуги Аванта Телеком",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Wi-Fi для ваших гостей.",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "dk-avanta"
+      ]
+    },
+    {
+      "id": "avanta-wifi",
+      "url": "https://avanta-telecom.ru/wifi/",
+      "title": "Гостевой Wi-Fi Аванта Телеком",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Публичный Wi-Fi",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "dk-avanta"
+      ]
+    },
+    {
+      "id": "alpa",
+      "url": "https://alpa.studio/",
+      "title": "Разработка АЛЬПА",
+      "kind": "vendor_page",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "РАЗРАБОТКА ВЕБ-СЕРВИСА",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "dk-alpa"
+      ]
+    },
+    {
+      "id": "top",
+      "url": "https://krd.top-academy.ru/education/corporate-training",
+      "title": "Корпоративное обучение Академия ТОП",
+      "kind": "vendor_page",
+      "access": "search_index",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "подберем для вашей компании подходящую программу обучения",
+      "verification_note": "Проверен текст в поисковом индексе; прямое чтение страницы ограничено.",
+      "independent_validation": false,
+      "company_ids": [
+        "m1"
+      ]
+    },
+    {
+      "id": "cortex",
+      "url": "https://cortex.ooo/company/",
+      "title": "Направления Кортекс",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Безопасная электронная почта с ИИ",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "dk-cortex"
+      ]
+    },
+    {
+      "id": "techpark",
+      "url": "https://technopark-krd.ru/",
+      "title": "Технопарк РЭП: инфраструктура и перспективы",
+      "kind": "vendor_page",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Перспективные направления",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": [
+        "m18"
+      ]
+    },
+    {
+      "id": "association",
+      "url": "https://digitalkuban.ru/members",
+      "title": "Участники и учредители АЦРКК",
+      "kind": "association_directory",
+      "access": "web_page",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": "Аутсорсинговая компания полного цикла.",
+      "verification_note": "Проверен доступный текст первоисточника.",
+      "independent_validation": false,
+      "company_ids": []
+    },
+    {
+      "id": "legacy-landing",
+      "url": "https://ackk-landing.layero.app/#solutions",
+      "title": "Сохранённый каталог АЦРКК",
+      "kind": "association_directory",
+      "access": "prior_catalog",
+      "scope": "company",
+      "checked_on": "2026-12-12",
+      "anchor_quote": null,
+      "verification_note": "Сохранённая запись исходного каталога. Повторное чтение первоисточника не выполнено.",
+      "independent_validation": false,
+      "company_ids": []
+    }
+  ],
+  "services": [
+    {
+      "id": "m3-voice",
+      "company_id": "m3",
+      "name": "Голосовой помощник для входящих звонков",
+      "summary": "Облачный голосовой помощник обрабатывает звонки по сценарию. Записывает клиентов и подтверждает визиты.",
+      "topic_ids": [
+        "voice"
+      ],
+      "business_problems": [
+        "Администратор не успевает отвечать на звонки",
+        "Клиенты не могут записаться по телефону"
+      ],
+      "search_phrases": [
+        "Администратор не успевает отвечать на звонки",
+        "Клиенты не могут записаться по телефону"
+      ],
+      "capabilities": [
+        {
+          "id": "voice-1",
+          "text": "Облачный голосовой помощник обрабатывает звонки по сценарию",
+          "source_ids": [
+            "spectr"
+          ]
+        },
+        {
+          "id": "voice-2",
+          "text": "Записывает клиентов и подтверждает визиты",
+          "source_ids": [
+            "spectr"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [
+          "Облачный запуск"
+        ],
+        "to_verify": [
+          "Подключение телефонии и расписания"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Ремонт и настройка неисправной АТС",
+        "Постановка медицинского диагноза"
+      ],
+      "clarifying_questions": [
+        "Что должен сделать помощник в конце звонка?",
+        "Где хранится актуальное расписание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "spectr"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m3-outbound",
+      "company_id": "m3",
+      "name": "Сценарный обзвон и напоминания",
+      "summary": "Автоматизированный обзвон. Напоминания о визите и перенос записи.",
+      "topic_ids": [
+        "voice"
+      ],
+      "business_problems": [
+        "Сотрудники вручную напоминают клиентам о записи"
+      ],
+      "search_phrases": [
+        "Сотрудники вручную напоминают клиентам о записи"
+      ],
+      "capabilities": [
+        {
+          "id": "outbound-1",
+          "text": "Автоматизированный обзвон",
+          "source_ids": [
+            "spectr"
+          ]
+        },
+        {
+          "id": "outbound-2",
+          "text": "Напоминания о визите и перенос записи",
+          "source_ids": [
+            "spectr"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Гарантия роста продаж",
+        "Ремонт телефонного оборудования"
+      ],
+      "clarifying_questions": [
+        "Кому и в каких случаях нужно звонить?",
+        "Как фиксировать результат разговора?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "spectr"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m2-mail-infrastructure",
+      "company_id": "m2",
+      "name": "Почтовые серверы и инфраструктура",
+      "summary": "Подбор и настройка серверов, включая почтовые серверы. Настройка ролей сервера и прав пользователей.",
+      "topic_ids": [
+        "mailServer",
+        "servers"
+      ],
+      "business_problems": [
+        "Письма не доходят до сотрудников",
+        "Нужен перенос почтового сервера"
+      ],
+      "search_phrases": [
+        "Письма не доходят до сотрудников",
+        "Нужен перенос почтового сервера"
+      ],
+      "capabilities": [
+        {
+          "id": "mail-infrastructure-1",
+          "text": "Подбор и настройка серверов, включая почтовые серверы",
+          "source_ids": [
+            "atn-infra"
+          ]
+        },
+        {
+          "id": "mail-infrastructure-2",
+          "text": "Настройка ролей сервера и прав пользователей",
+          "source_ids": [
+            "atn-infra"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Диагностику доставки и поддержку конкретной почтовой системы нужно согласовать."
+      ],
+      "not_for": [
+        "Назначение ответственных за письма",
+        "Контроль срока ответа на обращение"
+      ],
+      "clarifying_questions": [
+        "Письмо не доставляется или на него не отвечают?",
+        "Какая почтовая система используется?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atn-infra"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m2-soc",
+      "company_id": "m2",
+      "name": "Мониторинг ИБ и реагирование SOC",
+      "summary": "Круглосуточный мониторинг событий информационной безопасности. Расследование и реагирование на инциденты.",
+      "topic_ids": [
+        "security"
+      ],
+      "business_problems": [
+        "Некому отслеживать кибератаки",
+        "Нужен внешний центр мониторинга безопасности"
+      ],
+      "search_phrases": [
+        "Некому отслеживать кибератаки",
+        "Нужен внешний центр мониторинга безопасности"
+      ],
+      "capabilities": [
+        {
+          "id": "soc-1",
+          "text": "Круглосуточный мониторинг событий информационной безопасности",
+          "source_ids": [
+            "atn-soc"
+          ]
+        },
+        {
+          "id": "soc-2",
+          "text": "Расследование и реагирование на инциденты",
+          "source_ids": [
+            "atn-soc"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [
+          "SOC как сервис",
+          "Гибридная модель"
+        ],
+        "to_verify": [
+          "Состав источников событий и SLA"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Гарантия отсутствия всех атак"
+      ],
+      "clarifying_questions": [
+        "Какие системы и журналы нужно подключить?",
+        "Кто принимает решение при обнаружении инцидента?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atn-soc"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m2-personal-data",
+      "company_id": "m2",
+      "name": "Документы и меры защиты персональных данных",
+      "summary": "Консалтинг и подготовка организационной документации по защите персональных данных.",
+      "topic_ids": [
+        "security"
+      ],
+      "business_problems": [
+        "Не понимаем, какие документы по персональным данным нужны"
+      ],
+      "search_phrases": [
+        "Не понимаем, какие документы по персональным данным нужны"
+      ],
+      "capabilities": [
+        {
+          "id": "personal-data-1",
+          "text": "Консалтинг и подготовка организационной документации по защите персональных данных",
+          "source_ids": [
+            "atn-pd",
+            "atn"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Автоматическая гарантия соответствия законодательству"
+      ],
+      "clarifying_questions": [
+        "Какие категории данных обрабатываются?",
+        "Какие системы входят в границы проекта?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atn-pd",
+          "atn"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m2-migration",
+      "company_id": "m2",
+      "name": "Импортозамещение инфраструктуры",
+      "summary": "Миграция на российское ПО. Внедрение ОС, виртуализации и резервного копирования.",
+      "topic_ids": [
+        "servers"
+      ],
+      "business_problems": [
+        "Нужно заменить зарубежное ПО",
+        "Нужен план миграции без потери данных"
+      ],
+      "search_phrases": [
+        "Нужно заменить зарубежное ПО",
+        "Нужен план миграции без потери данных"
+      ],
+      "capabilities": [
+        {
+          "id": "migration-1",
+          "text": "Миграция на российское ПО",
+          "source_ids": [
+            "atn"
+          ]
+        },
+        {
+          "id": "migration-2",
+          "text": "Внедрение ОС, виртуализации и резервного копирования",
+          "source_ids": [
+            "atn"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Уже подтверждённая совместимость всех приложений"
+      ],
+      "clarifying_questions": [
+        "Какие продукты заменяем?",
+        "Какие зависимости и допустимое время простоя?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atn"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m2-it-outsourcing",
+      "company_id": "m2",
+      "name": "ИТ-аутсорсинг и техническая поддержка",
+      "summary": "Аутсорсинг и аутстаффинг ИТ на площадке и удалённо. Поддержка первой и второй линии.",
+      "topic_ids": [
+        "outsourcing"
+      ],
+      "business_problems": [
+        "Нужен подрядчик для ИТ-поддержки",
+        "Некому сопровождать ИТ-инфраструктуру"
+      ],
+      "search_phrases": [
+        "Нужен подрядчик для ИТ-поддержки",
+        "Некому сопровождать ИТ-инфраструктуру"
+      ],
+      "capabilities": [
+        {
+          "id": "it-outsourcing-1",
+          "text": "Аутсорсинг и аутстаффинг ИТ на площадке и удалённо",
+          "source_ids": [
+            "atn"
+          ]
+        },
+        {
+          "id": "it-outsourcing-2",
+          "text": "Поддержка первой и второй линии",
+          "source_ids": [
+            "atn"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Разработка любой ИИ-модели без отдельного проекта"
+      ],
+      "clarifying_questions": [
+        "Какие системы и рабочие места передаются на поддержку?",
+        "Какой режим обслуживания и SLA необходим?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atn"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m4-mes",
+      "company_id": "m4",
+      "name": "Управление производственными процессами MES",
+      "summary": "Manufacturing Execution System (MES) для управления производственными процессами.",
+      "topic_ids": [
+        "mes"
+      ],
+      "business_problems": [
+        "Не видим ход выпуска продукции в цехе",
+        "Нужна MES для производства"
+      ],
+      "search_phrases": [
+        "Не видим ход выпуска продукции в цехе",
+        "Нужна MES для производства"
+      ],
+      "capabilities": [
+        {
+          "id": "mes-1",
+          "text": "Manufacturing Execution System (MES) для управления производственными процессами",
+          "source_ids": [
+            "atiss"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Источник относится к группе компаний; юридическое лицо исполнителя требует подтверждения."
+      ],
+      "not_for": [
+        "Подтверждённое прогнозирование брака нейросетью"
+      ],
+      "clarifying_questions": [
+        "Какие операции и оборудование нужно учитывать?",
+        "Какой обмен с учётной системой необходим?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atiss"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "group",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m4-plc",
+      "company_id": "m4",
+      "name": "АСУ ТП, ПЛК и пусконаладка",
+      "summary": "Внедрение и модернизация АСУ ТП. Программирование и интеграция ПЛК. Пусконаладка промышленных систем.",
+      "topic_ids": [
+        "factory"
+      ],
+      "business_problems": [
+        "Нужно модернизировать управление производственной линией"
+      ],
+      "search_phrases": [
+        "Нужно модернизировать управление производственной линией"
+      ],
+      "capabilities": [
+        {
+          "id": "plc-1",
+          "text": "Внедрение и модернизация АСУ ТП",
+          "source_ids": [
+            "atiss"
+          ]
+        },
+        {
+          "id": "plc-2",
+          "text": "Программирование и интеграция ПЛК",
+          "source_ids": [
+            "atiss"
+          ]
+        },
+        {
+          "id": "plc-3",
+          "text": "Пусконаладка промышленных систем",
+          "source_ids": [
+            "atiss"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Источник относится к группе компаний; юридическое лицо исполнителя требует подтверждения."
+      ],
+      "not_for": [
+        "Готовая модель компьютерного зрения для поиска царапин"
+      ],
+      "clarifying_questions": [
+        "Какие контроллеры и оборудование используются?",
+        "Какое окно остановки производства допустимо?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atiss"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "group",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m4-maintenance",
+      "company_id": "m4",
+      "name": "Сервис АСУ ТП и система ТОиР",
+      "summary": "Сервисное обслуживание АСУ ТП. Внедрение информационной системы управления ТОиР.",
+      "topic_ids": [
+        "factory"
+      ],
+      "business_problems": [
+        "Обслуживание оборудования ведётся вручную"
+      ],
+      "search_phrases": [
+        "Обслуживание оборудования ведётся вручную"
+      ],
+      "capabilities": [
+        {
+          "id": "maintenance-1",
+          "text": "Сервисное обслуживание АСУ ТП",
+          "source_ids": [
+            "atiss"
+          ]
+        },
+        {
+          "id": "maintenance-2",
+          "text": "Внедрение информационной системы управления ТОиР",
+          "source_ids": [
+            "atiss"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Источник относится к группе компаний; юридическое лицо исполнителя требует подтверждения."
+      ],
+      "not_for": [
+        "Предиктивный ремонт на основе ИИ без отдельного подтверждения"
+      ],
+      "clarifying_questions": [
+        "Какие объекты и регламенты обслуживания нужно учитывать?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "atiss"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "group",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m6-bim",
+      "company_id": "m6",
+      "name": "BIM-моделирование зданий",
+      "summary": "Создание BIM-модели здания по согласованным требованиям. Согласование EIR и BEP. Разделы архитектуры, конструкций и инженерных систем.",
+      "topic_ids": [
+        "bim"
+      ],
+      "business_problems": [
+        "Разделы проекта здания не согласованы",
+        "Нужна цифровая модель здания"
+      ],
+      "search_phrases": [
+        "Разделы проекта здания не согласованы",
+        "Нужна цифровая модель здания"
+      ],
+      "capabilities": [
+        {
+          "id": "bim-1",
+          "text": "Создание BIM-модели здания по согласованным требованиям",
+          "source_ids": [
+            "krgp-bim"
+          ]
+        },
+        {
+          "id": "bim-2",
+          "text": "Согласование EIR и BEP",
+          "source_ids": [
+            "krgp-bim"
+          ]
+        },
+        {
+          "id": "bim-3",
+          "text": "Разделы архитектуры, конструкций и инженерных систем",
+          "source_ids": [
+            "krgp-bim"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Источник относится к группе компаний; юридическое лицо исполнителя требует подтверждения."
+      ],
+      "not_for": [
+        "Генерация BIM-модели нейросетью по эскизу"
+      ],
+      "clarifying_questions": [
+        "Какой состав разделов и уровень детализации нужен?",
+        "Какие исходные данные и формат передачи модели?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "krgp-bim"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "group",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m6-inspection",
+      "company_id": "m6",
+      "name": "Техническое обследование зданий",
+      "summary": "Визуальное и инструментальное обследование здания. Подготовка отчёта о техническом состоянии и возможности реконструкции.",
+      "topic_ids": [],
+      "business_problems": [
+        "Нужно обследовать здание перед реконструкцией",
+        "Появились повреждения строительных конструкций"
+      ],
+      "search_phrases": [
+        "Нужно обследовать здание перед реконструкцией",
+        "Появились повреждения строительных конструкций"
+      ],
+      "capabilities": [
+        {
+          "id": "inspection-1",
+          "text": "Визуальное и инструментальное обследование здания",
+          "source_ids": [
+            "krgp-inspection"
+          ]
+        },
+        {
+          "id": "inspection-2",
+          "text": "Подготовка отчёта о техническом состоянии и возможности реконструкции",
+          "source_ids": [
+            "krgp-inspection"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Источник относится к группе компаний; юридическое лицо исполнителя требует подтверждения."
+      ],
+      "not_for": [
+        "Диагностика состояния здания только по фотографии с ИИ"
+      ],
+      "clarifying_questions": [
+        "Какой объект и цель обследования?",
+        "Какие документы и доступ на объект доступны?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "krgp-inspection"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "group",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m7-building",
+      "company_id": "m7",
+      "name": "Автоматизация освещения и климата",
+      "summary": "Проектирование и внедрение автоматизации помещений. Управление освещением и климатом.",
+      "topic_ids": [
+        "building"
+      ],
+      "business_problems": [
+        "Свет и климат здания управляются вручную"
+      ],
+      "search_phrases": [
+        "Свет и климат здания управляются вручную"
+      ],
+      "capabilities": [
+        {
+          "id": "building-1",
+          "text": "Проектирование и внедрение автоматизации помещений",
+          "source_ids": [
+            "ktm"
+          ]
+        },
+        {
+          "id": "building-2",
+          "text": "Управление освещением и климатом",
+          "source_ids": [
+            "ktm"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "ИИ-прогноз энергопотребления"
+      ],
+      "clarifying_questions": [
+        "Какие зоны и инженерные системы нужно объединить?",
+        "Какое оборудование установлено?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "ktm"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m7-panels",
+      "company_id": "m7",
+      "name": "Проектирование и изготовление электрощитов",
+      "summary": "Проектирование и сборка электрощитов. Электромонтаж и обслуживание щитового оборудования.",
+      "topic_ids": [
+        "building"
+      ],
+      "business_problems": [
+        "Нужны щиты управления инженерными системами"
+      ],
+      "search_phrases": [
+        "Нужны щиты управления инженерными системами"
+      ],
+      "capabilities": [
+        {
+          "id": "panels-1",
+          "text": "Проектирование и сборка электрощитов",
+          "source_ids": [
+            "ktm"
+          ]
+        },
+        {
+          "id": "panels-2",
+          "text": "Электромонтаж и обслуживание щитового оборудования",
+          "source_ids": [
+            "ktm"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Разработка универсального ИИ-ассистента"
+      ],
+      "clarifying_questions": [
+        "Какие нагрузки и схемы подключения?",
+        "Нужны проектирование, сборка или обслуживание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "ktm"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m7-engineering",
+      "company_id": "m7",
+      "name": "BIM инженерных систем",
+      "summary": "BIM-проектирование инженерных систем здания.",
+      "topic_ids": [
+        "bim"
+      ],
+      "business_problems": [
+        "Нужно согласовать инженерные сети в модели здания"
+      ],
+      "search_phrases": [
+        "Нужно согласовать инженерные сети в модели здания"
+      ],
+      "capabilities": [
+        {
+          "id": "engineering-1",
+          "text": "BIM-проектирование инженерных систем здания",
+          "source_ids": [
+            "ktm"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Генерация модели нейросетью"
+      ],
+      "clarifying_questions": [
+        "Какие инженерные разделы входят в проект?",
+        "Какой формат модели требуется?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "ktm"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m8-traffic",
+      "company_id": "m8",
+      "name": "Фотовидеофиксация дорожных нарушений",
+      "summary": "Комплексы автоматической фотовидеофиксации нарушений ПДД. Системы фиксации парковки и нарушений остановки.",
+      "topic_ids": [
+        "video"
+      ],
+      "business_problems": [
+        "Нужна автоматическая фиксация дорожных нарушений"
+      ],
+      "search_phrases": [
+        "Нужна автоматическая фиксация дорожных нарушений"
+      ],
+      "capabilities": [
+        {
+          "id": "traffic-1",
+          "text": "Комплексы автоматической фотовидеофиксации нарушений ПДД",
+          "source_ids": [
+            "mvs"
+          ]
+        },
+        {
+          "id": "traffic-2",
+          "text": "Системы фиксации парковки и нарушений остановки",
+          "source_ids": [
+            "mvs"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Распознавание производственного брака на деталях"
+      ],
+      "clarifying_questions": [
+        "Какие события и места контроля?",
+        "Какие требования к передаче результатов?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "mvs"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m8-driver-training",
+      "company_id": "m8",
+      "name": "Автоматизация экзаменов водителей",
+      "summary": "Автоматизированные комплексы теоретического и практического экзамена водителей.",
+      "topic_ids": [],
+      "business_problems": [
+        "Нужно оснастить экзаменационный класс или автодром"
+      ],
+      "search_phrases": [
+        "Нужно оснастить экзаменационный класс или автодром"
+      ],
+      "capabilities": [
+        {
+          "id": "driver-training-1",
+          "text": "Автоматизированные комплексы теоретического и практического экзамена водителей",
+          "source_ids": [
+            "mvs"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Корпоративная LMS общего назначения"
+      ],
+      "clarifying_questions": [
+        "Какой этап обучения и экзамена автоматизируем?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "mvs"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m9-charging",
+      "company_id": "m9",
+      "name": "Управление зарядными станциями и биллинг",
+      "summary": "Платформа управления зарядными сессиями, тарифами и платежами. Личный кабинет и мобильное приложение для зарядной инфраструктуры.",
+      "topic_ids": [
+        "charging"
+      ],
+      "business_problems": [
+        "Зарядные станции не объединены в систему",
+        "Нужно принимать оплату за зарядку"
+      ],
+      "search_phrases": [
+        "Зарядные станции не объединены в систему",
+        "Нужно принимать оплату за зарядку"
+      ],
+      "capabilities": [
+        {
+          "id": "charging-1",
+          "text": "Платформа управления зарядными сессиями, тарифами и платежами",
+          "source_ids": [
+            "charge"
+          ]
+        },
+        {
+          "id": "charging-2",
+          "text": "Личный кабинет и мобильное приложение для зарядной инфраструктуры",
+          "source_ids": [
+            "charge"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Инфраструктура открытых ключей PKI",
+        "Разработка произвольного мобильного приложения"
+      ],
+      "clarifying_questions": [
+        "Какие модели станций и протоколы подключения?",
+        "Нужно подключение к сети оператора или отдельная платформа?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "charge"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m10-trade",
+      "company_id": "m10",
+      "name": "Автоматизация торгового учёта на 1С",
+      "summary": "Подбор и внедрение 1С для торгового учёта. Предложения 1С:Управление торговлей, 1С:Розница и 1С:ERP.",
+      "topic_ids": [
+        "stock"
+      ],
+      "business_problems": [
+        "Остатки сверяют вручную",
+        "Нужен учёт товаров и склада"
+      ],
+      "search_phrases": [
+        "Остатки сверяют вручную",
+        "Нужен учёт товаров и склада"
+      ],
+      "capabilities": [
+        {
+          "id": "trade-1",
+          "text": "Подбор и внедрение 1С для торгового учёта",
+          "source_ids": [
+            "portal"
+          ]
+        },
+        {
+          "id": "trade-2",
+          "text": "Предложения 1С:Управление торговлей, 1С:Розница и 1С:ERP",
+          "source_ids": [
+            "portal"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Прогнозирование спроса нейросетью"
+      ],
+      "clarifying_questions": [
+        "В какой системе ведутся остатки?",
+        "Где возникают расхождения и какие точки учёта нужны?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "portal"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m10-ecm",
+      "company_id": "m10",
+      "name": "Документооборот на 1С",
+      "summary": "Внедрение продукта 1С:Документооборот 8 КОРП.",
+      "topic_ids": [
+        "documents"
+      ],
+      "business_problems": [
+        "Договоры долго согласовываются",
+        "Документы и поручения разрознены"
+      ],
+      "search_phrases": [
+        "Договоры долго согласовываются",
+        "Документы и поручения разрознены"
+      ],
+      "capabilities": [
+        {
+          "id": "ecm-1",
+          "text": "Внедрение продукта 1С:Документооборот 8 КОРП",
+          "source_ids": [
+            "portal-ecm"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Автоматическая юридическая экспертиза нейросетью"
+      ],
+      "clarifying_questions": [
+        "Какие маршруты согласования и роли нужны?",
+        "Какие системы должны обмениваться документами?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "portal-ecm"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m10-mail-search",
+      "company_id": "m10",
+      "name": "Поиск писем и связь с документами в 1С",
+      "summary": "Предлагаемый продукт 1С:Документооборот поддерживает поиск писем по тексту и вложениям. Письма связываются с документами и задачами. Предусмотрены настраиваемые правила обработки почты.",
+      "topic_ids": [
+        "mail"
+      ],
+      "business_problems": [
+        "Сотрудники долго ищут переписку",
+        "Теряются договорённости в письмах"
+      ],
+      "search_phrases": [
+        "Сотрудники долго ищут переписку",
+        "Теряются договорённости в письмах"
+      ],
+      "capabilities": [
+        {
+          "id": "mail-search-1",
+          "text": "Предлагаемый продукт 1С:Документооборот поддерживает поиск писем по тексту и вложениям",
+          "source_ids": [
+            "portal-ecm",
+            "1c-mail"
+          ]
+        },
+        {
+          "id": "mail-search-2",
+          "text": "Письма связываются с документами и задачами",
+          "source_ids": [
+            "portal-ecm",
+            "1c-mail"
+          ]
+        },
+        {
+          "id": "mail-search-3",
+          "text": "Предусмотрены настраиваемые правила обработки почты",
+          "source_ids": [
+            "portal-ecm",
+            "1c-mail"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [
+          "Почтовый клиент в 1С:Документообороте"
+        ],
+        "to_verify": [
+          "Конкретный почтовый провайдер и версия 1С"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Возможности продукта подтверждены отдельно от предложения интегратора; внедрение у конкретного клиента не подтверждено."
+      ],
+      "not_for": [
+        "Подтверждённая нейросетевая обработка почты",
+        "Готовая автоматическая очередь ответственных за письма"
+      ],
+      "clarifying_questions": [
+        "Письма не доходят или трудно найти старую переписку?",
+        "Готовы использовать почту внутри 1С:Документооборота?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "portal-ecm",
+          "1c-mail"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m10-telephony",
+      "company_id": "m10",
+      "name": "Корпоративная IP-телефония",
+      "summary": "Внедрение корпоративной телефонии и унифицированных коммуникаций. Переход с TDM на IP-телефонию.",
+      "topic_ids": [],
+      "business_problems": [
+        "Нужно обновить офисную телефонию"
+      ],
+      "search_phrases": [
+        "Нужно обновить офисную телефонию"
+      ],
+      "capabilities": [
+        {
+          "id": "telephony-1",
+          "text": "Внедрение корпоративной телефонии и унифицированных коммуникаций",
+          "source_ids": [
+            "portal-telephony"
+          ]
+        },
+        {
+          "id": "telephony-2",
+          "text": "Переход с TDM на IP-телефонию",
+          "source_ids": [
+            "portal-telephony"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Уже подтверждённый ремонт конкретной неисправной АТС",
+        "Голосовой робот"
+      ],
+      "clarifying_questions": [
+        "Нужно внедрение новой системы или ремонт существующей АТС?",
+        "Какая модель АТС и оператор связи?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "portal-telephony"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m11-rag",
+      "company_id": "m11",
+      "name": "RAG-ассистент для подбора продуктов",
+      "summary": "AI-ассистент с RAG для подбора финансовых продуктов. Персональные рекомендации клиентским менеджерам.",
+      "topic_ids": [
+        "knowledge"
+      ],
+      "business_problems": [
+        "Менеджеры долго ищут подходящие продукты"
+      ],
+      "search_phrases": [
+        "Менеджеры долго ищут подходящие продукты"
+      ],
+      "capabilities": [
+        {
+          "id": "rag-1",
+          "text": "AI-ассистент с RAG для подбора финансовых продуктов",
+          "source_ids": [
+            "fifth-rag"
+          ]
+        },
+        {
+          "id": "rag-2",
+          "text": "Персональные рекомендации клиентским менеджерам",
+          "source_ids": [
+            "fifth-rag"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "fifth-rag"
+        ],
+        "note": "В кейсе прямо заявлен AI-ассистент с RAG."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Готовое решение для любой отрасли без адаптации"
+      ],
+      "clarifying_questions": [
+        "Какие документы и правила определяют подбор?",
+        "Как проверяется правильность рекомендации?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_case",
+        "source_ids": [
+          "fifth-rag"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m11-support",
+      "company_id": "m11",
+      "name": "ИИ-ассистент клиентской поддержки",
+      "summary": "AI-ассистент отвечает по базе знаний и показывает источник. Оформляет заявки в сценарии клиентской поддержки.",
+      "topic_ids": [
+        "knowledge"
+      ],
+      "business_problems": [
+        "Операторы отвечают на одинаковые вопросы",
+        "Регламенты хранятся в разных местах"
+      ],
+      "search_phrases": [
+        "Операторы отвечают на одинаковые вопросы",
+        "Регламенты хранятся в разных местах"
+      ],
+      "capabilities": [
+        {
+          "id": "support-1",
+          "text": "AI-ассистент отвечает по базе знаний и показывает источник",
+          "source_ids": [
+            "fifth-support"
+          ]
+        },
+        {
+          "id": "support-2",
+          "text": "Оформляет заявки в сценарии клиентской поддержки",
+          "source_ids": [
+            "fifth-support"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "fifth-support"
+        ],
+        "note": "Кейс описывает AI-поддержку; перечислены чат, голос и почта."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Почтовый канал поддержки не доказывает поиск по всему архиву писем или распределение ответственных."
+      ],
+      "not_for": [
+        "Диагностика заболеваний реальных пациентов",
+        "Ремонт почтового сервера"
+      ],
+      "clarifying_questions": [
+        "Какие вопросы можно закрывать автоматически?",
+        "Когда нужен перевод на оператора?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_case",
+        "source_ids": [
+          "fifth-support"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m11-reports",
+      "company_id": "m11",
+      "name": "ИИ-ассистент подготовки отчётности",
+      "summary": "AI-ассистент с RAG для подготовки отчётности. Сбор и анализ данных и формирование текстовых и визуальных отчётов.",
+      "topic_ids": [],
+      "business_problems": [
+        "Аналитики вручную собирают отчёты из разных систем"
+      ],
+      "search_phrases": [
+        "Аналитики вручную собирают отчёты из разных систем"
+      ],
+      "capabilities": [
+        {
+          "id": "reports-1",
+          "text": "AI-ассистент с RAG для подготовки отчётности",
+          "source_ids": [
+            "fifth-report"
+          ]
+        },
+        {
+          "id": "reports-2",
+          "text": "Сбор и анализ данных и формирование текстовых и визуальных отчётов",
+          "source_ids": [
+            "fifth-report"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "fifth-report"
+        ],
+        "note": "ИИ и RAG прямо указаны в описании кейса."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Гарантированная точность прогнозов на новых данных"
+      ],
+      "clarifying_questions": [
+        "Какие источники и шаблон отчёта?",
+        "Как проверять правильность цифр и выводов?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_case",
+        "source_ids": [
+          "fifth-report"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m11-copilot",
+      "company_id": "m11",
+      "name": "ИИ в процессе разработки",
+      "summary": "Интеграция ИИ в процессы разработки. ИИ-рекомендации при статическом анализе кода.",
+      "topic_ids": [],
+      "business_problems": [
+        "Ревью кода отнимает много времени"
+      ],
+      "search_phrases": [
+        "Ревью кода отнимает много времени"
+      ],
+      "capabilities": [
+        {
+          "id": "copilot-1",
+          "text": "Интеграция ИИ в процессы разработки",
+          "source_ids": [
+            "fifth-copilot"
+          ]
+        },
+        {
+          "id": "copilot-2",
+          "text": "ИИ-рекомендации при статическом анализе кода",
+          "source_ids": [
+            "fifth-copilot"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "fifth-copilot"
+        ],
+        "note": "Кейс внедрения ИИ в разработку."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Полная замена команды разработчиков"
+      ],
+      "clarifying_questions": [
+        "Какие репозитории и инструменты CI используются?",
+        "Какие данные могут передаваться модели?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_case",
+        "source_ids": [
+          "fifth-copilot"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m11-ai-training",
+      "company_id": "m11",
+      "name": "Обучение сотрудников применению ИИ",
+      "summary": "Обучение сотрудников применению AI-сервисов. Сопровождение запуска ИИ-инициатив.",
+      "topic_ids": [
+        "learning"
+      ],
+      "business_problems": [
+        "Сотрудники не знают, как применять ИИ в работе"
+      ],
+      "search_phrases": [
+        "Сотрудники не знают, как применять ИИ в работе"
+      ],
+      "capabilities": [
+        {
+          "id": "ai-training-1",
+          "text": "Обучение сотрудников применению AI-сервисов",
+          "source_ids": [
+            "fifth-home"
+          ]
+        },
+        {
+          "id": "ai-training-2",
+          "text": "Сопровождение запуска ИИ-инициатив",
+          "source_ids": [
+            "fifth-home"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "fifth-home"
+        ],
+        "note": "Обучение использованию ИИ; это не подтверждение разработки любой ИИ-функции."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Гарантированное внедрение любой модели"
+      ],
+      "clarifying_questions": [
+        "Какие рабочие задачи будем выполнять во время обучения?",
+        "Как измерить применение после обучения?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "fifth-home"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m12-neurodoc",
+      "company_id": "m12",
+      "name": "Обучение клиническому мышлению NeuroDoc",
+      "summary": "Тренировка клинического мышления на виртуальном пациенте. Ситуационные учебные задачи и оценка медицинских компетенций.",
+      "topic_ids": [
+        "learning"
+      ],
+      "business_problems": [
+        "Студентам нужна практика клинических ситуаций"
+      ],
+      "search_phrases": [
+        "Студентам нужна практика клинических ситуаций"
+      ],
+      "capabilities": [
+        {
+          "id": "neurodoc-1",
+          "text": "Тренировка клинического мышления на виртуальном пациенте",
+          "source_ids": [
+            "skat-neurodoc"
+          ]
+        },
+        {
+          "id": "neurodoc-2",
+          "text": "Ситуационные учебные задачи и оценка медицинских компетенций",
+          "source_ids": [
+            "skat-neurodoc"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Автономная постановка диагноза реальному пациенту"
+      ],
+      "clarifying_questions": [
+        "Это учебный тренажёр или работа с реальным пациентом?",
+        "Какие учебные сценарии нужны?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "skat-neurodoc"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m12-neurotech",
+      "company_id": "m12",
+      "name": "Образовательная платформа NeuroTech с ИИ",
+      "summary": "Образовательная платформа с искусственным интеллектом NeuroTech.",
+      "topic_ids": [
+        "learning"
+      ],
+      "business_problems": [
+        "Нужна образовательная платформа с ИИ"
+      ],
+      "search_phrases": [
+        "Нужна образовательная платформа с ИИ"
+      ],
+      "capabilities": [
+        {
+          "id": "neurotech-1",
+          "text": "Образовательная платформа с искусственным интеллектом NeuroTech",
+          "source_ids": [
+            "skat-neurotech"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "skat-neurotech"
+        ],
+        "note": "Применение ИИ заявлено в названии платформы; конкретные алгоритмы и функции требуют демонстрации."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Подтверждённая разработка произвольной LMS под ключ"
+      ],
+      "clarifying_questions": [
+        "Какой учебный процесс и какие функции ИИ необходимы?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "skat-neurotech"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m12-queue",
+      "company_id": "m12",
+      "name": "Электронная очередь ГосКод",
+      "summary": "Система управления очередями посетителей ГосКод-ОЧЕРЕДЬ.",
+      "topic_ids": [
+        "queue"
+      ],
+      "business_problems": [
+        "Посетители долго ждут в живой очереди"
+      ],
+      "search_phrases": [
+        "Посетители долго ждут в живой очереди"
+      ],
+      "capabilities": [
+        {
+          "id": "queue-1",
+          "text": "Система управления очередями посетителей ГосКод-ОЧЕРЕДЬ",
+          "source_ids": [
+            "skat-queue"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Очередь обработки электронных писем",
+        "Диспетчеризация производственного цеха"
+      ],
+      "clarifying_questions": [
+        "Где работают посетители и операторы?",
+        "Нужны талоны, предварительная запись или интеграция?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "skat-queue"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m15-crm",
+      "company_id": "m15",
+      "name": "Внедрение и сопровождение CRM",
+      "summary": "Внедрение и сопровождение CRM. Предложения Битрикс24 и amoCRM.",
+      "topic_ids": [
+        "crm"
+      ],
+      "business_problems": [
+        "Теряются заявки клиентов",
+        "Нет единой воронки продаж"
+      ],
+      "search_phrases": [
+        "Теряются заявки клиентов",
+        "Нет единой воронки продаж"
+      ],
+      "capabilities": [
+        {
+          "id": "crm-1",
+          "text": "Внедрение и сопровождение CRM",
+          "source_ids": [
+            "convert"
+          ]
+        },
+        {
+          "id": "crm-2",
+          "text": "Предложения Битрикс24 и amoCRM",
+          "source_ids": [
+            "convert"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [
+          "Битрикс24",
+          "amoCRM"
+        ],
+        "to_verify": [
+          "Каналы обращений и внешние системы"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Ремонт почтового сервера",
+        "Подтверждённая ИИ-классификация каждого обращения"
+      ],
+      "clarifying_questions": [
+        "По каким каналам приходят заявки?",
+        "Какая CRM есть и что в ней не работает?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "convert"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m15-web",
+      "company_id": "m15",
+      "name": "Разработка сайтов и веб-интерфейсов",
+      "summary": "Разработка сайтов. Проектирование клиентских веб-интерфейсов.",
+      "topic_ids": [
+        "web"
+      ],
+      "business_problems": [
+        "Сайт неудобен клиентам",
+        "Нужен сайт для получения заявок"
+      ],
+      "search_phrases": [
+        "Сайт неудобен клиентам",
+        "Нужен сайт для получения заявок"
+      ],
+      "capabilities": [
+        {
+          "id": "web-1",
+          "text": "Разработка сайтов",
+          "source_ids": [
+            "convert"
+          ]
+        },
+        {
+          "id": "web-2",
+          "text": "Проектирование клиентских веб-интерфейсов",
+          "source_ids": [
+            "convert"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Гарантия роста конверсии без измерения"
+      ],
+      "clarifying_questions": [
+        "Какое действие клиент должен выполнить на сайте?",
+        "Какие данные и системы нужно связать?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "convert"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m16-cloud",
+      "company_id": "m16",
+      "name": "Облачная инфраструктура и виртуализация",
+      "summary": "Построение облачной инфраструктуры и виртуализации. Гиперконвергентная инфраструктура HCI.",
+      "topic_ids": [
+        "servers"
+      ],
+      "business_problems": [
+        "Не хватает ресурсов серверов",
+        "Нужно консолидировать серверную инфраструктуру"
+      ],
+      "search_phrases": [
+        "Не хватает ресурсов серверов",
+        "Нужно консолидировать серверную инфраструктуру"
+      ],
+      "capabilities": [
+        {
+          "id": "cloud-1",
+          "text": "Построение облачной инфраструктуры и виртуализации",
+          "source_ids": [
+            "qstep"
+          ]
+        },
+        {
+          "id": "cloud-2",
+          "text": "Гиперконвергентная инфраструктура HCI",
+          "source_ids": [
+            "qstep"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Разработка ИИ-модели для бизнеса"
+      ],
+      "clarifying_questions": [
+        "Какие нагрузки и требования к отказоустойчивости?",
+        "Какое оборудование и платформы уже используются?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "qstep"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m16-security",
+      "company_id": "m16",
+      "name": "Защита инфраструктуры",
+      "summary": "Решения информационной безопасности для инфраструктуры.",
+      "topic_ids": [
+        "security"
+      ],
+      "business_problems": [
+        "Нужно защитить облачную инфраструктуру"
+      ],
+      "search_phrases": [
+        "Нужно защитить облачную инфраструктуру"
+      ],
+      "capabilities": [
+        {
+          "id": "security-1",
+          "text": "Решения информационной безопасности для инфраструктуры",
+          "source_ids": [
+            "qstep"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Гарантированное соответствие всем нормативам"
+      ],
+      "clarifying_questions": [
+        "Какие активы и угрозы приоритетны?",
+        "Какие средства защиты уже есть?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "qstep"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m17-ai-assistant",
+      "company_id": "m17",
+      "name": "Разработка ИИ-ассистентов",
+      "summary": "Разработка ИИ-решений и чат-ботов для обработки запросов клиентов. Интеграция ИИ в бизнес-процессы.",
+      "topic_ids": [
+        "knowledge"
+      ],
+      "business_problems": [
+        "Клиенты задают типовые вопросы",
+        "Нужен помощник для обработки запросов"
+      ],
+      "search_phrases": [
+        "Клиенты задают типовые вопросы",
+        "Нужен помощник для обработки запросов"
+      ],
+      "capabilities": [
+        {
+          "id": "ai-assistant-1",
+          "text": "Разработка ИИ-решений и чат-ботов для обработки запросов клиентов",
+          "source_ids": [
+            "robots-ai"
+          ]
+        },
+        {
+          "id": "ai-assistant-2",
+          "text": "Интеграция ИИ в бизнес-процессы",
+          "source_ids": [
+            "robots-ai"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "robots-ai"
+        ],
+        "note": "Компания прямо предлагает разработку ИИ-решений."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Автономная медицинская диагностика",
+        "Подтверждённая генерация BIM"
+      ],
+      "clarifying_questions": [
+        "Какие обращения и источники знаний доступны?",
+        "В каких случаях нужен сотрудник?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "robots-ai"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m17-video",
+      "company_id": "m17",
+      "name": "ИИ-видеоаналитика безопасности",
+      "summary": "ИИ-видеоаналитика для безопасности объектов. Контроль СИЗ и обнаружение оставленных предметов. Интеграция с камерами и системами доступа.",
+      "topic_ids": [
+        "video"
+      ],
+      "business_problems": [
+        "Операторы не успевают наблюдать за всеми камерами",
+        "Нужно выявлять нарушения использования СИЗ"
+      ],
+      "search_phrases": [
+        "Операторы не успевают наблюдать за всеми камерами",
+        "Нужно выявлять нарушения использования СИЗ"
+      ],
+      "capabilities": [
+        {
+          "id": "video-1",
+          "text": "ИИ-видеоаналитика для безопасности объектов",
+          "source_ids": [
+            "robots-video"
+          ]
+        },
+        {
+          "id": "video-2",
+          "text": "Контроль СИЗ и обнаружение оставленных предметов",
+          "source_ids": [
+            "robots-video"
+          ]
+        },
+        {
+          "id": "video-3",
+          "text": "Интеграция с камерами и системами доступа",
+          "source_ids": [
+            "robots-video"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "robots-video"
+        ],
+        "note": "В странице услуги прямо заявлены ИИ и настройка нейросетей."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Распознавание царапин и брака промышленных изделий"
+      ],
+      "clarifying_questions": [
+        "Какие события должны обнаруживаться?",
+        "Как выглядят камеры, освещение и зона контроля?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Полнота обнаружения выбранных событий",
+          "Ложные тревоги на час видеозаписи"
+        ],
+        "target": null,
+        "note": "Предлагаемые критерии пилота; не опубликованный результат компании."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "robots-video"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m17-web",
+      "company_id": "m17",
+      "name": "Порталы и личные кабинеты",
+      "summary": "Разработка порталов, личных кабинетов и интернет-магазинов. Интеграционные сервисы и адаптеры.",
+      "topic_ids": [
+        "web",
+        "catalog"
+      ],
+      "business_problems": [
+        "Клиенты вручную запрашивают данные у менеджеров",
+        "Нужно связать каталоги и личный кабинет"
+      ],
+      "search_phrases": [
+        "Клиенты вручную запрашивают данные у менеджеров",
+        "Нужно связать каталоги и личный кабинет"
+      ],
+      "capabilities": [
+        {
+          "id": "web-1",
+          "text": "Разработка порталов, личных кабинетов и интернет-магазинов",
+          "source_ids": [
+            "robots"
+          ]
+        },
+        {
+          "id": "web-2",
+          "text": "Интеграционные сервисы и адаптеры",
+          "source_ids": [
+            "robots"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Уже подтверждённая совместимость с любой системой"
+      ],
+      "clarifying_questions": [
+        "Какие роли и действия нужны в кабинете?",
+        "Какие API и каталоги доступны?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "robots"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m17-mobile",
+      "company_id": "m17",
+      "name": "Разработка мобильных приложений",
+      "summary": "Разработка и прототипирование мобильных приложений.",
+      "topic_ids": [
+        "mobile"
+      ],
+      "business_problems": [
+        "Клиентам нужен сервис на смартфоне"
+      ],
+      "search_phrases": [
+        "Клиентам нужен сервис на смартфоне"
+      ],
+      "capabilities": [
+        {
+          "id": "mobile-1",
+          "text": "Разработка и прототипирование мобильных приложений",
+          "source_ids": [
+            "robots"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Готовый продукт без проектирования"
+      ],
+      "clarifying_questions": [
+        "Какие платформы и ключевые сценарии?",
+        "Какой серверный API используется?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "robots"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m19-switches",
+      "company_id": "m19",
+      "name": "Управляемые Ethernet-коммутаторы",
+      "summary": "Разработка и выпуск управляемых Ethernet-коммутаторов. Сетевое оборудование российского производства.",
+      "topic_ids": [
+        "network"
+      ],
+      "business_problems": [
+        "Нужно заменить коммутаторы корпоративной сети"
+      ],
+      "search_phrases": [
+        "Нужно заменить коммутаторы корпоративной сети"
+      ],
+      "capabilities": [
+        {
+          "id": "switches-1",
+          "text": "Разработка и выпуск управляемых Ethernet-коммутаторов",
+          "source_ids": [
+            "okos"
+          ]
+        },
+        {
+          "id": "switches-2",
+          "text": "Сетевое оборудование российского производства",
+          "source_ids": [
+            "okos"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Внедрение RAG-ассистента",
+        "Уже подтверждённая поставка любых Wi-Fi-точек"
+      ],
+      "clarifying_questions": [
+        "Какие порты, скорости и протоколы нужны?",
+        "Нужны поставка или ещё внедрение и сопровождение?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "okos"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m19-poe",
+      "company_id": "m19",
+      "name": "Портативные PoE-инжекторы",
+      "summary": "Портативное питание PoE-оборудования от аккумулятора.",
+      "topic_ids": [],
+      "business_problems": [
+        "Нужно проверять PoE-устройства без сетевого питания"
+      ],
+      "search_phrases": [
+        "Нужно проверять PoE-устройства без сетевого питания"
+      ],
+      "capabilities": [
+        {
+          "id": "poe-1",
+          "text": "Портативное питание PoE-оборудования от аккумулятора",
+          "source_ids": [
+            "okos"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Автономная нейросетевая видеоаналитика"
+      ],
+      "clarifying_questions": [
+        "Какие устройства, напряжение и мощность необходимы?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "okos"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m20-arkus",
+      "company_id": "m20",
+      "name": "Сопровождение ПК АРКУС",
+      "summary": "Поддержка работы ПК АРКУС. Настройка обмена с ГИС ЖКХ. Выгрузка данных АРКУС в 1С.",
+      "topic_ids": [
+        "housing"
+      ],
+      "business_problems": [
+        "Возникают ошибки обмена с ГИС ЖКХ",
+        "Нужно наладить работу АРКУС"
+      ],
+      "search_phrases": [
+        "Возникают ошибки обмена с ГИС ЖКХ",
+        "Нужно наладить работу АРКУС"
+      ],
+      "capabilities": [
+        {
+          "id": "arkus-1",
+          "text": "Поддержка работы ПК АРКУС",
+          "source_ids": [
+            "arkus"
+          ]
+        },
+        {
+          "id": "arkus-2",
+          "text": "Настройка обмена с ГИС ЖКХ",
+          "source_ids": [
+            "arkus"
+          ]
+        },
+        {
+          "id": "arkus-3",
+          "text": "Выгрузка данных АРКУС в 1С",
+          "source_ids": [
+            "arkus"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [
+          "ГИС ЖКХ",
+          "Выгрузка в 1С"
+        ],
+        "to_verify": [
+          "Версии, права и состав передаваемых данных"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Нейросетевой прогноз задолженности"
+      ],
+      "clarifying_questions": [
+        "Какая операция и ошибка возникают?",
+        "Какой модуль, версия и направление обмена?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "arkus"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-avanta-wifi",
+      "company_id": "dk-avanta",
+      "name": "Гостевой и публичный Wi-Fi",
+      "summary": "Предложение публичного и гостевого Wi-Fi для бизнеса.",
+      "topic_ids": [
+        "network"
+      ],
+      "business_problems": [
+        "Гостям заведения нужен интернет"
+      ],
+      "search_phrases": [
+        "Гостям заведения нужен интернет"
+      ],
+      "capabilities": [
+        {
+          "id": "wifi-1",
+          "text": "Предложение публичного и гостевого Wi-Fi для бизнеса",
+          "source_ids": [
+            "avanta-wifi",
+            "avanta"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Разработка ИИ-ассистента"
+      ],
+      "clarifying_questions": [
+        "Где расположен объект и сколько пользователей?",
+        "Какие требования к авторизации и покрытию?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "avanta-wifi",
+          "avanta"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "directory_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-avanta-cameras",
+      "company_id": "dk-avanta",
+      "name": "Видеонаблюдение с просмотром записей",
+      "summary": "Видеонаблюдение для дома и бизнеса. Просмотр камер и записей со смартфона.",
+      "topic_ids": [
+        "video"
+      ],
+      "business_problems": [
+        "Нужно удалённо смотреть камеры объекта"
+      ],
+      "search_phrases": [
+        "Нужно удалённо смотреть камеры объекта"
+      ],
+      "capabilities": [
+        {
+          "id": "cameras-1",
+          "text": "Видеонаблюдение для дома и бизнеса",
+          "source_ids": [
+            "avanta"
+          ]
+        },
+        {
+          "id": "cameras-2",
+          "text": "Просмотр камер и записей со смартфона",
+          "source_ids": [
+            "avanta"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Уже подтверждённое ИИ-распознавание брака или опасных событий"
+      ],
+      "clarifying_questions": [
+        "Какие зоны наблюдения и срок хранения?",
+        "Какое подключение и камеры доступны?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "avanta"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "directory_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-alpa-web",
+      "company_id": "dk-alpa",
+      "name": "Веб-сервисы и программное обеспечение",
+      "summary": "Разработка веб-сервисов и программного обеспечения.",
+      "topic_ids": [
+        "web"
+      ],
+      "business_problems": [
+        "Нужен веб-продукт для бизнеса или стартапа"
+      ],
+      "search_phrases": [
+        "Нужен веб-продукт для бизнеса или стартапа"
+      ],
+      "capabilities": [
+        {
+          "id": "web-1",
+          "text": "Разработка веб-сервисов и программного обеспечения",
+          "source_ids": [
+            "alpa"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Подтверждённые функции ИИ у TaskelAI"
+      ],
+      "clarifying_questions": [
+        "Кто пользователи и какой основной сценарий?",
+        "Какие интеграции и ограничения?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "alpa"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "directory_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m1-training",
+      "company_id": "m1",
+      "name": "Корпоративное обучение сотрудников",
+      "summary": "Корпоративные программы обучения с подбором программы и графика.",
+      "topic_ids": [
+        "learning"
+      ],
+      "business_problems": [
+        "Сотрудникам не хватает прикладных ИТ-навыков"
+      ],
+      "search_phrases": [
+        "Сотрудникам не хватает прикладных ИТ-навыков"
+      ],
+      "capabilities": [
+        {
+          "id": "training-1",
+          "text": "Корпоративные программы обучения с подбором программы и графика",
+          "source_ids": [
+            "top"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [],
+      "not_for": [
+        "Разработка собственной LMS",
+        "Подтверждённое внедрение ИИ в компании"
+      ],
+      "clarifying_questions": [
+        "Какие задачи сотрудники должны освоить?",
+        "Нужны готовый курс или адаптация программы?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "top"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-cortex-email-ai",
+      "company_id": "dk-cortex",
+      "name": "Безопасная электронная почта с ИИ",
+      "summary": "Предложение безопасной электронной почты с ИИ.",
+      "topic_ids": [],
+      "business_problems": [
+        "Нужно обсудить корпоративную почту с применением ИИ"
+      ],
+      "search_phrases": [
+        "Нужно обсудить корпоративную почту с применением ИИ"
+      ],
+      "capabilities": [
+        {
+          "id": "email-ai-1",
+          "text": "Предложение безопасной электронной почты с ИИ",
+          "source_ids": [
+            "cortex"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "explicit",
+        "source_ids": [
+          "cortex"
+        ],
+        "note": "Название предложения подтверждено; детальные функции на выбранной странице не раскрыты."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Профиль указан как учредитель; текущее членство для выдачи по участникам не подтверждено.",
+        "Заголовок услуги не подтверждает конкретные функции ИИ."
+      ],
+      "not_for": [
+        "Уже подтверждённое автоматическое распределение писем между сотрудниками"
+      ],
+      "clarifying_questions": [
+        "Какие функции ИИ требуются именно в почте?",
+        "Какой контур хранения и обработки данных?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "cortex"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "directory_founder",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-cortex-bi",
+      "company_id": "dk-cortex",
+      "name": "Корпоративная аналитика и интеграции",
+      "summary": "Предложение платформы Кортекс BI. Предложение автоматизации рабочих процессов и интеграций.",
+      "topic_ids": [],
+      "business_problems": [
+        "Данные отчётности разрознены"
+      ],
+      "search_phrases": [
+        "Данные отчётности разрознены"
+      ],
+      "capabilities": [
+        {
+          "id": "bi-1",
+          "text": "Предложение платформы Кортекс BI",
+          "source_ids": [
+            "cortex"
+          ]
+        },
+        {
+          "id": "bi-2",
+          "text": "Предложение автоматизации рабочих процессов и интеграций",
+          "source_ids": [
+            "cortex"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Текущее членство для выдачи по участникам не подтверждено."
+      ],
+      "not_for": [
+        "Готовое решение для любых данных без обследования"
+      ],
+      "clarifying_questions": [
+        "Какие источники и показатели необходимо объединить?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "published_offer",
+        "source_ids": [
+          "cortex"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "company",
+        "membership": "directory_founder",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m5-fleet",
+      "company_id": "m5",
+      "name": "Телематика автопарка",
+      "summary": "Спутниковый мониторинг транспорта по сохранённой карточке каталога.",
+      "topic_ids": [
+        "fleet"
+      ],
+      "business_problems": [
+        "Нужен мониторинг автопарка"
+      ],
+      "search_phrases": [
+        "Нужен мониторинг автопарка"
+      ],
+      "capabilities": [
+        {
+          "id": "fleet-1",
+          "text": "Спутниковый мониторинг транспорта по сохранённой карточке каталога",
+          "source_ids": [
+            "legacy-landing"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Нет установленного прямого сайта; требуется подтверждение оператора продукта."
+      ],
+      "not_for": [],
+      "clarifying_questions": [
+        "Кто оказывает услугу и где её актуальное описание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "needs_verification",
+        "source_ids": [
+          "legacy-landing"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "unresolved",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m13-scada",
+      "company_id": "m13",
+      "name": "SCADA энергосетей",
+      "summary": "SCADA-мониторинг энергосетей по сохранённой карточке каталога.",
+      "topic_ids": [
+        "power"
+      ],
+      "business_problems": [
+        "Нужно наблюдать состояние энергосети"
+      ],
+      "search_phrases": [
+        "Нужно наблюдать состояние энергосети"
+      ],
+      "capabilities": [
+        {
+          "id": "scada-1",
+          "text": "SCADA-мониторинг энергосетей по сохранённой карточке каталога",
+          "source_ids": [
+            "legacy-landing"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Нет установленного прямого сайта и свежего первоисточника услуги."
+      ],
+      "not_for": [],
+      "clarifying_questions": [
+        "Кто оказывает услугу и где её актуальное описание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "needs_verification",
+        "source_ids": [
+          "legacy-landing"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "unresolved",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "m18-infrastructure",
+      "company_id": "m18",
+      "name": "Инфраструктура технопарка",
+      "summary": "Площадка и инженерная инфраструктура для резидентов.",
+      "topic_ids": [
+        "hardware"
+      ],
+      "business_problems": [
+        "Нужна площадка для производства электроники"
+      ],
+      "search_phrases": [
+        "Нужна площадка для производства электроники"
+      ],
+      "capabilities": [
+        {
+          "id": "infrastructure-1",
+          "text": "Площадка и инженерная инфраструктура для резидентов",
+          "source_ids": [
+            "techpark"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Сайт содержит проектируемую инфраструктуру и перспективные направления; фактическая доступность услуг не установлена."
+      ],
+      "not_for": [],
+      "clarifying_questions": [
+        "Кто оказывает услугу и где её актуальное описание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "needs_verification",
+        "source_ids": [
+          "techpark"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "unresolved",
+        "membership": "landing_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-ssbs-outsourcing",
+      "company_id": "dk-ssbs",
+      "name": "ИТ-аутсорсинг и системная интеграция",
+      "summary": "Системная интеграция, автоматизация бизнеса и веб-разработка по каталогу ассоциации.",
+      "topic_ids": [
+        "outsourcing"
+      ],
+      "business_problems": [
+        "Нужно передать непрофильные ИТ-задачи подрядчику"
+      ],
+      "search_phrases": [
+        "Нужно передать непрофильные ИТ-задачи подрядчику"
+      ],
+      "capabilities": [
+        {
+          "id": "outsourcing-1",
+          "text": "Системная интеграция, автоматизация бизнеса и веб-разработка по каталогу ассоциации",
+          "source_ids": [
+            "association"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Прямой действующий сайт компании не установлен; членство не доказывает доступность конкретной услуги."
+      ],
+      "not_for": [],
+      "clarifying_questions": [
+        "Кто оказывает услугу и где её актуальное описание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "needs_verification",
+        "source_ids": [
+          "association"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "unresolved",
+        "membership": "directory_member",
+        "independently_tested": false
+      }
+    },
+    {
+      "id": "dk-isa-security",
+      "company_id": "dk-isa",
+      "name": "Защита информации и инфраструктуры",
+      "summary": "Защита информационных активов и инфраструктуры по странице учредителей.",
+      "topic_ids": [
+        "security"
+      ],
+      "business_problems": [
+        "Нужна техническая защита информации"
+      ],
+      "search_phrases": [
+        "Нужна техническая защита информации"
+      ],
+      "capabilities": [
+        {
+          "id": "security-1",
+          "text": "Защита информационных активов и инфраструктуры по странице учредителей",
+          "source_ids": [
+            "association"
+          ]
+        }
+      ],
+      "ai": {
+        "status": "not_stated",
+        "source_ids": [],
+        "note": "Применение ИИ в этой услуге не подтверждено выбранными источниками."
+      },
+      "integrations": {
+        "published": [],
+        "to_verify": [
+          "Конкретные системы и версии заказчика"
+        ]
+      },
+      "delivery": {
+        "published": [],
+        "to_verify": [
+          "Размещение и права доступа",
+          "Объём работ и сопровождение"
+        ]
+      },
+      "limitations": [
+        "Сайт не прочитан; актуальное членство и точные услуги требуют проверки."
+      ],
+      "not_for": [],
+      "clarifying_questions": [
+        "Кто оказывает услугу и где её актуальное описание?"
+      ],
+      "pilot": {
+        "kind": "analyst_proposal",
+        "metrics": [
+          "Время выполнения целевой операции",
+          "Доля успешно выполненных тестовых сценариев"
+        ],
+        "target": null,
+        "note": "Метрики предложены для обсуждения. Это не результат исполнителя и не обязательство."
+      },
+      "commercial": {
+        "budget": null,
+        "timeline": null,
+        "availability": null,
+        "status": "requires_vendor_confirmation"
+      },
+      "verification": {
+        "status": "needs_verification",
+        "source_ids": [
+          "association"
+        ],
+        "checked_on": "2026-12-12",
+        "evidence_scope": "unresolved",
+        "membership": "directory_founder",
+        "independently_tested": false
+      }
+    }
+  ],
+  "review_queue": [
+    {
+      "company_id": "m5",
+      "service_id": "m5-fleet",
+      "reason": "Нет установленного прямого сайта; требуется подтверждение оператора продукта."
+    },
+    {
+      "company_id": "m13",
+      "service_id": "m13-scada",
+      "reason": "Нет установленного прямого сайта и свежего первоисточника услуги."
+    },
+    {
+      "company_id": "m18",
+      "service_id": "m18-infrastructure",
+      "reason": "Сайт содержит проектируемую инфраструктуру и перспективные направления; фактическая доступность услуг не установлена."
+    },
+    {
+      "company_id": "dk-ssbs",
+      "service_id": "dk-ssbs-outsourcing",
+      "reason": "Прямой действующий сайт компании не установлен; членство не доказывает доступность конкретной услуги."
+    },
+    {
+      "company_id": "dk-isa",
+      "service_id": "dk-isa-security",
+      "reason": "Сайт не прочитан; актуальное членство и точные услуги требуют проверки."
+    },
+    {
+      "company_id": "m11",
+      "reason": "Основные ИИ-кейсы проверены по поисковому индексу. Прямое чтение сайта ограничено; перед договором запросить актуальные кейсы и демонстрацию."
+    }
+  ]
+}
