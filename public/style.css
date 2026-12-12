@@ -84,14 +84,17 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-1.6px}
 .choice:disabled,.starter:disabled{opacity:.55}
 .composer{padding-top:2px}
 .input-shell,.search{border:1px solid #d5d1e4;background:#fff;border-radius:14px;display:flex;align-items:center;gap:10px}
-.input-shell{padding:10px 10px 10px 15px;box-shadow:0 2px 5px #18152710}
+.input-shell{align-items:flex-end;padding:10px 10px 10px 15px;box-shadow:0 2px 5px #18152710}
 .input-tool{display:grid;place-items:center;flex:none;border:none;background:transparent;color:var(--v);font-size:20px;padding:4px 2px;border-radius:8px;min-width:28px;min-height:38px}
 .input-tool:hover{background:var(--light)}
 .input-tool[aria-pressed=true]{color:#a12924;background:#fff0eb}
-.input-shell textarea{min-width:0}
-@media(max-width:500px){.input-shell{gap:4px;padding-left:7px}.input-shell textarea{font-size:16px}}
+@media(max-width:500px){.input-shell{gap:4px;padding-left:7px}}
 .input-shell:focus-within,.search:focus-within{border-color:#9279ed;box-shadow:0 0 0 2px var(--lilac)}
-.input-shell textarea{display:block;width:100%;resize:vertical;min-height:44px;max-height:130px;border:0;outline:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.5;padding:3px 0}
+.input-shell textarea{
+  flex:1;min-width:0;field-sizing:content;resize:none;overflow-wrap:anywhere;scrollbar-width:thin;
+  min-height:calc(2lh + 6px);max-height:min(calc(8lh + 6px),35dvh);
+  border:0;outline:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.5;padding:3px 0
+}
 .input-shell textarea:focus-visible,.search input:focus-visible{outline:0}
 ::placeholder{color:var(--muted);opacity:1}
 .send{border:0;border-radius:11px;width:39px;height:39px;display:grid;place-items:center;align-self:flex-end;background:var(--v);color:white;font-size:21px;flex:none}
