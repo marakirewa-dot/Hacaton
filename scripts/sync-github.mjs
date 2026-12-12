@@ -24,6 +24,23 @@ export function sensitive(line){
     /(?:password|passwd|secret|authorization|access[_-]?token|api[_-]?key|private[_-]?key|mailbox[_-]?key)["']?\s*[:=]\s*["'\x60][^"'\x60\r\n]{6,}["'\x60]/i.test(line);
 }
 
+// Never base a new installation on a stale checkout that would roll back
+// another machine's published changes. Do not reset a pending offline queue.
+export function initializeRefs(g,transaction){
+  const local=g('for-each-ref','--format=%(refname)',snapshots,published).trim().split('\n');
+  if(local.includes(snapshots)&&local.includes(published))return;
+  const remote=new Map(g('ls-remote','--heads',url,'refs/heads/main','refs/heads/'+branch)
+    .trim().split('\n').map(line=>line.split('\t').reverse()));
+  const start=remote.get('refs/heads/'+branch)||remote.get('refs/heads/main');
+  if(!/^[a-f0-9]{40}$/.test(start||''))throw Error('missing remote base');
+  const anchor=local.includes(snapshots)?snapshots:'HEAD';
+  if(g('rev-parse','--verify',anchor).trim()!==start&&anchor==='HEAD')
+    throw Error('first run requires the latest sync branch or main when no sync branch exists');
+  g('merge-base','--is-ancestor',start,anchor);
+  const missing=[snapshots,published].filter(key=>!local.includes(key));
+  transaction(missing.map(key=>'create '+key+' '+start+'\n').join(''));
+}
+
 function run(config){
   const {root,git,gh}=JSON.parse(readFileSync(config,'utf8').replace(/^\uFEFF/,''));
   const home=dirname(config),logfile=join(home,'sync.log');
@@ -42,6 +59,7 @@ function run(config){
     g('merge-base','--is-ancestor',release,'HEAD');
     const gitDir=g('rev-parse','--absolute-git-dir').trim();
     if(['index.lock','MERGE_HEAD','rebase-apply','rebase-merge','CHERRY_PICK_HEAD'].some(f=>existsSync(join(gitDir,f))))throw Error('Git operation in progress');
+    initializeRefs(g,commands=>execute(git,['update-ref','--stdin'],commands));
     const base=ref(snapshots);
     g('read-tree',base);
     const list=(...args)=>g('ls-files','-z','--exclude-standard',...args).split('\0').filter(Boolean);

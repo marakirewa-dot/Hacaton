@@ -18,6 +18,8 @@
 
 ## Управление
 
+При новой установке скопируйте программу за пределы проекта в отдельную папку. Создайте рядом файл `config.json` с абсолютными путями `root` к клону, `git` к Git и `gh` к авторизованному GitHub CLI. В новом клоне откройте последнюю версию ветки `codex/site-sync` или `main` при отсутствии ветки синхронизации. До внесения правок из папки с установленной программой выполните `node sync-github.mjs config.json --once`. Программа создаст обе локальные ссылки одной транзакцией. Для наблюдения запустите команду без `--once`.
+
 Журнал находится в `%LOCALAPPDATA%\KodVnedreniya\GitHubSync\sync.log`. Там же хранится установленная копия программы. Изменения программы в репозитории требуют отдельного обновления установленной копии после проверки.
 
 Приостановить до следующего входа в Windows можно командой PowerShell `Stop-ScheduledTask -TaskName Svyazka-Hacaton-GitHubSync`. Для постоянной остановки также выполните `Disable-ScheduledTask -TaskName Svyazka-Hacaton-GitHubSync`. Возобновляют работу команды `Enable-ScheduledTask -TaskName Svyazka-Hacaton-GitHubSync` и `Start-ScheduledTask -TaskName Svyazka-Hacaton-GitHubSync`.
