@@ -473,6 +473,7 @@ function renderResults() {
   $('composer').hidden = Boolean(selected);
   $('message').placeholder = tr(state.stage==='results'?'follow':'type');
   if (state.stage !== 'results') return;
+  if(state.testPartner){renderHandoff(state.testPartner);return;}
   const language=chatLanguage();
   const matches=language===state.language ? state.matches : state.matches.map(match=>localizeMatch(match,language,tr));
   const chosen = matches.find(m => m.id === selected);
@@ -655,6 +656,7 @@ $('notice-open').addEventListener('click',async()=>{
 
 function render() {
   if(state.demoSales && state.deal && !state.deal.closed)selected=null;
+  else if(state.testPartner)selected=state.testPartner.id;
   if (state.site) {
     const site = state.site;
     $('brand-title').textContent = site.brandTitle;
@@ -819,7 +821,7 @@ async function start() {
     localizeMatch=matchCopy.localizeMatch;
     selected = (state.demoSales?null:state.receipts.at(-1)?.company) || null; render();
     await navigate();
-    if(location.hash==='#element'&&state.elementDraft&&state.matches.some(m=>m.id==='m11')){
+    if(location.hash==='#element'&&!state.testPartner&&state.elementDraft&&state.matches.some(m=>m.id==='m11')){
       selectCompany('m11');
     }
     if(new URLSearchParams(location.search).get('example')==='artwork'){

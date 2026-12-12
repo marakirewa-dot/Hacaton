@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {digest} from '../lib/deal-files.mjs';
+import {trialPartner} from '../lib/trial-partner.mjs';
+process.env.KV_MOCK='1';
+const {setup}=await import('./deals.test.mjs');
+const token=randomBytes(25).toString('hex');
+const cfg={digest:digest(token),name:'Тестовый партнёр',address:'testpartner@example.invalid'};
+
+test('Код открывает только текущую заявку, одобрение ведёт в отдельный кабинет менеджера',async t=>{
+  const {c,m,sent,turn,chatId,lead}=await setup(t,0,cfg);
+  const initial=await c('session');
+  assert.ok(!JSON.stringify([initial,await c('catalog')]).includes(cfg.name));
+  await c('leads',{...lead,companyId:'private-test',partnerConsent:true},409);
+  await turn(1,'consult',{text:'Это код '+token},422);
+  const requestId=randomUUID();
+  const response=await turn(1,'consult',{requestId,text:' «'+token+'» '});
+  const route=response.testPartner;
+  assert.equal(route.name,cfg.name);
+  assert.deepEqual(initial.messages,response.messages);
+  assert.deepEqual(initial.brief,response.brief);
+  assert.equal(response.language,'ru');
+  for(const secret of [cfg.digest,cfg.address,token])assert.ok(!JSON.stringify(response).includes(secret));
+  assert.deepEqual((await turn(1,'consult',{requestId,text:token})).testPartner,route);
+  assert.deepEqual((await c('session')).testPartner,route);
+  const order={...lead,companyId:route.id,partnerVersion:route.partnerVersion,revision:response.revision,partnerConsent:true,
+    address:'ignore@example.invalid'};
+  await c('leads',{...order,companyId:lead.companyId},409);
+  await c('leads',{...order,partnerVersion:randomUUID()},409);
+  await c('leads',{...order,partnerConsent:false},409);
+  await c('leads',{...order,consent:false},422);
+  await c('leads',{...order,brief:token},422);
+  assert.equal(sent.length,0);
+  const {deal}=await c('leads',order);
+  assert.equal(deal.name,cfg.name);assert.equal(deal.partner,true);
+  await c('leads',order);
+  assert.equal(sent.length,1);assert.equal(sent[0].to,cfg.address);
+  assert.ok(sent[0].text.includes(lead.brief));
+  assert.ok(!sent[0].text.includes(token)&&!sent[0].text.includes(initial.brief.problem));
+  await turn(2,'consult',{text:token},409);
+  const access=sent[0].text.match(/#access=([\w-]+)/)[1];
+  const opened=await m('deals',{actor:'manager',action:'enter',access});
+  assert.equal(opened.deal.brief,lead.brief);
+  assert.ok(!JSON.stringify(opened).includes(initial.brief.problem));
+  const {id}=deal;
+  await m('deals',{actor:'manager',id,action:'join',version:0,manager:'Анна',text:'Какие сроки?'});
+  await turn(2,'consult',{text:'Что написать?'},409);
+  await c('deals',{actor:'client',id,chatId,version:1,action:'message',text:'Две недели'});
+  const latest=await c('session');
+  assert.deepEqual(latest.messages,initial.messages);
+  assert.deepEqual(latest.deal.events.map(e=>e.text),['Какие сроки?','Две недели']);
+  assert.equal(sent.length,1);
+});
+test('Код работает и на этапе уточнений, отмена сохраняет задачу, остальные чаты изолированы',async t=>{
+  const {browser,c,sent}=await setup(t,0,cfg);
+  const client=browser(),{chatId}=await client('session');
+  const ask=(revision,action,text,status)=>client('turn',{action,revision,chatId,requestId:randomUUID(),text,language:'auto',dialogue:'guided'},status);
+  await ask(0,'say',token,422);
+  const task='Нужна CRM для учёта заявок, постоянно теряем заказы из мессенджеров.';
+  const intro=await ask(0,'say',task);
+  assert.equal(intro.canMatch,true);
+  const chosen=await ask(1,'say',token);
+  assert.equal(chosen.testPartner.name,cfg.name);
+  assert.deepEqual(chosen.messages,intro.messages);
+  assert.equal(chosen.dealBrief.problem,task);
+  assert.ok(!JSON.stringify(chosen).includes(token));
+  assert.equal((await c('session')).testPartner,null);
+  const normal=await ask(2,'leaveTest','');
+  assert.equal(normal.testPartner,null);
+  assert.equal(normal.brief.problem,task);
+  assert.ok(normal.matches.length);
+  assert.equal(sent.length,0);
+});
+test('Смена или отключение адреса требует новой проверки',()=>{
+  const state={stage:'results'};
+  const original=trialPartner(cfg);
+  original.command(state,{action:'consult',text:token},null,()=>null);
+  const {partnerVersion}=original.preview(state);
+  for(const next of [null,{...cfg,address:'other@example.invalid'}]){
+    const partner=trialPartner(next);
+    const match=partner.preview(state);
+    assert.equal(match.unavailable,true);
+    assert.throws(()=>partner.recipient(match,{partnerVersion,partnerConsent:true}),{status:409});
+  }
+});

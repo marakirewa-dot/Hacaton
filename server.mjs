@@ -18,6 +18,7 @@ import {createGateway} from './lib/gateway.mjs';
 import {assessment,artworkTurn,compareOptions,tidyBrief,updateEstimate,isArtwork} from './lib/decision.mjs';
 import {validNumbers,inputsFor} from './public/impact.js';
 import {createJourney} from './lib/journey.mjs';
+import {readTrialPartner} from './lib/trial-partner.mjs';
 import {explicitTerms} from './lib/interview.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -92,7 +93,7 @@ async function readBody(req, max = 16000) {
 }
 
 export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(root, '.local', 'navigator.sqlite'),
-  cloudFetch = fetch, smtp = smtpFrom(env), registrationSender, mailboxTransport} = {}) {
+  cloudFetch = fetch, smtp = smtpFrom(env), registrationSender, mailboxTransport, testPartner} = {}) {
   if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), {recursive: true});
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; ' +
@@ -112,7 +113,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   const notices=db.prepare("SELECT l.id, l.status, json_extract(l.payload,'$.name') name "+
     "FROM leads l JOIN sessions s ON s.id=l.session WHERE s.owner=? ORDER BY l.updated DESC LIMIT 15");
   const journey=createJourney(db);
-  const deals=createDeals(db,env,mailboxTransport,journey);
+  const deals=createDeals(db,env,mailboxTransport,journey,
+    env.DEAL_DEMO==='1' ? testPartner??readTrialPartner(dbPath) : null);
   const signing=(env.ENABLE_SIGNING ?? '1')==='1';
   const provider=createGateway(cloudFetch);
   const active = new Set();
@@ -256,7 +258,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
         ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state),state.matchContext):dealBrief(state)):null,
-        elementDraft:deals?.element.preview(session),
+        elementDraft:deals.element.preview(session),testPartner:deals.testPartner.preview(state),
           offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),partnerVersion:deals.element.route(m.id)?.version,proofs:history?.[m.id]||[]}))}:{}),
         receipts:outbox.list(session, state.resultRevision ?? state.revision)};
       };
@@ -284,14 +286,20 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       active.add(session);
       try {
         const gateway=provider(env.TRUST_PROXY==='1' && req.headers['x-real-ip'] || req.socket.remoteAddress);
-        chooseLanguage(state,body);
+        const routing=deals?.testPartner.command(state,body,linked,()=>deals.element.preview(session));
+        if(!routing)chooseLanguage(state,body);
         delete state.offerCall;
         if(body.dialogue==='guided')state.guided=true;
         state.mode = cloudReady ? 'script' : 'local';
         const previous=state.brief.problem;
         const oldTask=tidyBrief(state.brief,state.matchContext);
         const beforePlan=assessment(state).plan;
-        if(body.action==='assessment' && state.stage==='results' && state.language==='ru' && state.guided){
+        if(routing){
+          // A private selection must never enter the interview, model or estimate.
+          delete state.resultRevision;
+        }
+        else if(state.privateTest&&!linked)throw httpError(409,'Вернитесь к подбору, чтобы изменить задачу.');
+        else if(body.action==='assessment' && state.stage==='results' && state.language==='ru' && state.guided){
           const {kind,plan}=assessment(state);
           const inputs=validNumbers(kind,body.inputs);
           if(linked)throw httpError(409,'В этой заявке ТЗ уже передано менеджеру.');
@@ -338,7 +346,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           await intakeTurn(settings,state,text,gateway);
           if(state.guided&&state.language==='ru')explicitTerms(state.brief,text);
         } else throw httpError(400, 'Это действие сейчас недоступно.');
-        if(state.guided&&state.language==='ru'&&!linked){
+        if(!routing&&state.guided&&state.language==='ru'&&!linked){
           const edited=body.action==='edit'&&['problem','goal','tools'].some(k=>oldTask[k]!==state.brief[k]);
           if(body.action==='edit'&&isArtwork(state.brief.problem))state.artwork=true;
           if(edited||body.action==='refine'||beforePlan!==assessment(state).plan&&previous&&previous!==state.brief.problem){
@@ -360,6 +368,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           throw httpError(409, 'Диалог изменился в другой вкладке.');
         }
         journey.log(session,'chat');
+        if(state.privateTest)journey.markTest(session);
         if(state.stage==='results')journey.log(session,'brief');
         if(state.trial)journey.log(session,'trial');
         json(200, snapshot(session, state));

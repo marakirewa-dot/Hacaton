@@ -7,10 +7,10 @@ import {deadline,template} from '../lib/deal-mail.mjs';
 import {dealBrief} from '../lib/deals.mjs';
 import {mailTransport} from '../lib/site-mail.mjs';
 
-export async function setup(t,port=0){
+export async function setup(t,port=0,testPartner){
   const sent=[];
   const env={DEAL_DEMO:'1',AI_OFFLINE:'1',ADMIN_PASSWORD:randomUUID(),MAILBOX_ADDRESS:'info@rtyujbvb.ru',MAILBOX_KEY:randomBytes(32).toString('hex')};
-  const server=createApp({env,dbPath:':memory:',mailboxTransport:()=>({verify:async()=>{},send:async m=>{sent.push(m);return {accepted:true,saved:true}}})});
+  const server=createApp({env,dbPath:':memory:',testPartner,mailboxTransport:()=>({verify:async()=>{},send:async m=>{sent.push(m);return {accepted:true,saved:true}}})});
   server.listen(port,'127.0.0.1');await once(server,'listening');
   t?.after(()=>new Promise(r=>server.close(r)));
   const origin='http://127.0.0.1:'+server.address().port;

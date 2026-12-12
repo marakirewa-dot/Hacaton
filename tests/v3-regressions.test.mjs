@@ -318,8 +318,8 @@ test('Главная запрашивает каждый статический 
   const markup=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const versioned=[...markup.matchAll(/(["'])([^"'\s]+\?v=[^"'\s]+)\1/gu)].map(match=>match[2]);
   assert.deepEqual(versioned.sort(),[
-    '/brand.css?v=2','/style.css?v=18','/account.css?v=42','/account.js?v=deals1','/dictation.js?v=11','/app.js?v=orders1',
-    '/deals.css?v=orders1','/deals.js?v=orders1','/decision.css?v=1',
+    '/brand.css?v=2','/style.css?v=18','/account.css?v=42','/account.js?v=deals1','/dictation.js?v=11','/app.js?v=orders2',
+    '/deals.css?v=orders1','/deals.js?v=orders2','/decision.css?v=1',
   ].sort());
 });
 

@@ -107,8 +107,16 @@ window.DealDesk=(()=>{
     const pilot=match.id==='m11'&&state.elementDraft;
     const direct=pilot||match.partnerVersion;
     const box=el('section','handoff dk-review');
-    box.append(link('К подбору',()=>selectCompany(null),'arrow-left'),el('h3','','Заявка в «'+match.name+'»'),
-      div('dk-note',ic('info-circle'),el('span','',direct?'Менеджер «'+match.name+'» получит по почте ваше имя, ТЗ и персональную ссылку. Когда он подключится, вы продолжите общение здесь без ИИ.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.')));
+    box.append(link('К подбору',()=>match.test?turn('leaveTest'):selectCompany(null),'arrow-left'),
+      el('h3','','Заявка в «'+match.name+'»'));
+    if(match.unavailable){
+      box.append(sm('Настройки тестовой компании изменились. Вернитесь к подбору и введите код ещё раз.'));
+      by('handoff').append(box);return;
+    }
+    const note=match.test
+      ? 'Тестовая компания. После подтверждения на тестовую почту придёт настоящее письмо с вашим именем, ТЗ и ссылкой для входа менеджера. Компании из каталога ничего не получат.'
+      : direct?'Менеджер «'+match.name+'» получит по почте ваше имя, ТЗ и персональную ссылку. Когда он подключится, вы продолжите общение здесь без ИИ.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.';
+    box.append(div('dk-note',ic('info-circle'),el('span','',note)));
     if(pilot?.expired){box.append(sm('Срок подготовки истёк. Создайте новый показ в панели.'));by('handoff').append(box);return}
     const f=el('form','dk-fields');
     f.append(input('Как к вам обращаться','name',90,pilot?'Представитель интернет-магазина':state.account.name||'Заказчик'),
