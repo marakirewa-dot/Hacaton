@@ -56,9 +56,11 @@ async function run(engine,width){
     assert.equal((await field.boundingBox()).height,rect.height);
     for(const text of prompts){
       await p.fill('#message',text);
+      const draftHeight=(await field.boundingBox()).height;
       await p.click('#send');
       await p.waitForSelector('#message:enabled');
-      assert.equal((await field.boundingBox()).height,rect.height);
+      assert.equal(await field.inputValue(),'');
+      assert.ok((await field.boundingBox()).height<draftHeight);
     }
     await p.waitForSelector('.decision');
     assert.match(await p.locator('.decision summary').innerText(),/18\s000/);
