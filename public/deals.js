@@ -99,7 +99,7 @@ window.DealDesk=(()=>{
     const current=Object.entries(state.labels).filter(([k])=>brief[k]&&brief[k]!==tr('unknown')&&brief[k]!=='Уточним с исполнителем')
       .map(([k,label])=>label+' — '+brief[k]).join('\n');
     const draft=[current,decision?.trialText(state)].filter(Boolean).join('\n');
-    return d?.closed?d.brief:draft||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
+    return draft||(d?.closed&&d.brief)||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
   }
   function preview(match){
     const box=el('section','handoff dk-review');
@@ -404,12 +404,14 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   function prepareOffer(){
     const m=dialog('Назначить сделку'),d=deal(),ctx=base();
     const o=d.events.findLast(e=>e.type==='offer')?.offer||{};
+    const suggested=!o.scope&&d.brief.match(/(?:приёмка при|принять) (\d{1,5}) из (\d{1,5})(?!\d)/iu);
+    const protocol=d.brief.split('Предлагаемая проверка. ')[1]?.slice(0,600);
     const date=new Date(Date.now()+86400000+10800000).toISOString().slice(0,10)+'T12:00';
     form(m,'Предложить клиенту',[
-      input('Что сделаем','scope',800,o.scope||d.brief.slice(0,800),'area'),
-      input('Как клиент проверит результат','result',600,o.result||'Проверим на контрольном примере заказчика.','area'),
-      input('Всего проверок на последнем этапе · необязательно','sample',5,o.kpi?.sample||'','text',false),
-      input('Минимум успешных проверок · если указан объём','minimum',5,o.kpi?.minimum||'','text',false),
+      input('Что сделаем','scope',800,o.scope||d.brief.split('Предлагаемая проверка. ')[0].trim().slice(0,800)||d.brief.slice(0,800),'area'),
+      input('Как клиент проверит результат','result',600,o.result||protocol||'Проверим на контрольном примере заказчика.','area'),
+      input('Всего проверок на последнем этапе · необязательно','sample',5,o.kpi?.sample||suggested?.[2]||'','text',false),
+      input('Минимум успешных проверок · если указан объём','minimum',5,o.kpi?.minimum||suggested?.[1]||'','text',false),
       input('Цена в рублях · комиссия '+d.rate/100+'% включена','price',25,o.plan?(o.plan.total/100).toFixed(2):o.price||''),
       input('Равные этапы · от 1 до 5','count',1,o.plan?.count||1),
       input('Срок выполнения','duration',160,o.duration||''),

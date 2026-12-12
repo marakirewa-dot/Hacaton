@@ -240,7 +240,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         const ru=interview.language==='ru'&&state.guided;
         const history=interview.matches.length?deals?.results():null;
         if(ru){
-          interview.brief=tidyBrief(interview.brief);
+          interview.brief=tidyBrief(interview.brief,state.matchContext);
           if(state.stage==='results'){
             interview.assessment=assessment(state);
             interview.trial=state.trial===interview.assessment.plan;
@@ -250,7 +250,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
         chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
-        ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state)):dealBrief(state)):null,
+        ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state),state.matchContext):dealBrief(state)):null,
           offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),proofs:history?.[m.id]||[]}))}:{}),
         receipts:outbox.list(session, state.resultRevision ?? state.revision)};
       };
@@ -283,7 +283,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         if(body.dialogue==='guided')state.guided=true;
         state.mode = cloudReady ? 'script' : 'local';
         const previous=state.brief.problem;
-        const oldTask=tidyBrief(state.brief);
+        const oldTask=tidyBrief(state.brief,state.matchContext);
         const beforePlan=assessment(state).plan;
         if(body.action==='assessment' && state.stage==='results' && state.language==='ru' && state.guided){
           const {kind,plan}=assessment(state);
@@ -313,7 +313,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           const question = pilot ? (state.language==='ru'?'Как проверить решение до внедрения?':say(state.language,'pilot')) : cleanMessage(body.text);
           const clarified=!pilot&&!linked&&state.artwork&&/макет|опечат|ложн|эталон|брендбук|ошибок из|прайс|таблиц[а-я]* цен/iu.test(question)&&
             !/вместо|теперь (?:нуж|хоч)|другая задача|новая задача|не нужны|как провер/iu.test(question)&&artworkTurn(state,question);
-          const economic=!pilot&&!linked&&state.language==='ru'&&state.guided&&/окуп[иа]|выгод|сколько денег|экономическ[а-я]* эффект/iu.test(question)
+          const economic=!pilot&&!linked&&state.language==='ru'&&state.guided&&/окуп[иа]|выгод|сколько денег|экономическ[а-я]* эффект|(?:расходы в месяц|ежемесячные расходы|разовые затраты|стоимость внедрения|подписка)\D{0,16}\d/iu.test(question)
             &&!/(?:вместо|новая задача|теперь нужно)/iu.test(question);
           if(economic)updateEstimate(state,question);
           const quick = economic ? (assessment(state).summary||'В блоке «Оценка эффекта» укажите объём за месяц, ожидаемые изменения и затраты. Отдельно проверьте, сколько обращений уже возвращается без автоматизации.') : !pilot && serviceReply(state,question);

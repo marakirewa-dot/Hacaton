@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createJourney} from '../lib/journey.mjs';
 import {impact,summary} from '../public/impact.js';
 import {simulate,trialText,checkCalls} from '../public/practice.js';
-import {extract} from '../lib/decision.mjs';
+import {extract,tidyBrief} from '../lib/decision.mjs';
 process.env.KV_MOCK='1';
 const {setup}=await import('./deals.test.mjs');
 const clinic=[
@@ -34,6 +34,18 @@ async function journey(c,via='test'){
   const chat=text=>act(state.stage==='results'?'consult':'say',{text});
   return {act,chat,start:state};
 }
+
+test('Бриф сохраняет единицы и местоположение, исключает повторы после извлечения цитат',()=>{
+  const task='Ночью гости спрашивают в чатах про ранний заезд, парковку и цены';
+  const first=tidyBrief({business:'Гостиницы',problem:task},{problem:hotel[0]});
+  assert.equal(first.business,'Отель на 60 номеров в Анапе');
+  const trade=tidyBrief({business:'Оптовая торговля',goal:docs,tools:'Работаем в 1С:Бухгалтерии 8.3, новую систему не купим'});
+  assert.match(trade.goal,/800 разных счетов/);
+  assert.doesNotMatch(trade.goal,/новую систему|торговля/i);
+  const time=tidyBrief({problem:'пропускаем 120 звонков, администратор не успевает отвечать'},{problem:clinic[0]});
+  assert.match(time.problem,/за месяц/iu);
+  assert.equal(extract('calls','За месяц получили 1000 входящих звонков. Пропущена часть звонков.').volume,undefined);
+});
 
 test('Время, деньги, нулевой эффект и неизвестные значения',()=>{
   const x={volume:120,recover:30,conversion:25,margin:2000,monthly:6000,investment:30000};
@@ -83,6 +95,8 @@ test('Клиника. Подбор, проверка, правка параме�
   const changed=await act('assessment',{kind:'calls',inputs:{...inputs,monthly:21000},plan:null});
   assert.equal(trialText(changed),'');
   assert.match(changed.assessment.summary,/не окупаются/);
+  const priced=await chat('А если расходы в месяц составят 6 000 рублей?');
+  assert.match(priced.messages.at(-1).text,/2,5 мес/);
 });
 
 test('Счета. Текущая конфигурация 1С, время и ставка отдельно от бюджета',async t=>{
