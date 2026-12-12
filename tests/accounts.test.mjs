@@ -13,7 +13,8 @@ import {createAccounts} from '../lib/accounts.mjs';
 const credentials=()=>({email:randomUUID()+'@example.com',password:randomUUID()});
 async function setup(t,dbPath=':memory:',cloudFetch) {
   const env=cloudFetch ? {YANDEX_FOLDER_ID:'test',YANDEX_API_KEY:'fake'} : {AI_OFFLINE:'1'};
-  const server=createApp({env:{...env,COOKIE_SECURE:'true'},dbPath,cloudFetch,smtp:null});
+  const codes=new Map();
+  const server=createApp({registrationSender:async(email,code)=>codes.set(email,code),env:{...env,COOKIE_SECURE:'true'},dbPath,cloudFetch,smtp:null});
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   t.after(()=>server.listening && new Promise(done=>server.close(done)));
@@ -32,7 +33,11 @@ async function setup(t,dbPath=':memory:',cloudFetch) {
       assert.equal(r.status,status,path+' '+(json.error||''));
       return json;
     }
-    return {call,token:()=>cookie,say:(text,rev=0)=>call('turn',{action:'say',text,revision:rev,requestId:randomUUID()})};
+    async function register(data) {
+      await call('account/request-code',{email:data.email});
+      return call('account/register',{...data,code:codes.get(data.email)});
+    }
+    return {register,call,token:()=>cookie,say:(text,rev=0)=>call('turn',{action:'say',text,revision:rev,requestId:randomUUID()})};
   }
   return {browser,origin,server};
 }
@@ -50,7 +55,7 @@ test('Гостевой кабинет, профиль, регистрация и
   assert.notEqual(first.chatId,second.chatId);
   await a.call('turn',{chatId:first.chatId,revision:0,action:'say',text:'не сюда',requestId:randomUUID()},409);
   await a.say('Хочу подключить 1С к сайту');
-  const registered=await a.call('account/register',creds);
+  const registered=await a.register(creds);
   assert.equal(registered.account.phone,contact.phone);
   assert.equal(registered.account.guest,false);
   assert.equal(registered.chatId,second.chatId);
@@ -85,7 +90,7 @@ test('Вход переносит чаты по выбору пользоват�
   await a.call('session');
   await a.call('account/register',creds,403,'https://example.net');
   await a.call('account/register',{...creds,password:'123'},422);
-  await a.call('account/register',{...creds,contacts:{name:'Тестовый Пользователь',phone:''}});
+  await a.register({...creds,contacts:{name:'Тестовый Пользователь',phone:''}});
   await a.say('Помогите с заявками');
   await b.call('session');
   const guest=await b.say('Ищем подрядчика для сайта');
@@ -116,7 +121,7 @@ test('Однократная миграция старой сессии, защ�
   const b=browser('kv_session='+legacy);
   assert.notEqual((await b.call('session')).chatId,legacy);
   await b.say('Гостевой диалог');
-  await a.call('account/register',creds);
+  await a.register(creds);
   await new Promise(done=>server.close(done));
   const inspect=new DatabaseSync(path);
   const account=inspect.prepare('SELECT * FROM accounts WHERE email=?').get(creds.email);
@@ -157,7 +162,7 @@ test('Контакты и данные входа отделены от запр
   });
   const a=browser(),creds=credentials(),contacts={name:'Пример Тестович',phone:'80000000000'};
   await a.call('session');
-  await a.call('account/register',{...creds,contacts});
+  await a.register({...creds,contacts});
   assert.equal(payloads.length,0);
   const answer=await a.say('Здравствуйте, у нас теряются заявки в трёх филиалах');
   assert.ok(payloads.length);
@@ -219,7 +224,7 @@ test('Удаление чата проверяет владельца и рев�
 test('Удаление открытого чата сохраняет авторизацию на втором устройстве',async t=>{
   const {browser}=await setup(t);
   const a=browser(),b=browser(),user=credentials();
-  await a.call('session');await a.call('account/register',user);
+  await a.call('session');await a.register(user);
   const first=await a.say('Теряем заявки');
   await b.call('session');
   const other=await b.call('account/login',user);

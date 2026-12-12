@@ -6,7 +6,7 @@ const host = '127.0.0.1';
 const port = 4173;
 const url = 'http://' + host + ':' + port + '/';
 const open = () => {
-  console.log('Код внедрения · ' + url);
+  console.log('Связка · ' + url);
   if (process.platform === 'win32') execFile('explorer.exe', [url], {windowsHide:true}, () => {});
 };
 
@@ -14,7 +14,7 @@ const open = () => {
 let running = false;
 try {
   const response = await fetch(url, {redirect:'error', signal:AbortSignal.timeout(1800)});
-  running = response.ok && (await response.text()).includes('Навигатор решений · Код внедрения');
+  running = response.ok && (await response.text()).includes('Бизнес-ассистент · Связка');
 } catch { /* Start below when the local port is free. */ }
 if (running) open();
 else {

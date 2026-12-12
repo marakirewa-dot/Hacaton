@@ -64,8 +64,61 @@ function setupAccount() {
     $('show-password').replaceChildren(icon(show ? 'eye-slash' : 'eye'));
     $('show-password').setAttribute('aria-label',show ? 'Скрыть пароль' : 'Показать пароль');
   }
+  let verifying=false, retryAt=0, timer;
+  const code=auth.elements.code, resend=$('resend-code');
+  function countdown() {
+    clearTimeout(timer);
+    const seconds=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+    resend.disabled=pending || seconds>0;
+    resend.textContent=seconds ? 'Повторно через '+seconds+' с' : 'Отправить код ещё раз';
+    if (seconds && verifying && dialog.open) timer=setTimeout(countdown,1000);
+  }
+  function verificationStep(active) {
+    verifying=active;
+    code.value='';
+    code.required=active;
+    $('code-step').hidden=!active;
+    auth.elements.email.closest('label').hidden=active;
+    $('auth-password').closest('.password-field').parentElement.hidden=active;
+    $('auth-intro').hidden=active;
+    $('auth-switch').hidden=active;
+    $('reuse-label').hidden=active || mode!=='register' || !contacts || !(contacts.name || contacts.phone);
+    if(active) {
+      $('account-title').textContent='Подтвердите почту';
+      $('code-address').textContent=auth.elements.email.value.trim();
+      $('auth-submit').textContent='Подтвердить регистрацию';
+      passwordVisible(false);
+    }
+    countdown();
+  }
+  async function sendCode() {
+    if (pending || busy) return;
+    if (auth.elements.password.value.trim().length<10) return notice('Пароль должен содержать не менее 10 символов.');
+    pending=true;
+    notice();
+    dialog.querySelectorAll('button,input').forEach(node=>node.disabled=true);
+    const submit=$('auth-submit'), label=submit.textContent;
+    submit.textContent='Отправляем код…';
+    try {
+      const result=await request('/api/account/request-code',{email:auth.elements.email.value.trim()});
+      retryAt=Date.now()+result.retryAfter*1000;
+      verificationStep(true);
+      $('code-status').textContent='Код отправлен. Он действует 10 минут. Если письма нет во входящих, проверьте папку «Спам».';
+    } catch (e) {
+      submit.textContent=label;
+      notice(e.message==='Failed to fetch'?'Проверьте соединение и повторите попытку.':e.message);
+    } finally {
+      pending=false;
+      dialog.querySelectorAll('button,input').forEach(node=>node.disabled=false);
+      countdown();
+      if (verifying) code.focus();
+    }
+  }
+  resend.addEventListener('click',sendCode);
+  $('change-address').addEventListener('click',()=>{show('register');auth.elements.email.focus();});
   function show(next) {
     mode=next;
+    verificationStep(false);
     const home=next==='home', register=next==='register';
     notice();
     $('account-title').textContent=home ? 'Личный кабинет' : register ? 'Создать аккаунт' : 'Вход в аккаунт';
@@ -80,7 +133,7 @@ function setupAccount() {
       historyPage(0);
       return;
     }
-    $('auth-intro').textContent=register ? 'Укажите почту и придумайте пароль. Ваши чаты и брифы сохранятся в этом аккаунте.' :
+    $('auth-intro').textContent=register ? 'Укажите почту и придумайте пароль. Мы пришлём шестизначный код. Если письмо не придёт, проверьте папку «Спам».' :
       'Введите почту или логин и пароль от вашего аккаунта.';
     const identity=auth.elements.email;
     $('auth-identity').textContent=register ? 'Электронная почта' : 'Почта или логин';
@@ -90,7 +143,7 @@ function setupAccount() {
     $('auth-password').autocomplete=register ? 'new-password' : 'current-password';
     $('auth-password').minLength=register ? 10 : 1;
     $('auth-password').placeholder=register ? 'От 10 символов' : 'Введите пароль';
-    $('auth-submit').textContent=register ? 'Зарегистрироваться' : 'Войти';
+    $('auth-submit').textContent=register ? 'Получить код' : 'Войти';
     $('auth-switch').textContent=register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
     updateCarry();
     $('reuse-label').hidden=!register || !contacts || !(contacts.name || contacts.phone);
@@ -138,7 +191,7 @@ function setupAccount() {
         const label=current ? 'Текущий' : item.stage==='results' ? 'Подбор готов' : 'В работе';
         desc.append(el('strong','',item.title),el('small','',label+' · '+date.format(item.touched)));
         row.append(icon('chat-left-text'),desc,icon('chevron-right'));
-        list.append(chatRow(row,item));
+        list.append(row);
       }
       if (!list.childElementCount) list.append(el('p','history-empty','Здесь появятся чаты после первого сообщения помощнику.'));
       $('history-more').hidden=!more;
@@ -207,6 +260,7 @@ function setupAccount() {
     } finally {
       pending=false;
       dialog.querySelectorAll('button,input').forEach(node=>node.disabled=false);
+      countdown();
     }
   }
   $('account-trigger').addEventListener('click',()=>open());
@@ -230,7 +284,9 @@ function setupAccount() {
   profile.addEventListener('input',()=>{ $('profile-status').textContent='';notice(); });
   auth.addEventListener('submit',event=>{
     event.preventDefault();
+    if (mode==='register' && !verifying) return sendCode();
     const data={email:auth.elements.email.value,password:auth.elements.password.value};
+    if (mode==='register') data.code=code.value;
     if (mode==='login' && !$('carry-label').hidden) data.importChats=auth.elements.carry.checked;
     if (mode==='register' && contacts && auth.elements.reuse.checked) data.contacts=contacts;
     change('/api/account/'+mode,data);
@@ -243,6 +299,7 @@ function setupAccount() {
     if (x<left || x>right || y<top || y>bottom) dialog.close();
   });
   dialog.addEventListener('close',()=>{
+    clearTimeout(timer);
     ++loadNumber;
     auth.reset();
     contacts=null;

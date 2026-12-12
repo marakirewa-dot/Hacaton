@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Код внедрения · Настройка помощника</title>
+<title>Связка · Настройка помощника</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--green:#114d42;--ink:#172e2a;--sub:#4c645f;--line:#d6e2dc;--paper:#f3f6f2}
@@ -97,11 +97,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #d
 </head>
 <body>
 <header><div>
-  <strong><svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="#dcf3d9" stroke-width="1.7"/><path d="M25 8 20 20 9 25 14 14Z" fill="#c6f59d"/><path d="m14 14 6 6-11 5Z" fill="#62b897"/><circle cx="17" cy="17" r="2" fill="#0e4038"/></svg>Код внедрения</strong>
+  <strong><svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="#dcf3d9" stroke-width="1.7"/><path d="M25 8 20 20 9 25 14 14Z" fill="#c6f59d"/><path d="m14 14 6 6-11 5Z" fill="#62b897"/><circle cx="17" cy="17" r="2" fill="#0e4038"/></svg>Связка</strong>
   <a href="https://aistudio.yandex.cloud/platform/" target="_blank" rel="noreferrer"><span class="extra">Открыть </span>AI Studio ↗</a>
 </div></header>
 <main>
-  <h1>Помощник по подбору исполнителей</h1>
+  <h1>Бизнес-ассистент</h1>
   <p class="subtitle">Интервью с предпринимателем, поиск по каталогу АЦРКК и бриф для пробного запуска.</p>
   <nav aria-label="Разделы"><a href="#setup" aria-current="page">Настройка</a><a href="#check">Проверка</a><a href="#site">Для сайта</a></nav>
   <section id="setup" class="split">
@@ -173,7 +173,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #d
   <section id="site" class="split" hidden>
     <div class="card prose">
       <h2>Как работает сайт</h2>
-      <p>У сервиса «Код внедрения» свой интерфейс диалога. Сайт передаёт бриф и новую реплику через Responses API. Модель возвращает JSON с фактами, цитатами и следующим вопросом. Сервер сверяет цитаты и подбирает компании из локального каталога.</p>
+      <p>У сервиса «Связка» свой интерфейс диалога. Сайт передаёт бриф и новую реплику через Responses API. Модель возвращает JSON с фактами, цитатами и следующим вопросом. Сервер сверяет цитаты и подбирает компании из локального каталога.</p>
       <h3>Как применить изменения</h3>
       <p>Новая инструкция уже записана в <code>agent-instructions.md</code>. При прямом вызове модели сервер читает файл во время запуска. Если сайт уже запущен, перезапустите его командой <code>npm.cmd start</code> из папки <code>hackathon-kod-vnedreniya</code> после остановки прежнего процесса.</p>
       <p>Для локального запуска в Windows ключ защищён средствами текущей учётной записи. Чтобы заменить его, запустите в PowerShell из папки проекта <code>.\ai-studio\connect.ps1</code>, вставьте новый ключ в скрытое поле и перезапустите сервер. Не вставляйте ключ в чат. Скрипт проверит каталог и четыре навыка.</p>
@@ -193,7 +193,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #d
     </div>
   </section>
 </main>
-<footer><div><span>Код внедрения · Срез каталога от {{DATE}}</span><span>
+<footer><div><span>Связка · Срез каталога от {{DATE}}</span><span>
   <a href="https://aistudio.yandex.ru/ru/docs/ai-studio/operations/agents/skills-create-ui" target="_blank" rel="noreferrer">Как добавить навык ↗</a>
   <a href="https://aistudio.yandex.ru/ru/docs/ai-studio/operations/agents/migrate-prompt-id" target="_blank" rel="noreferrer">Конфигурации API ↗</a>
 </span></div></footer>

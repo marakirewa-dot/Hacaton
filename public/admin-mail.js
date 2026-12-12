@@ -18,7 +18,10 @@ const siteMail = (() => {
     const started = epoch;
     const r = await fetch('/api/admin/mail/' + action, {method:'POST',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const result = await r.json();
+    const result = await r.json().catch(() => {
+      throw Error(action === 'send' ? 'Ответ сайта не получен. Перед повтором проверьте доставку.' :
+        'Сайт не ответил. Повторите попытку позже.');
+    });
     if (started !== epoch) throw Error();
     if (r.status === 401) { reset(); await loadAdminState(); throw Error(); }
     if (!r.ok) throw Error(result.error || 'Почта временно недоступна.');
@@ -119,13 +122,18 @@ const siteMail = (() => {
     status = await request('status');
     put('address',status.address || 'Почта сайта');
     put('state',!status.enabled ? 'Для подключения задайте на сервере MAILBOX_ADDRESS и MAILBOX_KEY.' :
-      status.connected ? 'Ящик подключён · ' + (status.provider === 'regru' ? 'REG.RU' : 'Beget') :
+      status.connected ? 'Настройки сохранены · ' + (status.provider === 'regru' ? 'REG.RU' : 'Beget') :
       'Ящик ещё не подключён. После создания у провайдера проверьте доступ ниже.');
     el('provider').value = status.provider || 'regru';
+    put('setup-title',status.connected ? 'Изменить провайдера или пароль' : 'Подключение ящика');
     el('setup').hidden = !status.enabled;
     el('setup').open = !status.connected;
     el('workspace').hidden = el('controls').hidden = !status.connected;
-    if (status.connected) await list();
+    if (status.connected) {
+      const state = el('state').textContent;
+      put('state','Загружаю письма…');
+      try { await list(); } finally { if (status) put('state',state); }
+    }
   }
   function compose(reply = false, draft = '') {
     if (!el('form').hidden && (el('text').value || el('to').value || el('title').value) &&
@@ -143,14 +151,20 @@ const siteMail = (() => {
     el('form').scrollIntoView({block:'nearest'});
     el(reply ? 'text' : 'to').focus();
   }
+  const checking = 'Проверяю входящие и отправку… Это может занять до минуты.';
+  const verified = 'Доступ к входящей почте (IMAP) и серверу отправки (SMTP) подтверждён.';
+  button('verify',() => task(checking,async () => {
+    await request('verify');
+    notice(true,verified);
+  }));
   el('connect').addEventListener('submit',e => {
     e.preventDefault();
-    task('Проверяю IMAP и SMTP…',async () => {
+    task(checking,async () => {
       const password = el('password').value;
       el('password').value = '';
       await request('connect',{provider:el('provider').value,password});
       await load();
-      notice(true,'Доступ к входящей почте и серверу отправки подтверждён.');
+      notice(true,verified);
     });
   });
   for (const key of ['inbox','sent']) button(key,() => task('Загружаю письма…',() => list(key)));

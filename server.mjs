@@ -69,7 +69,7 @@ async function readBody(req, max = 16000) {
 }
 
 export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(root, '.local', 'navigator.sqlite'),
-  cloudFetch = fetch, smtp = smtpFrom(env), mailboxTransport} = {}) {
+  cloudFetch = fetch, smtp = smtpFrom(env), registrationSender, mailboxTransport} = {}) {
   if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), {recursive: true});
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; ' +
@@ -78,13 +78,15 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
     db.exec('ALTER TABLE sessions ADD COLUMN touched INTEGER NOT NULL DEFAULT 0');
     db.prepare('UPDATE sessions SET touched=?').run(Date.now());
   }
-  const accounts = createAccounts(db,env);
+  const admin = createAdmin(db, env, cloudFetch, mailboxTransport);
+  const accounts = createAccounts(db,env,registrationSender ?? admin.sendCode);
   accounts.prune();
   const cleaner = setInterval(accounts.prune, 3600000);
   cleaner.unref();
   const persist = db.prepare('UPDATE sessions SET revision = ?, state = ?, touched = ? WHERE id = ? AND revision = ?');
   const outbox = createOutbox(db, smtp);
-  const admin = createAdmin(db, env, cloudFetch, mailboxTransport);
+  const notices=db.prepare("SELECT l.id, l.status, json_extract(l.payload,'$.name') name "+
+    "FROM leads l JOIN sessions s ON s.id=l.session WHERE s.owner=? ORDER BY l.updated DESC LIMIT 15");
   const provider=createGateway(cloudFetch);
   const active = new Set();
   let flushing = false;
@@ -142,7 +144,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         return await admin.handle({req,res,path,json,body});
       }
       if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
-        '/api/account/login','/api/account/register','/api/account/logout','/api/account/profile','/api/account/delete-chat'].includes(path))
+        '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile','/api/account/delete-chat'].includes(path))
         throw httpError(404, 'Страница не найдена.');
       const reading = ['/api/session','/api/account/history'].includes(path);
       if (reading && req.method!=='GET') throw httpError(405, 'Метод не поддерживается.');
@@ -178,6 +180,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         ctx=accounts.changeChat(ctx,body.id,cloudReady);
       }
       if (path==='/api/account/profile') ctx=accounts.update(ctx,body);
+      if (path==='/api/account/request-code') return json(200,await accounts.requestCode(ctx,req,body));
       if (path==='/api/account/register' || path==='/api/account/login')
         ctx=await accounts.authenticate(ctx,req,res,body,path==='/api/account/register',cloudReady);
       if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
@@ -185,6 +188,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       refreshEmptySelection(state);
       const snapshot = (session, state) => ({...publicInterview(state), labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
         chatId:session, account:accounts.profile(ctx), mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
+        notifications:notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
         receipts:outbox.list(session, state.resultRevision ?? state.revision)});
       if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));
       if (path === '/api/turn' && body.requestId && state.lastRequest === body.requestId) return json(200, snapshot(session, state));
@@ -255,5 +259,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.PORT || 4173);
   const host = process.env.HOST || '127.0.0.1';
   const server = createApp({env:withLocalAI(process.env)});
-  server.listen(port, host, () => console.log('Код внедрения · http://' + host + ':' + port));
+  server.listen(port, host, () => console.log('Связка · http://' + host + ':' + port));
 }

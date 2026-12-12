@@ -20,6 +20,7 @@ async function app(t) {
   const calls = [];
   let letter = sample;
   const mailboxTransport = config => ({
+    sendCode:async(to,code)=>{assert.deepEqual(config,account);calls.push({to,code});},
     verify:async () => { if (config.password !== credentials.password) throw Error(config.password); calls.push('verify'); },
     read:async () => letter,
     list:async () => ({total:1,letters:[{id:ref.id,subject:letter.subject}]}),
@@ -45,22 +46,24 @@ async function app(t) {
 
 test('Письма доступны только администратору и на том же сайте. Ошибки не выдают пароль', async t => {
   const {mail,send,session,calls} = await app(t);
-  for (const action of ['status','connect','list','read','assist','send']) {
+  for (const action of ['status','connect','verify','list','read','assist','send']) {
     assert.equal((await mail(action,credentials,'')).status,401);
     assert.equal((await mail(action,credentials,session,'https://other.example.com')).status,403);
   }
   assert.equal((await mail('list',ref)).status,409);
+  assert.equal((await mail('verify')).status,409);
   assert.equal((await mail('connect',{...credentials,provider:'localhost'})).status,422);
   const failed = await mail('connect',{...credentials,password:'hidden-value'});
   assert.equal(failed.status,502);
   assert.doesNotMatch(await failed.text(),/hidden-value/);
   assert.equal((await mail('connect',credentials)).status,200);
   assert.equal((await (await mail('status')).json()).connected,true);
+  assert.equal((await mail('verify')).status,200);
   for (const path of ['/healthz','/api/session','/api/admin/state']) {
     const data = await (await send(path,undefined,session)).text();
     for (const value of [credentials.password,env.MAILBOX_ADDRESS,env.MAILBOX_KEY]) assert.ok(!data.includes(value));
   }
-  assert.deepEqual(calls,['verify']);
+  assert.deepEqual(calls,['verify','verify']);
   await send('/api/admin/logout',{},session);
   assert.equal((await mail('read',ref)).status,401);
 });
@@ -75,6 +78,8 @@ test('Шифрование настроек переживает перезап�
   await create(env)('connect',credentials);
   const row = db.prepare('SELECT payload FROM settings').get();
   assert.ok(!row.payload.includes(credentials.password) && !row.payload.includes(account.address));
+  await create(env)('verify',{});
+  assert.equal(db.prepare('SELECT payload FROM settings').get().payload,row.payload);
   assert.deepEqual(await create(env)('list',ref),{letters:[]});
   assert.equal((await create({...env,MAILBOX_KEY:randomBytes(32).toString('hex')})('status',{})).connected,false);
   assert.equal((await create({...env,MAILBOX_KEY:''})('status',{})).enabled,false);
@@ -107,6 +112,50 @@ test('DeepSeek получает только показанную выдержк
   assert.equal((await mail('send',draft)).status,200);
   assert.equal((await mail('send',{...draft,text:'Другой текст'})).status,409);
   assert.equal(calls.filter(c=>c==='send').length,1);
+});
+
+test('REG.RU допускает задержку AUTH более 15 секунд. Проверки идут одновременно и не выдают пароль',async () => {
+  let smtpStarted = false, incoming, outgoing;
+  const mail = mailTransport(account,{
+    imap:options=>{
+      assert.ok(options.socketTimeout >= 30000);
+      return Object.assign(new EventEmitter(),{
+        connect:async()=>{ await Promise.resolve(); if (incoming) throw incoming; },
+        mailboxOpen:async()=>assert.ok(smtpStarted), close:()=>{},
+      });
+    },
+    smtp:options=>{
+      assert.ok(options.socketTimeout >= 30000);
+      return {verify:async()=>{smtpStarted=true; if (outgoing) throw outgoing;},close:()=>{}};
+    },
+  });
+  await mail.verify();
+  incoming = Object.assign(Error(account.password),{code:'ETIMEOUT'});
+  await assert.rejects(mail.verify(),{status:504,message:/IMAP.*вовремя/});
+  incoming = null;
+  outgoing = Object.assign(Error(account.password),{code:'EAUTH'});
+  await assert.rejects(mail.verify(),e=>e.status===502 && /SMTP.*пароль/.test(e.message) && !e.message.includes(account.password));
+  outgoing.code='ETIMEDOUT';
+  await assert.rejects(mail.verify(),{status:504,message:/SMTP.*вовремя/});
+});
+
+test('Повтор отправки допустим после отказа SMTP, но блокируется при потере подтверждения',async t=>{
+  const db = new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  db.exec('CREATE TABLE settings (id TEXT PRIMARY KEY, payload TEXT NOT NULL)');
+  let sends = 0;
+  const api=createAdminMail(db,env,()=>({}),null,c=>({
+    verify:async()=>{},
+    send:mailTransport(c,{smtp:()=>({close:()=>{},sendMail:async()=>{
+      sends++;
+      throw Object.assign(Error(c.password),sends===1 ? {responseCode:550} : {command:'CONN',code:'ETIMEDOUT'});
+    }})}).send,
+  }));
+  await api('connect',credentials);
+  await assert.rejects(api('send',draft),/SMTP.*550/);
+  await assert.rejects(api('send',draft),/Нет подтверждения/);
+  await assert.rejects(api('send',draft),{status:409});
+  assert.equal(sends,2);
 });
 
 test('Из MIME извлекается текст без удалённых картинок и данных вложений',async () => {
@@ -175,4 +224,22 @@ test('Оба формата QR доступны без входа, почтов�
     assert.ok(r.headers.get('content-type').startsWith(type));
     assert.ok((await r.arrayBuffer()).byteLength>1000);
   }
+});
+
+test('Подтверждение регистрации использует подключённый ящик сайта без SMTP очереди заявок',async t=>{
+  const {mail,send,calls}=await app(t);
+  const guest=await send('/api/session');
+  const cookie=guest.headers.get('set-cookie').split(';')[0];
+  const email='client@example.org';
+  assert.equal((await mail('connect',credentials)).status,200);
+  assert.equal((await mail('verify')).status,200);
+  const result=await send('/api/account/request-code',{email},cookie);
+  assert.equal(result.status,200);
+  const delivery=calls.at(-1);
+  assert.equal(delivery.to,email);
+  assert.match(delivery.code,/^\d{6}$/);
+  assert.deepEqual(await result.json(),{sent:true,retryAfter:60});
+  const registered=await send('/api/account/register',{email,code:delivery.code,password:randomUUID()},cookie);
+  assert.equal(registered.status,200);
+  assert.equal((await registered.json()).account.email,email);
 });

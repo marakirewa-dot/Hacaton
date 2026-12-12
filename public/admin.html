@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Админ-панель · Код внедрения АЦРКК</title>
+  <title>Админ-панель · Связка АЦРКК</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -227,7 +227,7 @@
   <div id="view-app" class="shell" hidden>
     <header class="topbar">
       <div>
-        <h1>Админ-панель · Код внедрения <span id="top-api-pill" class="pill pill-warn">Автономный режим</span></h1>
+        <h1>Админ-панель · Связка <span id="top-api-pill" class="pill pill-warn">Автономный режим</span></h1>
         <div class="topbar-sub" id="top-meta">Загрузка состояния сервера...</div>
       </div>
       <div class="topbar-right">
@@ -321,14 +321,15 @@
         <div class="item-head">
           <h2 id="mail-address">Почта сайта</h2>
           <div class="actions-row" id="mail-controls" hidden>
+            <button type="button" class="btn btn-outline btn-sm" id="mail-verify">Проверить подключение</button>
             <button type="button" class="btn btn-outline btn-sm" id="mail-refresh">Обновить</button>
             <button type="button" class="btn btn-primary" id="mail-compose">Написать</button>
           </div>
         </div>
         <p id="mail-state" class="card-desc" role="status"></p>
         <details id="mail-setup" hidden>
-          <summary>Подключение ящика</summary>
-          <p class="card-desc">Сначала создайте ящик у провайдера и настройте почту домена. Здесь нужен пароль самого ящика. Сайт проверит приём и отправку без тестового письма и сохранит пароль в зашифрованном виде.</p>
+          <summary id="mail-setup-title">Подключение ящика</summary>
+          <p class="card-desc">Введите пароль самого почтового ящика. Сайт проверит доступ к входящим и серверу отправки без тестового письма. Пароль сохранится в зашифрованном виде только после успешной проверки.</p>
           <form id="mail-connect" autocomplete="off">
             <div class="grid-2">
               <div class="field"><label for="mail-provider">Где создан ящик</label>
@@ -513,7 +514,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=11"></script>
-  <script src="/admin.js?v=11"></script>
+  <script src="/admin-mail.js?v=12"></script>
+  <script src="/admin.js?v=12"></script>
 </body>
 </html>
