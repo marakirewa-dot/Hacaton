@@ -318,13 +318,14 @@ test('Главная запрашивает каждый статический 
   const markup=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const versioned=[...markup.matchAll(/(["'])([^"'\s]+\?v=[^"'\s]+)\1/gu)].map(match=>match[2]);
   assert.deepEqual(versioned.sort(),[
-    '/brand.css?v=2','/style.css?v=18','/account.css?v=42','/account.js?v=deals1','/dictation.js?v=11','/app.js?v=deals6',
-    '/deals.css?v=2','/deals.js?v=7','/decision.css?v=1',
+    '/brand.css?v=2','/style.css?v=18','/account.css?v=42','/account.js?v=deals1','/dictation.js?v=11','/app.js?v=element1',
+    '/deals.css?v=2','/deals.js?v=element1','/decision.css?v=1',
   ].sort());
 });
 
-test('Админка запрашивает статические ассеты с версией 16',()=>{
+test('Админка запрашивает актуальные версии скриптов',()=>{
   const markup=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');
-  for(const name of ['admin','admin-mail']) assert.ok(markup.includes('"/'+name+'.js?v=16"'),name);
-  assert.doesNotMatch(markup,/\?v=(?!16")\d+/);
+  assert.ok(markup.includes('"/admin.js?v=element1"'));
+  assert.ok(markup.includes('"/admin-mail.js?v=16"'));
+  assert.doesNotMatch(markup,/\?v=(?!16"|element1")[^"]+/);
 });

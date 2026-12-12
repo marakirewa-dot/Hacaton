@@ -102,24 +102,30 @@ window.DealDesk=(()=>{
     return draft||(d?.closed&&d.brief)||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
   }
   function preview(match){
+    const pilot=match.id==='m11'&&state.elementDraft;
     const box=el('section','handoff dk-review');
     box.append(link('К подбору',()=>selectCompany(null),'arrow-left'),el('h3','','Заявка в «'+match.name+'»'),
-      div('dk-note',ic('info-circle'),el('span','','Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.')));
+      div('dk-note',ic('info-circle'),el('span','',pilot?'Показ с представителем «Пятого Элемента». По указанной в панели почте уйдёт персональная ссылка на это ТЗ. Ответ появится в чате.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.')));
+    if(pilot?.expired){box.append(sm('Срок подготовки истёк. Создайте новый показ в панели.'));by('handoff').append(box);return}
     const f=el('form','dk-fields');
-    f.append(input('Как к вам обращаться','name',90,state.account.name||'Заказчик'),
-      input('Проверьте ТЗ перед отправкой','brief',3000,activePreview(match).slice(0,3000),'area'),
+    f.append(input('Как к вам обращаться','name',90,pilot?'Представитель интернет-магазина':state.account.name||'Заказчик'),
+      input('Проверьте ТЗ перед отправкой','brief',3000,pilot?.text||activePreview(match).slice(0,3000),'area'),
       sm('Менеджер увидит только это ТЗ и имя. История с помощником останется у вас. Не указывайте конфиденциальные данные.'));
     if(!state.deal?.closed&&state.dealBrief?.problem!==state.brief.problem)f.append(sm('В ТЗ учтено последнее уточнение. Проверьте, все ли важные детали остались.'));
     if(state.account.guest)f.append(sm('Гостевой чат доступен в этом браузере до 7 дней. Чтобы вернуться с другого устройства, сохраните его в аккаунте.'));
     const check=el('input');check.type='checkbox';check.required=true;
-    const consent=el('label','dk-consent');consent.append(check,'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
-    const submit=el('button','primary','Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
+    const consent=el('label','dk-consent');consent.append(check,pilot?'Разрешаю передать это ТЗ и имя представителю «Пятого Элемента».':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
+    const submit=el('button','primary',pilot?'Отправить в «Пятый Элемент»':'Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
     f.append(consent,submit);box.append(f);by('handoff').append(box);
     f.onsubmit=ev=>{
       ev.preventDefault();if(busy)return;
       const fields=Object.fromEntries(new FormData(f));
       run(async()=>{
-        state=await request('/api/leads',{...fields,companyId:match.id,consent:check.checked,revision:state.revision});
+        const payload={...fields,companyId:match.id,consent:check.checked,revision:state.revision};
+        if(pilot){
+          await request('/api/admin/element/send',{...payload,elementTicket:pilot.ticket,partnerConsent:check.checked});
+          state=await request('/api/session');
+        }else state=await request('/api/leads',payload);
         selected=null;callRequested=false;render();
         by('chat-page').scrollIntoView({block:'start'});
       },'Регистрируем заявку…');
@@ -134,7 +140,7 @@ window.DealDesk=(()=>{
     const warning=['verify','rejected'].includes(d.delivery);
     const box=div('dk-wait',div('dk-status',ic(warning?'exclamation-circle':'envelope'),el('strong','',label+' · '+d.name)),
       el('p','',warning?'Проверьте ящик менеджера перед повторной отправкой.':'Ответ появится здесь. Пока вы пишете только ИИ. Срок ответа — '+date(d.due)+' мск.'),
-      sm('Демо · '+d.id+' · уведомления клиента приходят на info@rtyujbvb.ru'));
+      sm(d.partner?'Заявка '+d.id+' · представитель «Пятого Элемента»':'Демо · '+d.id+' · уведомления клиента приходят на info@rtyujbvb.ru'));
     const controls=line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),
       link('Отозвать заявку',()=>confirmAction('Отозвать заявку?','Старая ссылка перестанет работать. Можно выбрать другую компанию с тем же ТЗ.','Отозвать',()=>send('cancel')),'arrow-counterclockwise'));
     if(!['queued','sending'].includes(d.delivery))controls.append(link('Повторить письмо',()=>confirmAction('Повторить письмо?','Новая ссылка поступит в ящик менеджера. Повтор доступен через минуту после отправки.','Отправить ещё раз',()=>send('resend')),'envelope'));
@@ -145,6 +151,7 @@ window.DealDesk=(()=>{
   }
   // Both participants see the same server-calculated amounts. No example data here.
   function dealFlow(d){
+    if(d.partner)return div('flow deal-flow',el('strong','','Пятый Элемент'),sm('Согласование пилота'),el('strong','',d.label));
     const b=d.balance;
     const figure=!b?d.label:b.status==='ready'?rub(b.total)+' к резерву':
       b.status==='refunded'?rub(b.returned)+' возвращено':
@@ -317,6 +324,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function summary(d){
     const left=div('dk-stack',el('b','',d.label),sm(d.id+' · '+d.name));
+    if(d.partner)return div('dk-between dk-summary',left,line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),link('Встреча',terms,'calendar2-check')));
     return div('dk-between dk-summary',left,line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),
       link('Условия',terms,'calendar2-check')));
   }
@@ -336,7 +344,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function terms(){
     const d=deal(),m=dialog('Условия сделки');
-    if(role==='client')m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?', 'Она поступит на sales@rtyujbvb.ru. Старые неиспользованные ссылки перестанут работать.', 'Отправить',()=>send('resend')),'envelope'));
+    if(role==='client'&&!d.partner)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?', 'Она поступит на sales@rtyujbvb.ru. Старые неиспользованные ссылки перестанут работать.', 'Отправить',()=>send('resend')),'envelope'));
     const n=d.events.findLastIndex(e=>e.type==='offer');
     if(n>=0)m.append(offerSummary(d.events[n].offer));
     else m.append(el('p','','Менеджер сможет предложить стоимость, сроки и время встречи прямо в этом чате.'));
@@ -372,9 +380,9 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function composer(host,d){
     const key=binding(), manager=role==='manager';
-    const bar=line(btn('Прикрепить',pickFile,'paperclip'));
-    if(manager&&['chat','offer'].includes(d.stage))bar.append(action(d.stage==='chat'?'Назначить сделку':'Изменить условия',prepareOffer,'calendar-plus'));
-    if(manager&&['agreed','signing'].includes(d.stage))bar.append(action(d.stage==='agreed'?'Составить договор':'Новая версия договора',prepareContract,'file-earmark-text'));
+    const bar=d.partner?line():line(btn('Прикрепить',pickFile,'paperclip'));
+    if(manager&&['chat','offer'].includes(d.stage))bar.append(action(d.stage==='chat'?(d.partner?'Предложить встречу':'Назначить сделку'):'Изменить условия',prepareOffer,'calendar-plus'));
+    if(!d.partner&&manager&&['agreed','signing'].includes(d.stage))bar.append(action(d.stage==='agreed'?'Составить договор':'Новая версия договора',prepareContract,'file-earmark-text'));
     if(role==='client'&&d.stage==='offer')bar.append(action('Посмотреть условия',terms,'calendar-check'));
     if(['signed','files'].includes(d.stage))bar.append(link('Добавить акт',()=>pickFile('act'),'file-earmark-check'));
     const form=el('form','dk-composer'),t=el('textarea');
@@ -402,11 +410,19 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     host.append(bar,form);
   }
   function prepareOffer(){
-    const m=dialog('Назначить сделку'),d=deal(),ctx=base();
+    const d=deal(),m=dialog(d.partner?'Предложить встречу':'Назначить сделку'),ctx=base();
     const o=d.events.findLast(e=>e.type==='offer')?.offer||{};
     const suggested=!o.scope&&d.brief.match(/(?:приёмка при|принять) (\d{1,5}) из (\d{1,5})(?!\d)/iu);
     const protocol=d.brief.split('Предлагаемая проверка. ')[1]?.slice(0,600);
     const date=new Date(Date.now()+86400000+10800000).toISOString().slice(0,10)+'T12:00';
+    if(d.partner)return form(m,'Предложить клиенту',[
+      input('Что проверим','scope',800,o.scope||'Ответы по правилам доставки и возврата','area'),
+      input('Критерий успеха','result',600,o.result||'8 ответов со ссылками на правила, 2 обращения переданы оператору.','area'),
+      input('Дата и время встречи по Москве','slot',16,o.slot||date,'datetime-local'),
+      input('Где встретимся','place',300,o.place||'В чате заявки'),
+      input('Стоимость, если известна','price',150,o.price||'','text',false),
+      input('Срок, если известен','duration',160,o.duration||'','text',false)
+    ],fields=>send('offer',fields,ctx));
     form(m,'Предложить клиенту',[
       input('Что сделаем','scope',800,o.scope||d.brief.split('Предлагаемая проверка. ')[0].trim().slice(0,800)||d.brief.slice(0,800),'area'),
       input('Как клиент проверит результат','result',600,o.result||protocol||'Проверим на контрольном примере заказчика.','area'),
@@ -578,14 +594,14 @@ async function demoProof(f,ctx){
       messages.append(div('dk-note',ic('lock'),'Вы видите подтверждённое ТЗ. Пока вы не ответили, клиент может продолжать личный разговор с ИИ.'));
       const form=el('form','dk-fields'),ctx=base();
       const submit=el('button','primary','Принять и ответить');submit.type='submit';submit.append(ic('send'));
-      form.append(input('Ваше имя для клиента','manager',70,'Менеджер по продажам'),
-        input('Первое сообщение','text',1800,'Здравствуйте! Ознакомился с вашим ТЗ. Давайте уточним сроки и обсудим следующий шаг.','area'),
+      form.append(input('Ваше имя для клиента','manager',70,d.partner?'':'Менеджер по продажам'),
+        input('Первое сообщение','text',1800,d.partner?'':'Здравствуйте! Ознакомился с вашим ТЗ. Давайте уточним сроки и обсудим следующий шаг.','area'),
         line(submit,link('Отклонить заявку',()=>confirmAction('Отклонить заявку?','Клиент сможет выбрать другую компанию.','Отклонить',()=>send('decline',{},ctx)))));
       form.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;
         try{await send('join',Object.fromEntries(new FormData(form)),ctx)}catch(e){toast(e.message,true)}finally{submit.disabled=false}};
       bar.append(form);return;
     }
-    h.append(line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),link('Условия',terms,'calendar2-check')));
+    if(!d.partner)h.append(line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),link('Условия',terms,'calendar2-check')));
     drawEvents(messages,d);composer(bar,d);
     requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight);
   }
@@ -602,7 +618,7 @@ async function demoProof(f,ctx){
       let answer=await api({actor,...data});
       if(answer.logout){by('sales-exit').hidden=true;restricted('Вы вышли из кабинета. Для нового входа нужна свежая ссылка.');return}
       if(sales&&answer.deal)history.replaceState(null,'','/manager?request='+encodeURIComponent(answer.deal.id)+(answer.role==='director'?'&doc='+answer.deal.files[0].id:''));
-      if(answer.role==='manager'&&answer.deal.stage==='waiting'){
+      if(answer.role==='manager'&&answer.deal.stage==='waiting'&&!answer.deal.partner){
         const first=answer.deal;
         try{answer=await api({actor,action:'join',version:first.events.length,id:first.id,manager:'Менеджер по продажам'})}
         catch(err){if(err.status===409)answer=await api({actor,action:'read',id:first.id});else toast('Не удалось подключиться автоматически. Нажмите «Принять и ответить».',true)}

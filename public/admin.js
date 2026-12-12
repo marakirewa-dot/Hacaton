@@ -56,13 +56,20 @@ async function loadAdminState() {
     for (const form of document.querySelectorAll('#view-app form')) form.reset();
     $('#view-login').hidden = false;
     $('#view-app').hidden = true;
-    if (r?.status===401) location.replace(loginUrl);
+    if (r?.status===401) {
+      if(location.hash==='#element')try{sessionStorage.setItem('open-element','1')}catch{}
+      location.replace(loginUrl);
+    }
     else $('#access-status').textContent='Не удалось проверить доступ. Обновите страницу.';
     return;
   }
   const data = await r.json();
   state.data = data;
   $('#finance-tab').hidden=!data.demoFinance;
+  $('#element-tab').hidden=!data.demoFinance;
+  let openElement=location.hash==='#element';
+  try{openElement||=sessionStorage.getItem('open-element')==='1';sessionStorage.removeItem('open-element')}catch{}
+  if(data.demoFinance&&openElement)$('#element-tab').click();
   $('#view-login').hidden = true;
   $('#view-app').hidden = false;
 
@@ -232,6 +239,24 @@ document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
     if (btn.dataset.tab === 'mail') siteMail.open();
     else $('#mail-password').value = '';
   });
+});
+
+$('#element-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const submit=e.currentTarget.querySelector('button'),msg=$('#element-msg');
+  if(submit.disabled)return;
+  submit.disabled=true;
+  try{
+    showAlert(msg,true,'Проверяем подбор. Письмо пока не отправлено.');
+    const r=await fetch('/api/admin/element',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({address:$('#element-email').value.trim()})});
+    const data=await r.json();
+    if(!r.ok)throw Error(data.error);
+    location.assign('/?via=partner#element');
+  }catch(err){
+    showAlert(msg,false,err.message||'Проверьте подключение.');
+    submit.disabled=false;
+  }
 });
 
 // Save Yandex config

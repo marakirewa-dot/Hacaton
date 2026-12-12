@@ -815,6 +815,9 @@ async function start() {
     localizeMatch=matchCopy.localizeMatch;
     selected = (state.demoSales?null:state.receipts.at(-1)?.company) || null; render();
     await navigate();
+    if(location.hash==='#element'&&state.elementDraft&&state.matches.some(m=>m.id==='m11')){
+      selectCompany('m11');
+    }
     if(new URLSearchParams(location.search).get('example')==='artwork'){
       const sample='Мы рекламное агентство. Нужно проверить рекламные макеты перед печатью на опечатки, неверные цены и нарушения брендбука. В 10 макетах PDF найти минимум 18 ошибок из 20 и допустить не более 2 ложных замечаний. Бюджет на пилот 50 000 ₽, срок 10 рабочих дней. Покажите варианты.';
       const fill=()=>{

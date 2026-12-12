@@ -191,7 +191,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           throw httpError(403, 'Откройте панель на сайте.');
         const body = req.method === 'POST' && !['/api/admin/logout','/api/admin/test-telegram'].includes(path)
           ? await readBody(req, 65536) : {};
-        return await admin.handle({req,res,path,json,body,deals,journey});
+        return await admin.handle({req,res,path,json,body,deals,journey,accounts,active});
       }
       if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
         '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
@@ -251,6 +251,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
         ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state),state.matchContext):dealBrief(state)):null,
+        elementDraft:deals?.element.preview(session),
           offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),proofs:history?.[m.id]||[]}))}:{}),
         receipts:outbox.list(session, state.resultRevision ?? state.revision)};
       };
