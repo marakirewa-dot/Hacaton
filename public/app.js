@@ -302,11 +302,12 @@ function renderMessages() {
   requestAnimationFrame(() => { $('log').scrollTop = $('log').scrollHeight; });
 }
 function renderSidebar() {
-  const step = selected || state.deal && !state.deal.closed || state.receipts.length ? 2 : state.stage === 'results' ? 1 : 0;
+  const inRequest = selected || (state.deal && !state.deal.closed);
+  const step = inRequest ? 2 : state.stage === 'results' ? 1 : 0;
+  const accepted = state.receipts.some(r => r.company === selected && r.status === 'accepted');
   [...$('steps').children].forEach((li, index) => {
-    const done = index < step || (index === 2 && state.receipts.some(r => r.status === 'accepted'));
+    const done = index < step || (index === step && accepted);
     li.classList.toggle('done', done);
-    li.classList.toggle('current', index === step && !done);
     const mark = li.querySelector('.step-no');
     if (done) mark.replaceChildren(icon('check-lg'));
     else mark.textContent = String(index + 1);

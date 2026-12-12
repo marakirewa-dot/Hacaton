@@ -186,7 +186,8 @@ window.DealDesk=(()=>{
     const third=by('steps').lastElementChild;
     third.querySelector('small').textContent='Ответ менеджера в этом чате';
     const aside=side.querySelector('.brief');
-    by('chat-page').querySelector('.route').hidden=!!active;aside.hidden=!!active;by('how').hidden=!!active;
+    page.querySelector('.route').hidden=human;
+    aside.hidden=!!active;by('how').hidden=!!active;
     by('chat-page').classList.toggle('dk-active',!!active);
     document.body.classList.toggle('dk-in-chat',!!active);
     let status=by('dk-status');

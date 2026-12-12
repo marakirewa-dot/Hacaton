@@ -30,15 +30,15 @@
 .flow{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:35px;margin:22px 0}
 .box{padding:18px 22px;position:relative;background:white;border:1px solid var(--l);border-radius:19px}
 .box strong{display:block;font-size:21px;margin-top:3px;letter-spacing:-.55px}
-.bank{background:linear-gradient(115deg,#5331df,#845afa);color:white}
-.flow .bank small{color:white}
-.bank:before,.bank:after{position:absolute;top:50%;transform:translateY(-50%);color:var(--v);font-size:26px;content:'→';left:-31px}
+.bank,.route [aria-current="step"]{background:linear-gradient(115deg,#5331df,#845afa);color:white}
+.flow .bank small,.route [aria-current="step"] small{color:white}
+.bank:before,.bank:after,.route .box+.box:before{position:absolute;top:50%;transform:translateY(-50%);color:var(--v);font-size:26px;content:'→';left:-31px}
 .bank:after{left:auto;right:-31px}
 .refund:after{content:'×';color:#999}
 .refund:before{content:'←'}
 @media(max-width:850px){
 .flow{grid-template-columns:1fr;gap:8px}
-.bank:before,.bank:after{display:none}
+.bank:before,.bank:after,.route .box+.box:before{display:none}
 .box{padding:12px 18px}
 .box strong{font-size:18px}
 }
