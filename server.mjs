@@ -158,7 +158,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         if (signingPage) {
           // Only the signing page can load CryptoPro's native messaging bridge.
           res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; " +
-            "style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self' " +
+            "style-src 'self'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self'; script-src 'self' " +
             "chrome-extension://iifchhfnnmpdbibifmljnfjhpififfog/nmcades_plugin_api.js " +
             "chrome-extension://pfhgbfnnjiafkhfdkmpiflachepdcjod/nmcades_plugin_api.js " +
             "chrome-extension://epebfcehmdedogndhlcacafjaacknbcm/nmcades_plugin_api.js moz-extension: safari-extension:");

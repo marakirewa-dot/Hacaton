@@ -82,6 +82,66 @@ dd{font-weight:560}
 #downloads .outline{margin:0}
 #restart{margin-top:16px;font-size:14px}
 #result:focus{outline:none}
+#signed-preview {
+  width:min(820px, calc(100% - 24px));
+  max-height:calc(100dvh - 28px);
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--paper);
+  color:var(--ink);
+  overscroll-behavior:contain;
+}
+#signed-preview::backdrop {background:#24213199}
+.signed-preview-header {
+  position:sticky;
+  top:0;
+  z-index:1;
+  background:var(--paper);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:16px clamp(14px,4vw,28px);
+  border-bottom:1px solid var(--line);
+}
+.signed-preview-header .outline,.signed-preview-actions .outline {margin:0}
+.signed-paper {
+  margin:16px clamp(8px,3vw,24px);
+  padding:clamp(14px,3vw,24px);
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:white;
+}
+#signed-preview-name {margin:0 0 16px;font-size:17px}
+#signed-preview-content pre {
+  font:inherit;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:0;
+  color:var(--ink);
+}
+#signed-preview-content canvas,#signed-preview-content img {
+  display:block;
+  max-width:100%;
+  height:auto;
+  margin:0 auto 12px;
+}
+#signed-preview-content canvas {width:100%;border:1px solid var(--line)}
+.signature-stamp {
+  margin-top:24px;
+  padding:14px 16px;
+  width:fit-content;
+  max-width:100%;
+  color:var(--violet);
+  border:1px solid var(--v);
+  border-radius:10px;
+  background:var(--light);
+}
+.signature-stamp p {margin:4px 0}
+.signature-stamp small {display:block;margin-top:8px}
+.signed-preview-actions {padding:0 clamp(14px,4vw,28px) 20px}
 @media(max-width:850px){
   .wrap{width:min(660px,100% - 40px)}
   .layout{grid-template-columns:minmax(0,1fr);gap:18px}
@@ -117,3 +177,7 @@ dd{font-weight:560}
 }
 
 .brief-help{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--lilac);color:var(--ink);font-size:14px}
+
+.demo-sign-mode main>.layout{display:none}
+.demo-signing{margin-top:24px;padding:26px;background:white;border:1px solid var(--line);border-radius:19px;max-width:800px}
+.demo-signing h2{margin-bottom:10px}.demo-signing p{margin:12px 0;line-height:1.55}.demo-upload{display:grid;gap:12px;margin:24px 0 12px;font-weight:600}.demo-upload input,.demo-upload select{box-sizing:border-box;max-width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--light)}.demo-upload small,.demo-cert-note{font-weight:400;color:var(--muted)}.demo-consent{display:flex;align-items:flex-start;gap:9px;margin:20px 0}.demo-downloads{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.sign-choice{margin-block:20px!important}#demo-result{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}#demo-error{color:#a52145}#demo-sign:disabled{opacity:.5;cursor:default}

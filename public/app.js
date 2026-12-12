@@ -355,8 +355,8 @@ function renderSidebar() {
     return item;
   }));
   $('early').hidden = !state.canMatch || state.stage !== 'intake';
+  $('nav-sign').hidden = !state.signing;
   $('sign-brief').hidden = !state.signing || !state.canMatch;
-  $('nav-sign').hidden = document.querySelector('.sign-link').hidden = !state.signing;
   $('copy-brief').hidden = $('edit-brief').hidden = !state.canMatch;
 }
 function briefText() {
@@ -773,6 +773,8 @@ async function navigate() {
   $('chat-page').hidden = catalog; $('catalog-page').hidden = !catalog;
   $('nav-chat').removeAttribute('aria-current'); $('nav-catalog').removeAttribute('aria-current');
   $(catalog ? 'nav-catalog' : 'nav-chat').setAttribute('aria-current', 'page');
+  if(location.hash==='#notifications' && state && !$('notifications').open) $('notice-open').click();
+  if (location.hash === '#account' && state) cabinet.open();
   renderHero();
   if (catalog) {
     try { directory = await request('/api/catalog'); renderDirectory(); }

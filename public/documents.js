@@ -4,7 +4,7 @@ const max = 6 * 1024 * 1024;
 const named = (element, tag) => Array.from(element.getElementsByTagNameNS('*', tag));
 
 // Read the XML parts that can contain visible text, without unpacking media or macros.
-async function office(bytes, word) {
+export async function office(bytes, word) {
   const view = new DataView(bytes.buffer);
   const u16 = i => view.getUint16(i, true), u32 = i => view.getUint32(i, true);
   let end = bytes.length - 22;

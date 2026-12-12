@@ -43,3 +43,21 @@
 .box strong{font-size:18px}
 }
 :focus-visible{outline:3px solid var(--v);outline-offset:3px}
+
+/* Persistent navigation shared by chat, catalogue, deal and signature. */
+body>.site-header{margin:0;padding:0;background:var(--paper)}
+.site-header .top-inner{box-sizing:border-box;max-width:1280px;margin:auto;padding:22px 4% 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}
+.site-header #main-nav{display:flex;align-items:stretch;gap:3px;padding:4px;background:#eaeaf0;border-radius:14px;flex-wrap:nowrap}
+.site-header #main-nav a{display:flex;align-items:center;justify-content:center;text-align:center;padding:11px 12px;font:600 14px/1.45 var(--font);border-radius:11px;color:#534f62;text-decoration:none}
+.site-header #main-nav a[aria-current]{background:white;color:var(--v);box-shadow:0 1px 5px #18152710}
+.site-header #main-nav a:hover{box-shadow:0 0 0 2px #cfc4ff}
+.site-header .association{display:flex;align-items:center;background:var(--lilac);color:var(--violet);border-radius:20px;padding:6px 11px;font:600 13px/1.45 var(--font);text-decoration:none}
+.deal-demo-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+@media(max-width:1100px){.site-header #main-nav a{padding:10px;font-size:13px}.site-header .association{display:none}}
+@media(max-width:940px){.site-header .top-inner{padding-block:16px 21px}.site-header #main-nav{order:3;flex:1 0 100%}.site-header #main-nav a{flex:1}}
+@media(max-width:550px){.site-header #main-nav a{font-size:12px;padding:8px 4px;line-height:1.2;overflow-wrap:anywhere;flex:1 1 0;min-width:0}}
+
+.site-header .profile-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.site-header .profile-tools .header-icon,.site-header .profile-tools #notice-open,.site-header .profile-tools #account-trigger{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin:0;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--light);color:var(--v);text-decoration:none;cursor:pointer}
+.site-header .profile-tools .header-icon:hover{box-shadow:0 0 0 2px #cfc4ff}
+@media(max-width:550px){.site-header .profile-tools .header-icon,.site-header .profile-tools #notice-open,.site-header .profile-tools #account-trigger{width:44px;height:44px}}

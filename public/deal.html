@@ -6,20 +6,23 @@
   <meta name="theme-color" content="#6942f7">
   <title>Связка • Безопасная сделка</title>
   <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/brand.css?v=1">
+  <link rel="stylesheet" href="/brand.css?v=4">
   <link rel="stylesheet" href="/deal.css?v=1">
-  <script defer src="/deal.js?v=1"></script>
+  <script defer src="/deal.js?v=deal-tabs1"></script>
 </head>
 <body>
-<main>
-  <header>
-    <a class="brand" href="/"><img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">Связка</a>
-    <nav aria-label="Демонстрация сделки">
-      <button data-mode="0">Схема сделки</button>
-      <button data-mode="1">Личные кабинеты</button>
+<header class="site-header"><div class="top-inner"><a class="brand" href="/#chat"><img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">Связка</a><nav id="main-nav" aria-label="Основная навигация">
+<a id="nav-chat" href="/#chat">Подбор решения</a>
+<a id="nav-catalog" href="/#catalog">Каталог участников</a>
+<a id="nav-deal" aria-current="page" href="/deal">Схема сделки</a>
+<a id="nav-sign" href="/sign">Электронная подпись</a>
+</nav><div class="profile-tools"><a class="association" href="https://ackk-landing.layero.app/" target="_blank" rel="noopener">АЦРКК</a><a id="notice-open" class="header-icon" href="/#notifications" aria-label="Уведомления" title="Уведомления"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 21h4"/></svg></a><a id="account-trigger" class="header-icon account-trigger" href="/#account" aria-label="Личный кабинет" title="Личный кабинет"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></a></div></div></header><main><div class="deal-demo-controls">
+    <nav id="deal-demo-nav" aria-label="Демонстрация сделки">
+      <button type="button" class="on" aria-pressed="true" data-view="scheme">Схема сделки</button>
+      <button type="button" aria-pressed="false" data-view="cabinets">Личные кабинеты</button>
     </nav>
     <span class="tag">Демо · без реальных платежей</span>
-  </header>
+  </div>
   <h1>Безопасная сделка и ЭДО</h1><p>Пилот № 024  /  Автоматическая проверка рекламных макетов  /  10 рабочих дней</p>
   <p>Учебный пример сбрасывается при обновлении. <a href="/?example=artwork#chat">Разобрать эти макеты в чате</a> · <a href="/#chat">Вернуться к своей задаче</a></p>
 <div id="screen" aria-live="polite"></div>

@@ -29,7 +29,8 @@ try{
   await chat.goto(root);
   await chat.waitForSelector('#nav-sign:visible');
   await chat.click('#account-trigger');
-  await chat.waitForSelector('.sign-link:visible');
+  await chat.waitForSelector('#account-dialog[open]');
+  assert.equal(await chat.locator('#account-dialog a[href="/sign"]').count(),0);
   await chat.keyboard.press('Escape');
   await chat.getByText('Пропускаем звонки',{exact:true}).first().click();
   await chat.getByText('Записывать клиентов',{exact:true}).first().click();

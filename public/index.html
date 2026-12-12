@@ -5,32 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6942f7">
   <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/brand.css?v=2">
+  <link rel="stylesheet" href="/brand.css?v=4">
   <title>Бизнес-ассистент · Связка</title>
   <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/style.css?v=18">
-  <link rel="stylesheet" href="/account.css?v=42">
+  <link rel="stylesheet" href="/account.css?v=deal-tabs1">
   <script src="/account.js?v=deals1" defer></script>
   <script src="/dictation.js?v=11" defer></script>
   <!-- KV DEALS -->
   <link rel="stylesheet" href="/deals.css?v=files1">
   <link rel="stylesheet" href="/decision.css?v=1">
   <script src="/deals.js?v=files1" defer></script>
-  <script src="/app.js?v=choice1" defer></script>
+  <script src="/app.js?v=nav4" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
-  <header class="topbar"><div class="top-inner">
+  <header class="topbar site-header"><div class="top-inner">
     <a class="brand" href="#chat" aria-label="Связка, перейти к подбору">
       <img class="logo-art" src="/svyazka.svg" width="44" height="40" alt="">
       <span id="brand-title">Связка</span>
     </a>
     <nav id="main-nav" aria-label="Основная навигация">
-      <a id="nav-chat" href="#chat" aria-current="page" data-chat-copy="navSearch">Подбор решения</a>
-      <a id="nav-catalog" href="#catalog" data-chat-copy="navDirectory">Каталог участников</a>
-      <a href="/deal" data-chat-copy="navDeal">Схема сделки</a>
-      <a id="nav-sign" hidden href="/sign" lang="ru" aria-label="Электронная подпись" title="Электронная подпись"><span>Электронная подпись</span><span>УКЭП</span></a>
-    </nav>
+<a id="nav-chat" aria-current="page" href="/#chat">Подбор решения</a>
+<a id="nav-catalog" href="/#catalog">Каталог участников</a>
+<a id="nav-deal" href="/deal">Схема сделки</a>
+<a id="nav-sign" href="/sign" hidden>Электронная подпись</a>
+</nav>
     <div class="profile-tools">
       <a class="association" href="https://ackk-landing.layero.app/" target="_blank" rel="noopener">АЦРКК <i class="bi bi-arrow-up-right"></i></a>
       <button id="notice-open" type="button" aria-label="Уведомления" title="Уведомления" aria-haspopup="dialog" disabled><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 21h4"/></svg><span id="notice-count" hidden></span></button>
@@ -167,7 +167,6 @@
             <div class="actions"><button type="button" class="primary" id="register">Создать аккаунт</button><button type="button" class="secondary" id="login">Войти</button></div>
           </div>
         </section>
-        <a class="sign-link" hidden href="/sign"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Электронная подпись <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
         <details id="profile-section">
           <summary><i class="bi bi-person-vcard"></i> ФИО и телефон <i class="bi bi-chevron-down"></i></summary>
           <form id="profile-form" class="account-form" method="post">

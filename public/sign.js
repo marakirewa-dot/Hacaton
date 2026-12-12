@@ -28,8 +28,11 @@ function resetResult() {
   $('signers').replaceChildren();
   $('submit').hidden = false;
   confirm.checked = false;
+  $('save-signature-label').textContent = 'Скачать подпись .sig';
   download('save-signature');
   download('save-brief');
+  $('reopen-signed-preview').hidden = true;
+  $('reopen-signed-preview').onclick = null;
   ready();
 }
 function resetSignature() {
@@ -101,7 +104,7 @@ function describe(cert) {
   const details = document.createElement('dl');
   for (const [label, value] of [
     ['Владелец', cert.name], ['Выдал', cert.issuer], ['Действует до', date.format(cert.until)],
-    ['Серийный номер', cert.serial], ['Ключ', 'ГОСТ 2012, ' + cert.bits + ' бит · ' + cert.root],
+    ['Серийный номер', cert.serial], ['Ключ', cert.mock ? 'Отсутствует' : 'ГОСТ 2012, ' + cert.bits + ' бит · ' + cert.root],
   ]) {
     const term = document.createElement('dt'), description = document.createElement('dd');
     term.textContent = label;
@@ -118,6 +121,8 @@ function displaySelection() {
 }
 
 function search() {
+  $('cert-hint').textContent = 'Подключите носитель ключа и разрешите КриптоПро доступ к сертификатам.';
+  $('confirmed').parentElement.lastChild.textContent=' Я прочитал документ и подтверждаю подписание выбранным квалифицированным сертификатом.';
   resetResult();
   options = [];
   select.replaceChildren();
@@ -212,6 +217,7 @@ function submit() {
   if (busy || $('submit').disabled || $('submit').hidden) return;
   const chosen = options.find(item => item.id === select.value);
   if (mode === 'sign' && (!chosen || !confirm.checked)) return;
+  if(mode==='sign' && chosen.mock) { mockSign(chosen); return; }
   run('Подключаемся к КриптоПро…', async api => {
     const content = asBase64(doc.bytes);
     if (mode === 'sign') {
@@ -308,3 +314,208 @@ if(dealChannel){
   });
 }
 
+
+// Isolated teaching flow. Never forwards fabricated signatures to a real deal.
+{
+  const fileInput=document.getElementById('demo-file'), consent=document.getElementById('demo-consent'), button=document.getElementById('demo-sign'), cert=document.getElementById('demo-cert');
+  let demoFile=null, generation=0, urls=[];
+  const clear=()=>{generation++;urls.forEach(URL.revokeObjectURL);urls=[];document.getElementById('demo-result').hidden=true;document.getElementById('demo-error').hidden=true;button.disabled=!demoFile||!consent.checked;};
+  fileInput.addEventListener('change',()=>{
+    demoFile=fileInput.files[0]||null;consent.checked=false;clear();
+    if(demoFile?.size>25*1024*1024){demoFile=null;document.getElementById('demo-error').textContent='Выберите файл до 25 МБ.';document.getElementById('demo-error').hidden=false;button.disabled=true;}
+    document.getElementById('demo-filename').textContent=demoFile?demoFile.name+' — '+demoFile.size.toLocaleString('ru-RU')+' байт':'Документ ещё не выбран';
+  });
+  consent.addEventListener('change',clear);cert.addEventListener('change',()=>{consent.checked=false;clear()});
+  document.getElementById('real-sign-toggle').addEventListener('click',event=>{
+    const showReceiptForm = document.body.classList.toggle('demo-sign-mode');
+    document.querySelector('.demo-signing').hidden = !showReceiptForm;
+    event.currentTarget.setAttribute('aria-expanded', String(showReceiptForm));
+    event.currentTarget.textContent = showReceiptForm
+      ? 'Вернуться к форме с мок-сертификатом'
+      : 'Открыть учебную форму с квитанцией';
+  });
+  button.addEventListener('click',async()=>{
+    if(!demoFile||!consent.checked||button.disabled)return;
+    clear();const token=generation,file=demoFile,signer=cert.selectedOptions[0].textContent;button.disabled=true;button.textContent='Создаём учебную квитанцию…';
+    try{
+      const bytes=await file.arrayBuffer();
+      const hash=await crypto.subtle.digest('SHA-256',bytes);
+      if(token!==generation)return;
+      const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+      const time=new Date().toLocaleString('ru-RU');
+      const receipt=document.implementation.createHTMLDocument('Учебная квитанция Связки');receipt.documentElement.lang='ru';
+      const meta=receipt.createElement('meta');meta.setAttribute('charset','utf-8');receipt.head.prepend(meta);
+      for(const [tag,text] of [['h1','ДЕМО — НЕ ИМЕЕТ ЮРИДИЧЕСКОЙ СИЛЫ'],['h2','Квитанция учебного подписания'],['p','Файл: '+file.name],['p','Размер: '+file.size+' байт'],['p','Вымышленный подписант: '+signer],['p','Время на устройстве: '+time],['p','Вымышленный сертификат: DEMO-2026'],['p','SHA-256 исходного документа: '+hex],['p','Это демонстрация интерфейса. Криптографическая электронная подпись не создавалась. Исходный документ не изменён.']]){const e=receipt.createElement(tag);e.textContent=text;receipt.body.append(e)}
+      receipt.body.style.cssText='max-width:850px;margin:50px auto;padding:24px;font:18px/1.6 sans-serif;overflow-wrap:anywhere;color:#201839';
+      const receiptUrl=URL.createObjectURL(new Blob(['<!doctype html>'+receipt.documentElement.outerHTML],{type:'text/html;charset=utf-8'})),originalUrl=URL.createObjectURL(file);urls=[receiptUrl,originalUrl];
+      const a=document.getElementById('demo-receipt');a.href=receiptUrl;a.download=file.name+'.demo-receipt.html';const o=document.getElementById('demo-original');o.href=originalUrl;o.download=file.name;
+      document.getElementById('demo-summary').textContent=file.name+' · '+signer+' · '+time;
+      $('demo-result').hidden = false;
+      showSignedPreview({
+        name: file.name,
+        bytes: new Uint8Array(bytes),
+        signer,
+        certificate: 'DEMO-2026',
+        time,
+      });
+    }catch{if(token===generation){document.getElementById('demo-error').textContent='Не удалось обработать файл. Попробуйте выбрать его заново.';document.getElementById('demo-error').hidden=false}}
+    finally{button.textContent='Подписать в деморежиме';button.disabled=!demoFile||!consent.checked}
+  });
+}
+
+function loadMockCertificate(){
+  if(busy)return;
+  const mock={id:'mock-demo',mock:true,name:'Анна Демонстрационная — ООО «Заказчик Демо»',issuer:'Вымышленный учебный центр «Связка»',until:new Date('2099-12-31'),serial:'DEMO-2026-0001',bits:256,root:'ДЕМО, криптографический ключ отсутствует'};
+  options=[mock];select.replaceChildren(new Option('ДЕМО — '+mock.name,mock.id));
+  $('found').hidden=false;$('issues').hidden=true;
+  $('cert-hint').textContent='Выбран вымышленный сертификат. КриптоПро не требуется. Подписание учебное и не имеет юридической силы.';
+  $('confirmed').parentElement.lastChild.textContent=' Я прочитал документ и понимаю, что использую вымышленный сертификат без юридической силы.';
+  displaySelection();
+}
+async function mockSign(chosen){
+  const original=doc;
+  await run('Создаём демонстрационную подпись…',async()=>{
+    const hash=await crypto.subtle.digest('SHA-256',original.bytes);
+    if(doc!==original)return;
+    const receipt={demo:true,notice:'ДЕМО. НЕ ИМЕЕТ ЮРИДИЧЕСКОЙ СИЛЫ. Криптографическая подпись не создавалась.',file:original.name,signer:chosen.name,certificate:chosen.serial,time:new Date().toISOString(),sha256:Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')};
+    $('signers').replaceChildren(describe(chosen));
+    $('result-title').textContent='Документ подписан в деморежиме';
+    $('result-info').textContent='Мок-сертификат '+chosen.serial+'. Учебный результат без юридической силы. Исходный документ не изменён.';
+    $('save-signature-label').textContent = 'Скачать демоподпись (.demo.json)';
+    download('save-signature',URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'})),original.name+'.demo.json');
+    $('submit').hidden = true;
+    $('certificate-step').hidden = true;
+    $('result').hidden = false;
+    const preview = {
+      name: original.name,
+      bytes: original.bytes,
+      signer: chosen.name,
+      certificate: chosen.serial,
+      time: new Date(receipt.time).toLocaleString('ru-RU'),
+    };
+    $('reopen-signed-preview').hidden = false;
+    $('reopen-signed-preview').onclick = () => showSignedPreview(preview);
+    showSignedPreview(preview);
+  });
+}
+const signedPreview = $('signed-preview');
+let previewRequest;
+
+$('close-signed-preview').addEventListener('click', () => signedPreview.close());
+signedPreview.addEventListener('close', () => {
+  previewRequest?.abort();
+  download('signed-preview-download');
+  $('signed-preview-content').replaceChildren();
+});
+
+function showSignedPreview({name, bytes, signer, certificate, time}) {
+  previewRequest?.abort();
+  previewRequest = new AbortController();
+  const {signal} = previewRequest;
+  $('signed-preview-name').textContent = name;
+  $('signed-preview-signer').textContent = signer;
+  $('signed-preview-certificate').textContent = certificate;
+  $('signed-preview-time').textContent = time;
+
+  const original = new Blob([bytes], {type:'application/octet-stream'});
+  download('signed-preview-download', URL.createObjectURL(original), name);
+  const content = $('signed-preview-content');
+  content.textContent = 'Готовим предпросмотр…';
+  signedPreview.showModal();
+  signedPreview.scrollTop = 0;
+  renderSignedDocument(content, name, bytes, signal).catch(() => {
+    if (!signal.aborted) {
+      content.textContent = 'Предпросмотр недоступен. Исходный файл можно скачать ниже.';
+    }
+  });
+}
+
+async function renderSignedDocument(content, name, bytes, signal) {
+  const format = name.split('.').pop().toLowerCase();
+  if (format === 'pdf') {
+    await renderSignedPdf(content, bytes, signal);
+    return;
+  }
+  const imageTypes = {png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif'};
+  if (Object.hasOwn(imageTypes, format)) {
+    const url = URL.createObjectURL(new Blob([bytes], {type:imageTypes[format]}));
+    try {
+      const img = document.createElement('img');
+      img.alt = name;
+      img.src = url;
+      await img.decode();
+      if (!signal.aborted) content.replaceChildren(img);
+    } finally { URL.revokeObjectURL(url); }
+    return;
+  }
+  let text;
+  if (['txt', 'csv', 'md', 'log', 'json'].includes(format)) {
+    text = new TextDecoder('utf-8', {fatal:true}).decode(bytes);
+  } else if (['docx', 'xlsx'].includes(format)) {
+    const {office} = await import('/documents.js?v=preview1');
+    if (signal.aborted) return;
+    text = await office(bytes, format === 'docx');
+  }
+  if (signal.aborted) return;
+  if (!text?.trim()) throw new Error('Empty or unsupported preview');
+  const limit = 100000;
+  const preview = document.createElement('pre');
+  preview.textContent = text.slice(0, limit);
+  content.replaceChildren(preview);
+  if (text.length > limit || format === 'xlsx') {
+    const note = document.createElement('p');
+    note.textContent = 'Показан фрагмент документа. Полная версия доступна для скачивания.';
+    content.append(note);
+  }
+}
+
+async function renderSignedPdf(content, bytes, signal) {
+  const pdfjs = await import('/pdf.min.mjs');
+  if (signal.aborted) return;
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  const task = pdfjs.getDocument({
+    data: bytes.slice(), isEvalSupported:false, useWasm:false, disableFontFace:true,
+  });
+  let renderTask;
+  const cancel = () => {
+    renderTask?.cancel();
+  };
+  signal.addEventListener('abort', cancel, {once:true});
+  try {
+    const pdf = await task.promise;
+    if (signal.aborted) return;
+    const pages = Math.min(pdf.numPages, 20);
+    const loading = document.createElement('p');
+    loading.textContent = 'Загружаем страницы…';
+    content.replaceChildren(loading);
+    for (let number = 1; number <= pages && !signal.aborted; number++) {
+      const page = await pdf.getPage(number);
+      if (signal.aborted) break;
+      const original = page.getViewport({scale:1});
+      const viewport = page.getViewport({scale: Math.min(1200 / original.width, 1600 / original.height)});
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      canvas.setAttribute('aria-label', 'Страница ' + number);
+      renderTask = page.render({canvas, viewport});
+      await renderTask.promise;
+      renderTask = null;
+      if (!signal.aborted) content.insertBefore(canvas, loading);
+      page.cleanup();
+    }
+    if (pdf.numPages > pages && !signal.aborted) {
+      loading.textContent = 'Показаны первые ' + pages + ' страниц. Полная версия доступна для скачивания.';
+    } else loading.remove();
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    await task.destroy();
+  }
+}
+
+if (location.pathname === '/sign' && !briefId && !dealChannel) {
+  $('sign-lead').textContent = 'Загрузите документ и попробуйте подписать его с мок-сертификатом. Для УКЭП выберите сертификат через КриптоПро.';
+  $('mock-cert').hidden = false;
+  $('real-sign-toggle').hidden = false;
+  $('mock-cert').addEventListener('click', loadMockCertificate);
+  if (mode === 'sign') loadMockCertificate();
+}

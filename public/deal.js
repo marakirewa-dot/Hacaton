@@ -32,8 +32,7 @@ function rowsFor(branch){
 const rules=['В этом пилоте нужно найти минимум 18 из 20 контрольных ошибок и дать не более двух ложных замечаний. Решение о приёмке принимает заказчик.','Замечания привязаны к версии отчёта. Если срок резерва заканчивается, стороны заранее согласуют дальнейшие действия с банком.','Здесь показан возврат по соглашению сторон. Открытие спора само по себе не даёт права на возврат.'];
 
 const screenNode=document.getElementById('screen');
-const modes=document.querySelectorAll('nav button');
-let mode=0, branch=0, step=0, version=1;
+let branch=0, step=0, version=1;
 const historyLog=[];
 
 function element(tag,cls,...children){
@@ -121,12 +120,20 @@ function cabinets(){
     block('sheet',...docs.map(([name,status])=>block('row doc',element('b','line',icon(3),name),element('em','',status)))),log);
 }
 function render(){
-  modes.forEach((b,i)=>{
-    b.classList.toggle('on',i===mode);
-    b.setAttribute('aria-pressed',String(i===mode));
-  });
-  if(mode)cabinets();
+  const showCabinets = location.hash === '#cabinets';
+  for (const button of demoModes) {
+    const active = (button.dataset.view === 'cabinets') === showCabinets;
+    button.classList.toggle('on', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  if (showCabinets) cabinets();
   else scheme();
 }
-modes.forEach((b,i)=>b.addEventListener('click',()=>{mode=i;render()}));
+const demoModes = document.querySelectorAll('#deal-demo-nav button');
+for (const button of demoModes) {
+  button.addEventListener('click', () => {
+    location.hash = button.dataset.view === 'cabinets' ? 'cabinets' : '';
+  });
+}
+window.addEventListener('hashchange', render);
 render();
