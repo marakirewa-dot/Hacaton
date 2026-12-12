@@ -1,0 +1,559 @@
+'use strict';
+window.DealDesk=(()=>{
+  const by=id=>document.getElementById(id);
+  const sales=!!by('sales-page');
+  const actor=sales?'manager':'client';
+  const date=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const el=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
+  const ic=n=>{const i=el('i','bi bi-'+n);i.ariaHidden='true';return i};
+  const div=(cls,...content)=>{const x=el('div',cls);x.append(...content);return x};
+  const sm=text=>el('span','dk-meta',text);
+  const btn=(label,fn,name='',cls='secondary')=>{
+    const b=el('button',cls);b.type='button';
+    if(name)b.append(ic(name));b.append(label);b.onclick=fn;return b;
+  };
+  const action=(label,fn,name)=>btn(label,fn,name,'primary');
+  const link=(text,fn,i)=>btn(text,fn,i,'dk-link');
+  const line=(...children)=>div('dk-line',...children);
+  const titles={brief:'Техническое задание',offer:'Коммерческое предложение',contract:'Договор',amendment:'Доп. соглашение',act:'Акт',file:'Приложение'};
+  const who=(r,d)=>r==='client'?d.client:r==='director'?'Подписант компании':d.manager||'Менеджер';
+  let desk=null,role=actor,items=[],pending=false,modal,alertBox,noticeTimer,lastView,errors=0;
+  let privateDraft='',previous='',roomsVersion='',lastList=0;
+  const drafts=new Map();
+  const deal=()=>sales?desk:state?.deal;
+  const live=()=>!!deal()&&!deal().closed&&deal().stage!=='waiting';
+  const target=()=>({actor,id:deal()?.id,...(sales?{doc:role==='director'?deal()?.files[0].id:''}:{chatId:state.chatId})});
+  const base=()=>({...target(),version:deal().events.length});
+  const binding=()=>[deal()?.id,role,role==='director'?deal()?.files[0].id:''].join('/');
+  function toast(text,warn=false){
+    if(modal?.open&&warn){alertBox.textContent=text;alertBox.hidden=false;return}
+    let box=by('dk-toast');
+    if(!box){box=el('div');box.id='dk-toast';box.setAttribute('role','status');document.body.append(box)}
+    box.hidden=!text;box.textContent=text;box.className=warn?'dk-error':'';
+    clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,5500);
+  }
+  async function api(data){
+    const path='/api/deals'+(['sign','upload'].includes(data.action)?'/upload':'');
+    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data)});
+    if(data.action==='download'&&r.ok)return r.arrayBuffer();
+    let result;
+    try{result=await r.json()}catch{throw Error('Сервер не ответил. Проверьте подключение и размер файла.')}
+    if(!r.ok)throw Object.assign(Error(result.error||'Обновите страницу.'),{status:r.status});
+    return result;
+  }
+  function dialog(title){
+    modal?.close();
+    const m=el('dialog','dk-modal');modal=m;
+    const h=el('h2','',title);h.id='dk-modal-title';m.setAttribute('aria-labelledby',h.id);
+    const close=link('Закрыть',()=>m.close(),'x-lg');
+    m.append(div('dk-between',h,close));document.body.append(m);
+    alertBox=el('p','dk-warning');alertBox.hidden=true;alertBox.setAttribute('role','alert');m.append(alertBox);
+    m.onclose=()=>{m.remove();if(m===modal)modal=null};
+    m.showModal();return m;
+  }
+  function input(label,name,max,value='',type='text',required=true){
+    const l=el('label','dk-field',label);
+    const t=el(type==='area'?'textarea':'input');
+    if(type==='area')t.rows=max>2000?7:3;else t.type=type;
+    t.name=name;t.required=required;t.maxLength=max;t.value=value;l.append(t);return l;
+  }
+  function form(m,label,fields,process){
+    const f=el('form','dk-fields'),submit=el('button','primary',label);
+    submit.type='submit';f.append(...fields,submit);
+    f.onsubmit=async ev=>{
+      ev.preventDefault();if(submit.disabled||pending)return;
+      submit.disabled=true;
+      try{await process(Object.fromEntries(new FormData(f)),f);m.close()}
+      catch(e){toast(e.message,true)}
+      finally{submit.disabled=false}
+    };m.append(f);
+  }
+  function update(data){
+    if(sales){
+      desk=data.deal;role=data.role;items=data.items||[];
+      showSales();
+    }else{
+      const changed=state.deal?.stage!==data.deal.stage;
+      state.deal=data.deal;
+      if(changed)render();else client(true);
+    }
+  }
+  async function send(action,params={},ctx=base()){
+    if(pending||ctx.id!==deal()?.id)throw Error('Проверьте выбранную заявку.');
+    const key=binding();pending=true;
+    try{
+      // Keep offer and document forms usable when the only changes are chat messages.
+      const events=deal().events;
+      const version=ctx.version<events.length&&events.slice(ctx.version).every(e=>e.type==='message')?events.length:ctx.version;
+      const r=await api({...ctx,...params,version,action});
+      if(key===binding())update(r);
+      return r;
+    }finally{pending=false}
+  }
+  const task=fn=>async()=>{try{await fn()}catch(e){toast(e.message,true)}};
+  function activePreview(match){
+    const d=state.deal;
+    const brief=state.dealBrief||state.brief;
+    const current=Object.entries(state.labels).filter(([k])=>brief[k]&&brief[k]!==tr('unknown')&&brief[k]!=='Уточним с исполнителем')
+      .map(([k,label])=>label+' — '+brief[k]).join('\n');
+    return d?.closed?d.brief:current||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
+  }
+  function preview(match){
+    const box=el('section','handoff dk-review');
+    box.append(link('К подбору',()=>selectCompany(null),'arrow-left'),el('h3','','Заявка в «'+match.name+'»'),
+      div('dk-note',ic('info-circle'),el('span','','Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.')));
+    const f=el('form','dk-fields');
+    f.append(input('Как к вам обращаться','name',90,state.account.name||'Заказчик'),
+      input('Проверьте ТЗ перед отправкой','brief',3000,activePreview(match).slice(0,3000),'area'),
+      sm('Менеджер увидит только это ТЗ и имя. История с помощником останется у вас. Не указывайте конфиденциальные данные.'));
+    if(!state.deal?.closed&&state.dealBrief?.problem!==state.brief.problem)f.append(sm('В ТЗ учтено последнее уточнение. Проверьте, все ли важные детали остались.'));
+    if(state.account.guest)f.append(sm('Гостевой чат доступен в этом браузере до 7 дней. Чтобы вернуться с другого устройства, сохраните его в аккаунте.'));
+    const check=el('input');check.type='checkbox';check.required=true;
+    const consent=el('label','dk-consent');consent.append(check,'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
+    const submit=el('button','primary','Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
+    f.append(consent,submit);box.append(f);by('handoff').append(box);
+    f.onsubmit=ev=>{
+      ev.preventDefault();if(busy)return;
+      const fields=Object.fromEntries(new FormData(f));
+      run(async()=>{
+        state=await request('/api/leads',{...fields,companyId:match.id,consent:check.checked,revision:state.revision});
+        selected=null;callRequested=false;render();
+        by('chat-page').scrollIntoView({block:'start'});
+      },'Регистрируем заявку…');
+    };
+  }
+  function confirmAction(title,text,label,fn){
+    const m=dialog(title);m.append(el('p','',text));form(m,label,[],fn);
+  }
+  function delivery(d){
+    const sent={accepted:'Письмо отправлено',queued:'Заявка создана · готовим письмо',sending:'Заявка создана · отправляем письмо',verify:'Доставка не подтверждена',rejected:'Письмо не отправлено'};
+    const label=sent[d.delivery]||'Заявка создана';
+    const warning=['verify','rejected'].includes(d.delivery);
+    const box=div('dk-wait',div('dk-status',ic(warning?'exclamation-circle':'envelope'),el('strong','',label+' · '+d.name)),
+      el('p','',warning?'Проверьте ящик менеджера перед повторной отправкой.':'Ответ появится здесь. Пока вы пишете только ИИ. Срок ответа — '+date(d.due)+' мск.'),
+      sm('Демо · '+d.id+' · уведомления клиента приходят на info@rtyujbvb.ru'));
+    const controls=line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),
+      link('Отозвать заявку',()=>confirmAction('Отозвать заявку?','Старая ссылка перестанет работать. Можно выбрать другую компанию с тем же ТЗ.','Отозвать',()=>send('cancel')),'arrow-counterclockwise'));
+    if(!['queued','sending'].includes(d.delivery))controls.append(link('Повторить письмо',()=>confirmAction('Повторить письмо?','Новая ссылка поступит в ящик менеджера. Повтор доступен через минуту после отправки.','Отправить ещё раз',()=>send('resend')),'envelope'));
+    box.append(controls);return box;
+  }
+  function startNew(){
+    if(!busy)by('new').click();
+  }
+  function client(poll=false){
+    if(!state?.demoSales)return;
+    const d=deal(), human=live(), active=d&&!d.closed;
+    const prev=lastView;
+    lastView={human,chat:state.chatId};
+    if(previous!==state.chatId){privateDraft='';previous=state.chatId;modal?.close()}
+    const log=by('log'),messages=by('messages');
+    const header=by('chat-page').querySelector('.panel-head');
+    if(chatLanguage()==='ru')by('contact-hint').replaceChildren(ic('lock'),' '+(active?'Менеджер не увидит переписку с ИИ':'Перед отправкой вы сможете проверить ТЗ'));
+    header.querySelector('.locale-selector').hidden=human;
+    let nav=by('dk-nav');
+    if(!nav){
+      nav=line(link('Мои чаты',()=>by('account-trigger').click(),'chat-left-text'),link('Новый подбор',startNew,'plus-lg'));
+      nav.id='dk-nav';header.after(nav);
+    }
+    nav.hidden=!state.revision;
+    const reset=by('new');reset.hidden=!!state.revision;
+    header.querySelector('.agent-mark')?.replaceChildren(ic(human?'person':'compass'));
+    const side=by('chat-page').querySelector('.side');
+    let rail=by('dk-rail');
+    if(!rail){rail=el('section','panel dk-rail');rail.id='dk-rail';side.prepend(rail);}
+    rail.hidden=!state.revision&&!state.account.hasHistory;
+    if(!rail.hidden)loadChats(!poll);
+    const third=by('steps').lastElementChild;
+    third.querySelector('small').textContent='Ответ менеджера в этом чате';
+    if(active)third.querySelector('strong').textContent=d.label;
+    const aside=side.querySelector('.brief');
+    side.querySelector('.route').hidden=!!active;aside.hidden=!!active;by('how').hidden=!!active;
+    by('chat-page').classList.toggle('dk-active',!!active);
+    document.body.classList.toggle('dk-in-chat',!!active);
+    let status=by('dk-status');
+    if(!status){status=el('div');status.id='dk-status';log.before(status)}
+    status.replaceChildren();
+    by('dk-bar')?.remove();
+    by('dk-private')?.remove();
+    const old=by('dk-pinned');if(old)old.remove();
+    if(!active){
+      if(d?.closed)status.append(div('dk-note',ic('info-circle'),d.label+'. Выберите другую компанию или уточните задачу.'));
+      return;
+    }
+    by('composer').hidden=human;by('choices-wrap').hidden=true;by('match-ready').hidden=true;
+    if(!human){
+      status.append(delivery(d));
+      by('message').placeholder='Личный вопрос помощнику…';
+      by('message').setAttribute('aria-label','Личный вопрос помощнику');
+      return;
+    }
+    dictation.abort();
+    if(prev?.chat===state.chatId&&!prev.human&&by('message').value.trim()){
+      privateDraft=by('message').value;by('message').value='';
+    }
+    if(!poll){
+      const privateHistory=el('details','dk-history');
+      const sum=el('summary','','История с ИИ · только для вас');
+      privateHistory.append(sum,div('dk-stack',...messages.childNodes));messages.append(privateHistory);
+    }
+    if(privateDraft){
+      const draft=el('details','dk-history');draft.id='dk-private';
+      draft.append(el('summary','','Личный черновик не отправлен'),el('p','dk-pre',privateDraft));status.append(draft);
+    }
+    by('chat-title').textContent=d.manager+' · '+d.name;
+    by('mode').textContent='Прямой диалог · ИИ отключён';
+    header.querySelector('.agent-mark')?.replaceChildren(ic('person'));
+    status.append(summary(d));
+    messages.querySelector('.dk-chat')?.remove();
+    const events=div('dk-chat');messages.append(events);
+    drawEvents(events,d);
+    const bar=el('div');bar.id='dk-bar';log.after(bar);
+    composer(bar,d);
+    requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
+  }
+  async function loadChats(force){
+    const rail=by('dk-rail');
+    if(!force&&Date.now()-lastList<10000)return;lastList=Date.now();
+    const chat=state.chatId;
+    try{
+      const {items}=await request('/api/account/history');
+      if(chat!==state.chatId)return;
+      const stamp=chat+JSON.stringify(items.slice(0,5));
+      if(roomsVersion===stamp)return;roomsVersion=stamp;
+      rail.replaceChildren(el('h2','','Мои чаты'));
+      for(const row of items.slice(0,5)){
+        const b=btn('',()=>{if(row.id!==state.chatId&&!busy)run(async()=>{
+          state=await request('/api/account/open',{id:row.id});selected=null;by('message').value='';render();by('chat-page').scrollIntoView({block:'start'});
+        },'Открываем чат…')},null,'dk-list-item');
+        b.append(el('strong','',row.title),sm(row.deal||(row.stage==='results'?'Подбор готов':'Подбор с ИИ')));
+        if(row.id===chat)b.setAttribute('aria-current','true');
+        rail.append(b);
+      }
+      rail.append(link('Все чаты',()=>by('account-trigger').click(),'clock-history'));
+    }catch{}
+  }
+function summary(d){
+    const left=div('dk-stack',el('b','',d.label),sm(d.id+' · '+d.name));
+    return div('dk-between dk-summary',left,line(btn('Документы · '+d.files.length,documents,'folder2-open'),
+      link('Условия',terms,'calendar2-check')));
+  }
+  function offerSummary(o){
+    const a=div('dk-quote',el('strong','',o.scope),el('p','',o.result));
+    a.append(div('dk-price',o.price),sm(o.duration),line(ic('calendar3'),date(o.when)+' мск'),sm(o.place));return a;
+  }
+  function agreementControls(n){
+    const ctx=base();
+    return line(action('Согласовать',()=>confirmAction('Согласовать условия?','Время встречи и условия появятся в обоих чатах. Договор подписывается отдельно.','Согласовать',()=>send('confirm',{offer:n},ctx)),'check2'),
+      link('Запросить правки',task(async()=>{await send('revise',{offer:n},ctx);modal?.close()}),'pencil'));
+  }
+  function terms(){
+    const d=deal(),m=dialog('Условия сделки');
+    if(role==='client')m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?', 'Она поступит на sales@rtyujbvb.ru. Старые неиспользованные ссылки перестанут работать.', 'Отправить',()=>send('resend')),'envelope'));
+    const n=d.events.findLastIndex(e=>e.type==='offer');
+    if(n>=0)m.append(offerSummary(d.events[n].offer));
+    else m.append(el('p','','Менеджер сможет предложить стоимость, сроки и время встречи прямо в этом чате.'));
+    if(role==='client'&&d.stage==='offer')m.append(agreementControls(n));
+    if(role==='manager'&&['chat','offer'].includes(d.stage))m.append(action('Назначить сделку',prepareOffer,'calendar-plus'));
+    if(['agreed','signing','signed','done','files'].includes(d.stage))m.append(div('dk-note',ic('check-circle'),'Условия согласованы'));
+  }
+  function drawEvents(node,d){
+    const n=d.events.findLastIndex(e=>e.type==='offer');
+    const records=[];
+    for(const [i,e] of d.events.entries()){
+      const own=e.role===role;
+      if(e.type==='join')records.push(div('dk-event',ic('person-check'),'Менеджер вошёл в чат · '+d.name+' · '+date(e.at)));
+      if(e.text){
+        records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)),el('span','',e.text)));
+      }else if(e.type==='offer'){
+        const block=div('dk-offer',sm('Условия сделки · '+date(e.at)),offerSummary(e.offer));
+        if(i===n&&d.stage==='offer'&&role==='client')block.append(agreementControls(i));
+        records.push(block);
+      }else if(e.file){
+        const f=d.files.find(f=>f.id===e.file);
+        if(!f)continue;
+        if(e.type==='sign'||e.type==='delegate'){
+          const message=e.type==='delegate'?'Документ направлен подписанту':who(e.role,d)+(e.method==='demo'?' · учебная подпись':' · подпись КриптоПро');
+          records.push(div('dk-event',ic('pen'),message+' · '+f.name+' · версия '+f.version));
+        }else records.push(fileTile(f));
+      }else if(['revise','confirm'].includes(e.type)){
+        records.push(div('dk-event',ic('calendar-check'),e.type==='confirm'?'Условия и встреча согласованы · '+date(d.events[e.offerIndex].offer.when)+' мск':'Клиент запросил правки условий'));
+      }
+    }
+    node.replaceChildren(...records);
+  }
+  function composer(host,d){
+    const key=binding(), manager=role==='manager';
+    const bar=line(btn('Прикрепить',pickFile,'paperclip'));
+    if(manager&&['chat','offer'].includes(d.stage))bar.append(action(d.stage==='chat'?'Назначить сделку':'Изменить условия',prepareOffer,'calendar-plus'));
+    if(manager&&['agreed','signing'].includes(d.stage))bar.append(action(d.stage==='agreed'?'Составить договор':'Новая версия договора',prepareContract,'file-earmark-text'));
+    if(role==='client'&&d.stage==='offer')bar.append(action('Посмотреть условия',terms,'calendar-check'));
+    if(['signed','files'].includes(d.stage))bar.append(link('Добавить акт',()=>pickFile('act'),'file-earmark-check'));
+    const form=el('form','dk-composer'),t=el('textarea');
+    t.rows=2;t.maxLength=1800;t.placeholder='Сообщение для '+(manager?'клиента':'менеджера')+'…';
+    t.setAttribute('aria-label',t.placeholder);
+    t.value=drafts.get(key)||'';
+    const submit=el('button','primary');submit.type='submit';submit.append(ic('send-fill'));submit.setAttribute('aria-label','Отправить сообщение');
+    t.oninput=()=>{drafts.set(key,t.value);submit.disabled=!t.value.trim()};t.oninput();
+    t.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();form.requestSubmit()}
+    };
+    form.append(t,submit);
+    form.onsubmit=async ev=>{
+      ev.preventDefault();if(!t.value.trim()||pending||key!==binding())return;
+      submit.disabled=true;t.readOnly=true;
+      try{
+        await send('message',{text:t.value});
+        drafts.delete(key);
+        if(key===binding()){
+          const next=document.querySelector('.dk-composer textarea');if(next){next.value='';next.oninput();next.focus({preventScroll:true})}
+        }
+      }catch(e){toast(e.message,true);submit.disabled=false}
+      finally{t.readOnly=false}
+    };
+    host.append(bar,form);
+  }
+  function prepareOffer(){
+    const m=dialog('Назначить сделку'),d=deal(),ctx=base();
+    const o=d.events.findLast(e=>e.type==='offer')?.offer||{};
+    const date=new Date(Date.now()+86400000+10800000).toISOString().slice(0,10)+'T12:00';
+    form(m,'Предложить клиенту',[
+      input('Что сделаем','scope',800,o.scope||d.brief.slice(0,800),'area'),
+      input('Как клиент проверит результат','result',600,o.result||'Проверим на контрольном примере заказчика.','area'),
+      input('Стоимость и валюта','price',150,o.price||''),
+      input('Срок выполнения','duration',160,o.duration||''),
+      input('Дата и время встречи · Москва','slot',16,o.slot||date,'datetime-local'),
+      input('Формат и место встречи','place',300,o.place||'В чате заявки')
+    ],fields=>send('offer',fields,ctx));
+  }
+  function prepareContract(){
+    const d=deal(),m=dialog('Составить договор'),ctx=base();
+    const o=d.events[d.events.findLast(e=>e.type==='confirm').offerIndex].offer;
+    m.append(offerSummary(o),sm('В проект войдут согласованные условия и ТЗ. Можно также прикрепить готовый договор.'));
+    form(m,'Направить проект клиенту',[
+      input('Заказчик','customer',180,d.client),input('Исполнитель','vendor',180,d.name),
+      input('Порядок оплаты и дополнительные условия','terms',2800,'Оплата после приёмки результата в течение 5 рабочих дней.','area'),
+      sm('Учебный проект. Каждая новая версия требует подписания заново.')
+    ],fields=>send('contract',fields,ctx));
+  }
+  function fileTile(f){
+    const b=btn('',()=>fileView(f),null,'dk-doc');
+    const detail=(f.archived?'В архиве · ':'')+'Версия '+f.version+' · '+(f.signatures[0]?.method==='demo'?'Демо · ':'')+f.signatures.length+' из 2 подписей';
+    b.append(div('dk-ficon',ic('file-earmark-text')),div('dk-stack',el('b','',titles[f.kind]+' · '+f.name),sm(detail)),ic('chevron-right'));
+    return b;
+  }
+  function documents(){
+    const m=dialog('Документы сделки'),d=deal();
+    m.append(el('p','',d.id+' · '+d.name));
+    const list=div('dk-list');
+    for(const f of [...d.files].reverse())list.append(fileTile(f));
+    m.append(list);
+    if(live()&&role!=='director')m.append(line(btn('Прикрепить файл',pickFile,'paperclip')));
+  }
+  const bytesTo64=bytes=>{
+    const a=new Uint8Array(bytes);let raw='';
+    for(let i=0;i<a.length;i+=16000)raw+=String.fromCharCode(...a.subarray(i,i+16000));
+    return btoa(raw);
+  };
+  async function fetchFile(f,ctx=target()){
+    const buffer=await api({...ctx,action:'download',file:f.id});
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),c=>c.toString(16).padStart(2,'0')).join('');
+    if(digest!==f.sha)throw Error('Контрольная сумма файла не совпала. Откройте его заново.');
+    return buffer;
+  }
+  function download(f){
+    return link('Скачать',task(async()=>{
+      const a=el('a');a.href=URL.createObjectURL(new Blob([await fetchFile(f)],{type:'application/octet-stream'}));
+      a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }),'download');
+  }
+  function pickFile(kind){
+    if(typeof kind!=='string')kind='file';
+    const m=dialog('Прикрепить документ'),ctx=base(),d=deal();
+    const type=el('label','dk-field','Тип документа'),select=el('select');select.name='kind';
+    for(const k of ['file','brief','offer','contract','amendment','act']){
+      if(k==='contract'&&!(role==='manager'&&['agreed','signing'].includes(d.stage)))continue;
+      if(k==='act'&&!['signed','files','done'].includes(d.stage))continue;
+      select.add(new Option(titles[k],k));
+    }
+    select.value=kind;type.append(select);
+    const file=el('input');file.type='file';file.name='attachment';file.accept='.txt,.docx,.xlsx,.pdf,.csv,.md,.jpg,.jpeg,.png';file.required=true;
+    const hint=sm('');
+    select.onchange=()=>{
+      const old=d.files.find(f=>f.kind===select.value&&!f.archived);
+      hint.textContent=old&&select.value!=='file'?'Будет создана версия '+(old.version+1)+'. Подписи старой версии не переносятся.':'Файл станет доступен второй стороне.';
+    };select.onchange();
+    form(m,'Отправить в чат',[type,file,sm('PDF, DOCX, XLSX, TXT, CSV, MD, JPG или PNG · до 6 МБ'),hint],async fields=>{
+      const f=fields.attachment;if(f.size>6291456)throw Error('Файл больше 6 МБ.');
+      await send('upload',{data:bytesTo64(await f.arrayBuffer()),name:f.name,kind:fields.kind},ctx);
+    });
+  }
+async function demoProof(f,ctx){
+    await fetchFile(f,ctx);
+    const key=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+    const statement=JSON.stringify(['KV-DEMO-1',ctx.id,f.id,f.sha,role==='client'?'client':'manager']);
+    const signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key.privateKey,new TextEncoder().encode(statement));
+    const pub=await crypto.subtle.exportKey('spki',key.publicKey);
+    await send('sign',{file:f.id,method:'demo',signature:bytesTo64(signature),key:bytesTo64(pub)},ctx);
+    toast('Учебная подпись проверена и сохранена');
+  }
+  function cades(f,ctx,sig){
+    if(!('BroadcastChannel' in window)||!window.isSecureContext)return toast('Откройте сайт в браузере с поддержкой КриптоПро по HTTPS.',true);
+    const id=crypto.randomUUID(),channel=new BroadcastChannel('deal-sign-'+id);
+    const cleanup=()=>{clearTimeout(timer);channel.close()};
+    const timer=setTimeout(cleanup,20*60000);
+    channel.onmessage=async({data})=>{
+      try{
+        if(data==='ready'){
+          const file=new File([await fetchFile(f,ctx)],f.name);
+          channel.postMessage({file,signature:sig?new Uint8Array(await fetchFile(sig,ctx)):null});
+          if(sig)cleanup();
+        }else if(!sig&&data?.signature instanceof Uint8Array&&data.digest===f.sha){
+          await send('sign',{file:f.id,method:'cades',signature:bytesTo64(data.signature)},ctx);
+          channel.postMessage({ok:true});cleanup();modal?.close();toast('Подпись сохранена');
+        }
+      }catch(e){channel.postMessage({error:e.message});toast(e.message,true)}
+    };
+    window.open('/deal-sign#deal='+id,'_blank','noopener,noreferrer');
+  }
+  function fileView(f){
+    const d=deal(),m=dialog(titles[f.kind]),ctx=base();
+    const side=role==='client'?'client':'manager';
+    m.append(el('p','dk-name',f.name),sm('Версия '+f.version+' · '+date(f.at)+' мск · '+Math.ceil(f.size/1024)+' КБ'),
+      line(download(f)),sm('SHA-256 · '+f.sha));
+    if(/\.(txt|md|csv)$/i.test(f.name)&&f.size<131072){
+      const pre=el('pre','dk-pre','Загружаем документ…');m.append(pre);
+      fetchFile(f,ctx).then(bytes=>{pre.textContent=new TextDecoder().decode(bytes)}).catch(e=>{pre.textContent=e.message});
+    }
+    const checks=div('dk-list');
+    for(const party of ['client','manager']){
+      const sig=f.signatures.find(x=>x.by===party);
+      const label=party==='client'?'Заказчик':sig?.director?'Подписант компании':'Исполнитель';
+      const b=div('dk-stack',el('b','',label),sm(sig?(sig.method==='demo'?'Учебная подпись':'Электронная подпись')+' · '+date(sig.at):'Ожидается подпись'));
+      if(sig){
+        const actions=line(download(sig));
+        if(sig.method==='cades')actions.append(link('Проверить в КриптоПро',()=>cades(f,ctx,sig),'shield-check'));
+        b.append(actions);
+      }
+      checks.append(b);
+    }
+    m.append(checks);
+    if(f.archived){m.append(el('p','','Документ в архиве. Подписывать можно только последнюю версию.'));return}
+    if(!live()||f.signatures.some(s=>s.by===side))return;
+    if(role==='manager'&&f.delegated){
+      const sent={accepted:'Письмо отправлено',sending:'Идёт отправка',queued:'Письмо в очереди',verify:'Доставка не подтверждена',rejected:'Ошибка отправки'};
+      m.append(el('p','', 'Передано подписанту · '+(sent[f.delivery]||'ожидаем отправку')),
+      link('Отправить повторно',task(async()=>{await send('delegate',{file:f.id},ctx);m.close()}),'envelope'));return;
+    }
+    const method=f.signatures[0]?.method;
+    m.append(el('p','dk-small','Перед подписанием проверьте файл и его версию. У обеих сторон должен совпадать способ подписания.'));
+    const actions=line();
+    if(method!=='cades')actions.append(action('Подписать в демо',()=>confirmAction('Подписать в демо?',f.name+' · версия '+f.version+'. Будет создана учебная подпись. Личность не удостоверяется, юридических обязательств нет.','Подписать в демо',()=>demoProof(f,ctx)),'pen'));
+    if(method!=='demo')actions.append(btn('УКЭП · КриптоПро',()=>cades(f,ctx),'shield-lock'));
+    m.append(actions);
+    if(role==='manager')m.append(link('Передать директору на подпись',()=>confirmAction('Передать документ?', 'В демонстрации ссылка с доступом только к этой версии документа придёт на sales@rtyujbvb.ru. Подпись компании поставит получатель.','Отправить ссылку',()=>send('delegate',{file:f.id},ctx)),'forward'));
+    m.append(sm('Сервер проверяет соответствие подписи документу. Полномочия и квалификацию сертификата проверяйте отдельно.'));
+  }
+  function showSales(){
+    const d=desk;
+    by('sales-exit').hidden=false;
+    by('sales-info').hidden=true;by('sales-room').hidden=false;
+    by('sales-role').textContent=role==='director'?'Кабинет подписанта':'Кабинет менеджера';
+    const list=by('sales-list');list.replaceChildren();
+    for(const r of items){
+      const b=btn('',()=>openSales({action:'read',id:r.id,doc:r.doc}),null,'dk-list-item');
+      b.append(el('strong','',r.name),sm((r.doc?'На подпись · ':'')+r.id));
+      if(r.id===d.id&&r.doc===target().doc)b.setAttribute('aria-current','true');
+      list.append(b);
+    }
+    const b=by('sales-brief'),h=by('sales-title'),messages=by('sales-messages'),bar=by('sales-bar');
+    b.hidden=role==='director';
+    b.replaceChildren(el('h2','','ТЗ клиента'),el('p','dk-pre',d.brief||''),sm('Отправлено '+date(d.created)+' мск'));
+    messages.replaceChildren();bar.replaceChildren();
+    h.replaceChildren(div('dk-between',div('dk-stack',el('h2','',role==='director'?'Подпись документа':d.client||'Заказчик'),sm(d.name+' · '+d.id)),el('span','dk-pill',d.label)));
+    if(role==='director'){
+      messages.append(el('p','','Доступ только к назначенному документу.'),fileTile(d.files[0]));
+      bar.append(action('Открыть документ',()=>fileView(d.files[0]),'file-earmark-text'));return;
+    }
+    if(d.closed){
+      messages.append(el('p','','Заявка закрыта.'));return;
+    }
+    if(d.stage==='waiting'){
+      messages.append(div('dk-note',ic('lock'),'Вы видите подтверждённое ТЗ. Пока вы не ответили, клиент может продолжать личный разговор с ИИ.'));
+      const form=el('form','dk-fields'),ctx=base();
+      const submit=el('button','primary','Принять и ответить');submit.type='submit';submit.append(ic('send'));
+      form.append(input('Ваше имя для клиента','manager',70,'Менеджер по продажам'),
+        input('Первое сообщение','text',1800,'Здравствуйте! Ознакомился с вашим ТЗ. Давайте уточним сроки и обсудим следующий шаг.','area'),
+        line(submit,link('Отклонить заявку',()=>confirmAction('Отклонить заявку?','Клиент сможет выбрать другую компанию.','Отклонить',()=>send('decline',{},ctx)))));
+      form.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;
+        try{await send('join',Object.fromEntries(new FormData(form)),ctx)}catch(e){toast(e.message,true)}finally{submit.disabled=false}};
+      bar.append(form);return;
+    }
+    h.append(line(btn('Документы · '+d.files.length,documents,'folder2-open'),link('Условия',terms,'calendar2-check')));
+    drawEvents(messages,d);composer(bar,d);
+    requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight);
+  }
+  function restricted(text){
+    desk=null;items=[];modal?.close();drafts.clear();
+    by('sales-room').hidden=true;
+    for(const id of ['sales-messages','sales-title','sales-bar','sales-list','sales-brief'])by(id).replaceChildren();
+    by('sales-info').hidden=false;by('sales-info').replaceChildren(el('h2','','Вход по приглашению'),el('p','',text));
+  }
+  async function openSales(data){
+    if(pending)return;
+    pending=true;
+    try{
+      let answer=await api({actor,...data});
+      if(answer.logout){by('sales-exit').hidden=true;restricted('Вы вышли из кабинета. Для нового входа нужна свежая ссылка.');return}
+      if(sales&&answer.deal)history.replaceState(null,'','/manager?request='+encodeURIComponent(answer.deal.id)+(answer.role==='director'?'&doc='+answer.deal.files[0].id:''));
+      if(answer.role==='manager'&&answer.deal.stage==='waiting'){
+        const first=answer.deal;
+        try{answer=await api({actor,action:'join',version:first.events.length,id:first.id,manager:'Менеджер по продажам'})}
+        catch(err){if(err.status===409)answer=await api({actor,action:'read',id:first.id});else toast('Не удалось подключиться автоматически. Нажмите «Принять и ответить».',true)}
+      }
+      update(answer);
+    }catch(e){
+      restricted(e.message);by('sales-info').append(btn('Повторить',()=>openSales(data),'arrow-clockwise'),link('Мои заявки',()=>openSales({action:'read'})));
+    }finally{pending=false}
+  }
+  let polling=false;
+  async function poll(){
+    if(polling||pending||document.hidden||!sales&&(busy||!state?.demoSales))return;
+    if(!sales&&(state.revision||state.account.hasHistory)&&Date.now()-lastList>12000)loadChats(false);
+    const d=deal();if(!d||d.closed)return;
+    const k=binding();polling=true;
+    try{
+      const r=await api({...target(),stamp:d.stamp,action:'read'});
+      if(!r.same&&k===binding()&&d===deal()&&!pending&&(sales||!busy)){
+        const box=document.querySelector('.dk-composer textarea');
+        const caret=document.activeElement===box&&box?[box.selectionStart,box.selectionEnd]:null;
+        if(sales&&d.stage==='waiting'&&r.deal.stage==='waiting')desk=r.deal;
+        else{
+          if(modal?.open&&r.deal.events.slice(d.events.length).some(e=>e.type!=='message')){modal.close();toast('Есть изменения в сделке. Проверьте последние сообщения.')}
+          update(r);
+          if(caret){
+            const next=document.querySelector('.dk-composer textarea');
+            if(next){next.focus({preventScroll:true});next.setSelectionRange(...caret)}
+          }
+        }
+      }
+      if(errors>=3)toast('Связь восстановлена');errors=0;
+    }catch(e){
+      if(sales&&e.status===403){restricted(e.message);by('sales-info').append(link('Другие заявки',()=>openSales({action:'read'})));return}
+      if(!sales&&e.status===409&&k===binding()&&!busy){
+        const updated=await request('/api/session').catch(()=>null);
+        if(updated&&!busy&&k===binding()){state=updated;selected=null;by('message').value='';render()}
+      }else if(++errors===3)toast('Нет связи с чатом. Пробуем подключиться…',true);
+    }finally{polling=false}
+  }
+  if(sales){
+    by('sales-exit').onclick=()=>openSales({action:'logout'});
+    const access=location.hash.match(/^#access=([\w-]{43})$/)?.[1];
+    const query=new URLSearchParams(location.search);
+    if(access)history.replaceState(null,'','/manager');
+    const start=()=>openSales(access?{action:'enter',access}:{action:'read',id:query.get('request'),doc:query.get('doc')||''});
+    if(!document.hidden)start();else document.addEventListener('visibilitychange',function visible(){if(!document.hidden){document.removeEventListener('visibilitychange',visible);start()}});
+  }
+  setInterval(poll,2300);
+  document.addEventListener('visibilitychange',poll);
+  return {client,live,preview};
+})();

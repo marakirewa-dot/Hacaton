@@ -105,7 +105,7 @@ function renderLeads(leads) {
         <strong>Задача</strong> · ${esc(l.brief.problem || '—')}<br>
         <strong>Результат</strong> · ${esc(l.brief.goal || '—')}<br>
         <strong>Бюджет</strong> · ${esc(l.brief.budget || '—')} · <strong>Срок</strong> · ${esc(l.brief.timing || '—')}<br>
-        <strong>Почта</strong> · ${esc(({queued:'В очереди',awaiting_address:'Нет адреса исполнителя',accepted:'Принято сервером',sending:'Отправка',verify:'Требуется проверка',rejected:'Отклонено'})[l.status])}<br>
+        <strong>Почта</strong> · ${esc(({demo_queued:'Демо · в очереди',demo_sending:'Демо · отправляем',demo_accepted:'Демо · письмо принято сервером',demo_verify:'Демо · проверьте доставку',demo_rejected:'Демо · ошибка доставки',demo_skipped:'Демо · отменено',queued:'В очереди',awaiting_address:'Нет адреса исполнителя',accepted:'Принято сервером',sending:'Отправка',verify:'Требуется проверка',rejected:'Отклонено'})[l.status])}<br>
         <strong>Выбранные подрядчики:</strong> ${esc((l.selectedCompanies||[]).map(c => c.name + ' (' + c.matchPercent + '%)').join(', ') || '—')}
       </div>
       <details style="margin-top:8px">

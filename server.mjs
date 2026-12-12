@@ -1,4 +1,5 @@
 import {createServer} from 'node:http';
+import {createDeals,dealBrief,dealMatch} from './lib/deals.mjs'; /* KV DEALS */
 import {createAccounts} from './lib/accounts.mjs';
 import {brands} from './lib/brands.mjs';
 import {DatabaseSync} from 'node:sqlite';
@@ -17,6 +18,9 @@ import {createGateway} from './lib/gateway.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
+  ['/manager',['public/manager.html','text/html; charset=utf-8']],
+  ['/deals.js',['public/deals.js','text/javascript; charset=utf-8']],
+  ['/deals.css',['public/deals.css','text/css; charset=utf-8']],
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
   ['/ai-market', ['public/ai-market.html', 'text/html; charset=utf-8']],
   ['/ai-market.js', ['public/ai-market.js', 'text/javascript; charset=utf-8']],
@@ -29,6 +33,12 @@ const assets = new Map([
   ['/speech-worker.js', ['public/speech-worker.js', 'text/javascript; charset=utf-8']],
   ['/account.js', ['public/account.js', 'text/javascript; charset=utf-8']],
   ['/account.css', ['public/account.css', 'text/css; charset=utf-8']],
+  ['/deal-sign', ['public/sign.html', 'text/html; charset=utf-8']],
+  ['/sign', ['public/sign.html', 'text/html; charset=utf-8']],
+  ['/sign.css', ['public/sign.css', 'text/css; charset=utf-8']],
+  ['/sign.js', ['public/sign.js', 'text/javascript; charset=utf-8']],
+  ['/cades.js', ['public/cades.js', 'text/javascript; charset=utf-8']],
+  ['/vendor/cadesplugin_api.js', ['public/vendor/cadesplugin_api.js', 'text/javascript; charset=utf-8']],
   ...Object.values(brands).map(({logo}) => ['/logos/'+logo,
     ['public/logos/'+logo, ({svg:'image/svg+xml',ico:'image/x-icon',png:'image/png'})[logo.split('.').at(-1)]]]),
   ['/admin.js', ['public/admin.js', 'text/javascript; charset=utf-8']],
@@ -84,9 +94,11 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   const cleaner = setInterval(accounts.prune, 3600000);
   cleaner.unref();
   const persist = db.prepare('UPDATE sessions SET revision = ?, state = ?, touched = ? WHERE id = ? AND revision = ?');
+  if(env.DEAL_DEMO==='1')smtp=null;
   const outbox = createOutbox(db, smtp);
   const notices=db.prepare("SELECT l.id, l.status, json_extract(l.payload,'$.name') name "+
     "FROM leads l JOIN sessions s ON s.id=l.session WHERE s.owner=? ORDER BY l.updated DESC LIMIT 15");
+  const deals=createDeals(db,env,mailboxTransport);
   const provider=createGateway(cloudFetch);
   const active = new Set();
   let flushing = false;
@@ -109,6 +121,13 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
+      const signingPage = path==='/sign'||path==='/deal-sign';
+      if ((!deals && ['/deal-sign','/manager'].includes(path)) || (env.ENABLE_SIGNING!=='1' &&
+          (path==='/sign' || (!deals && ['/sign.css','/sign.js','/cades.js','/vendor/cadesplugin_api.js'].includes(path)))))
+        throw httpError(404,'Страница не найдена.');
+      if(deals && ['/api/deals','/api/deals/upload'].includes(path))
+        return await deals.handle({req,res,path,json,accounts,readBody});
+      if(path==='/manager'||path==='/deal-sign')res.setHeader('X-Robots-Tag','noindex, nofollow');
       const settings = admin.settings();
       const cloudReady = Boolean(settings.key && settings.folder);
       const adminPage = admin.enabled && (['/admin','/admin/','/ip.admin'].includes(path) ||
@@ -116,6 +135,15 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (['GET','HEAD'].includes(req.method) && (assets.has(path) || adminPage)) {
         const [file, type] = adminPage ? ['public/admin.html','text/html; charset=utf-8'] : assets.get(path);
         if (type === 'image/svg+xml') res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+        if (signingPage) {
+          // Only the signing page can load CryptoPro's native messaging bridge.
+          res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; " +
+            "style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self' " +
+            "chrome-extension://iifchhfnnmpdbibifmljnfjhpififfog/nmcades_plugin_api.js " +
+            "chrome-extension://pfhgbfnnjiafkhfdkmpiflachepdcjod/nmcades_plugin_api.js " +
+            "chrome-extension://epebfcehmdedogndhlcacafjaacknbcm/nmcades_plugin_api.js moz-extension: safari-extension:");
+          res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        }
         if (adminPage) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
           res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -133,7 +161,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         });
         return;
       }
-      if (req.method === 'GET' && path === '/api/catalog') return json(200, {info: catalogInfo, companies: members.map(publicProfile)});
+      if (req.method === 'GET' && path === '/api/catalog') return json(200, {info: catalogInfo, companies: members.map(c=>{const item=publicProfile(c);return deals?{...item,email:null,profileUrl:null,hasWebsite:false}:item})});
       if (req.method === 'GET' && ['/healthz','/api/health'].includes(path)) return json(200, {ok:true,
         yandex:{configured:cloudReady, model:settings.model, skills:settings.skills.length}, site:admin.publicSite(), stats:catalogInfo});
       if (path.startsWith('/api/admin/')) {
@@ -144,7 +172,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         return await admin.handle({req,res,path,json,body});
       }
       if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
-        '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile','/api/account/delete-chat'].includes(path))
+        '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
         throw httpError(404, 'Страница не найдена.');
       const reading = ['/api/session','/api/account/history'].includes(path);
       if (reading && req.method!=='GET') throw httpError(405, 'Метод не поддерживается.');
@@ -166,15 +194,13 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (path==='/api/account/history') {
         const offset = Number(url.searchParams.get('offset') || 0);
         if (!Number.isSafeInteger(offset) || offset<0) throw httpError(400,'Недопустимый номер записи.');
-        return json(200, accounts.history(ctx,offset));
+        const page=accounts.history(ctx,offset);
+        deals?.history(page.items);
+        return json(200,page);
       }
       if (body.chatId && body.chatId!==ctx.chat) throw httpError(409,'Другой диалог уже открыт. Обновите страницу.');
       if (!reading && path!=='/api/turn' && active.has(ctx.chat)) throw httpError(409,'Дождитесь ответа помощника.');
       if (path==='/api/new') ctx=accounts.changeChat(ctx,null,cloudReady);
-      if (path==='/api/account/delete-chat') {
-        if(active.has(body.id)) throw httpError(409,'Дождитесь ответа помощника.');
-        ctx=accounts.deleteChat(ctx,body.id,body.revision,cloudReady);
-      }
       if (path==='/api/account/open') {
         if (!body.id) throw httpError(400,'Выберите диалог.');
         ctx=accounts.changeChat(ctx,body.id,cloudReady);
@@ -186,13 +212,24 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (path==='/api/account/logout') ctx=accounts.logout(ctx,res,cloudReady);
       const session=ctx.chat, state=accounts.session(ctx);
       refreshEmptySelection(state);
-      const snapshot = (session, state) => ({...publicInterview(state), labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
-        chatId:session, account:accounts.profile(ctx), mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
-        notifications:notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
-        receipts:outbox.list(session, state.resultRevision ?? state.revision)});
+      const snapshot = (session, state) => {
+        const interview=publicInterview(state);
+        return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
+        chatId:session, account:accounts.profile(ctx), signing:env.ENABLE_SIGNING==='1', mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
+        notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
+        ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?dealBrief(state):null,
+          offerCall:undefined,matches:interview.matches.map(dealMatch)}:{}),
+        receipts:outbox.list(session, state.resultRevision ?? state.revision)};
+      };
       if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));
       if (path === '/api/turn' && body.requestId && state.lastRequest === body.requestId) return json(200, snapshot(session, state));
       if (body.revision !== state.revision || active.has(session)) throw httpError(409, 'Диалог обновился. Проверьте последнюю реплику.');
+      if(deals && path==='/api/leads'){
+        deals.create(req,ctx,state,body);
+        return json(200,snapshot(session,state));
+      }
+      const linked=deals?.active(session);
+      if(linked && (linked.stage!=='waiting' || !['consult','pilot'].includes(body.action))) throw httpError(409,'Заявка уже передана. Откройте чат или начните новый подбор.');
       if (path === '/api/leads') {
         const match = state.stage === 'results' && findMatches(state).find(c => c.id === body.companyId);
         if (!match) throw httpError(400, 'Выберите компанию из текущих рекомендаций.');
@@ -224,7 +261,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
             throw httpError(400, 'Введите вопрос длиной до 1800 символов.');
           const question = pilot ? (state.language==='ru'?'Как проверить решение до внедрения?':say(state.language,'pilot')) : cleanMessage(body.text);
           const quick = !pilot && serviceReply(state,question);
-          if (pilot || quick || (!importBrief(state,question) && !await amendResults(settings,state,question,gateway))) {
+          if (linked || pilot || quick || (!importBrief(state,question) && !await amendResults(settings,state,question,gateway))) {
             const answer = quick ? {text:quick,mode:state.mode} :
               (pilot && state.pilot) || await advise(settings,state,question,pilot,gateway);
             if (pilot && answer.mode === 'yandex') state.pilot = answer;
@@ -238,6 +275,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           const text = cleanMessage(body.text);
           await intakeTurn(settings,state,text,gateway);
         } else throw httpError(400, 'Это действие сейчас недоступно.');
+        if(deals){
+          const current=deals.active(session);
+          if(linked?.id!==current?.id||current&&current.stage!=='waiting')throw httpError(409,'Собеседник изменился. Черновик менеджеру не передан.');
+        }
         state.lastRequest = body.requestId;
         state.revision++;
         if (state.messages.length > 500) throw httpError(422,'В этом чате уже 500 сообщений. Начните новый чат.');
@@ -251,7 +292,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (!res.headersSent) json(error.status || 500, {error: error.status ? error.message : 'Не удалось обработать запрос. Попробуйте ещё раз.'});
     }
   });
-  server.on('close', () => { clearInterval(worker); clearInterval(cleaner); smtp?.transport.close?.(); db.close(); });
+  server.on('close', () => { deals?.stop(); clearInterval(worker); clearInterval(cleaner); smtp?.transport.close?.(); db.close(); });
   return server;
 }
 

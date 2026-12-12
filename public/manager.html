@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Кабинет менеджера · Связка</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/deals.css?v=1">
+  <script defer src="/deals.js?v=2"></script>
+</head>
+<body id="sales-page">
+<header class="topbar"><div class="top-inner">
+  <a class="brand" href="/" target="_blank" rel="noopener"><span class="brand-symbol"><i class="bi bi-signpost-split-fill"></i></span>Связка</a>
+  <span id="sales-role">Кабинет менеджера</span>
+  <button type="button" class="secondary" id="sales-exit" hidden>Выйти</button>
+</div></header>
+<main class="shell">
+  <div class="dk-breadcrumb"><i class="bi bi-briefcase"></i> Продажи <span> / </span> Заявки <span class="dk-pill">Демонстрация</span></div>
+  <div id="sales-info" class="panel dk-pad" role="status">Открываем заявку…</div>
+  <div id="sales-room" hidden>
+    <div class="dk-grid">
+      <aside class="dk-aside">
+        <section class="panel dk-pad"><h2>Мои заявки</h2><div id="sales-list"></div></section>
+        <section class="panel dk-pad" id="sales-brief"></section>
+      </aside>
+      <section class="panel dk-channel">
+        <div class="dk-heading" id="sales-title"></div>
+        <div id="sales-messages" role="log" aria-live="polite"></div>
+        <div id="sales-bar"></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body></html>

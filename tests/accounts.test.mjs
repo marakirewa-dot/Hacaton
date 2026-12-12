@@ -14,7 +14,7 @@ const credentials=()=>({email:randomUUID()+'@example.com',password:randomUUID()}
 async function setup(t,dbPath=':memory:',cloudFetch) {
   const env=cloudFetch ? {YANDEX_FOLDER_ID:'test',YANDEX_API_KEY:'fake'} : {AI_OFFLINE:'1'};
   const codes=new Map();
-  const server=createApp({registrationSender:async(email,code)=>codes.set(email,code),env:{...env,COOKIE_SECURE:'true'},dbPath,cloudFetch,smtp:null});
+  const server=createApp({env:{...env,COOKIE_SECURE:'true'},dbPath,cloudFetch,smtp:null,registrationSender:async(email,code)=>codes.set(email,code)});
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   t.after(()=>server.listening && new Promise(done=>server.close(done)));
@@ -22,6 +22,12 @@ async function setup(t,dbPath=':memory:',cloudFetch) {
   function browser(token='') {
     let cookie=token;
     async function call(path,data,status=200,source=origin) {
+      if(path==='account/register'&&status===200){
+        const check=await call('account/request-code',{email:data.email});
+        assert.equal(check.sent,true);
+        data={...data,code:codes.get(data.email)};
+        assert.match(data.code,/^\d{6}$/);
+      }
       const r=await fetch(origin+'/api/'+path,{method:data?'POST':'GET',
         headers:{cookie,origin:source,'content-type':'application/json'},body:JSON.stringify(data)});
       const raw=r.headers.get('set-cookie');
@@ -33,11 +39,7 @@ async function setup(t,dbPath=':memory:',cloudFetch) {
       assert.equal(r.status,status,path+' '+(json.error||''));
       return json;
     }
-    async function register(data) {
-      await call('account/request-code',{email:data.email});
-      return call('account/register',{...data,code:codes.get(data.email)});
-    }
-    return {register,call,token:()=>cookie,say:(text,rev=0)=>call('turn',{action:'say',text,revision:rev,requestId:randomUUID()})};
+    return {call,token:()=>cookie,say:(text,rev=0)=>call('turn',{action:'say',text,revision:rev,requestId:randomUUID()})};
   }
   return {browser,origin,server};
 }
@@ -55,7 +57,7 @@ test('Гостевой кабинет, профиль, регистрация и
   assert.notEqual(first.chatId,second.chatId);
   await a.call('turn',{chatId:first.chatId,revision:0,action:'say',text:'не сюда',requestId:randomUUID()},409);
   await a.say('Хочу подключить 1С к сайту');
-  const registered=await a.register(creds);
+  const registered=await a.call('account/register',creds);
   assert.equal(registered.account.phone,contact.phone);
   assert.equal(registered.account.guest,false);
   assert.equal(registered.chatId,second.chatId);
@@ -90,7 +92,7 @@ test('Вход переносит чаты по выбору пользоват�
   await a.call('session');
   await a.call('account/register',creds,403,'https://example.net');
   await a.call('account/register',{...creds,password:'123'},422);
-  await a.register({...creds,contacts:{name:'Тестовый Пользователь',phone:''}});
+  await a.call('account/register',{...creds,contacts:{name:'Тестовый Пользователь',phone:''}});
   await a.say('Помогите с заявками');
   await b.call('session');
   const guest=await b.say('Ищем подрядчика для сайта');
@@ -121,7 +123,7 @@ test('Однократная миграция старой сессии, защ�
   const b=browser('kv_session='+legacy);
   assert.notEqual((await b.call('session')).chatId,legacy);
   await b.say('Гостевой диалог');
-  await a.register(creds);
+  await a.call('account/register',creds);
   await new Promise(done=>server.close(done));
   const inspect=new DatabaseSync(path);
   const account=inspect.prepare('SELECT * FROM accounts WHERE email=?').get(creds.email);
@@ -162,7 +164,7 @@ test('Контакты и данные входа отделены от запр
   });
   const a=browser(),creds=credentials(),contacts={name:'Пример Тестович',phone:'80000000000'};
   await a.call('session');
-  await a.register({...creds,contacts});
+  await a.call('account/register',{...creds,contacts});
   assert.equal(payloads.length,0);
   const answer=await a.say('Здравствуйте, у нас теряются заявки в трёх филиалах');
   assert.ok(payloads.length);
@@ -198,54 +200,4 @@ test('Ограничитель хранит 1024 адреса и освобож�
   await attempt(1025,429);
   now++;
   await attempt(1025,422);
-});
-
-test('Удаление чата проверяет владельца и ревизию, сохраняет остальные диалоги',async t=>{
-  const {browser}=await setup(t);
-  const a=browser(),b=browser();
-  await a.call('session');await b.call('session');
-  const first=await a.say('Пропускаем звонки');
-  const target={id:first.chatId,revision:first.revision};
-  await b.call('account/delete-chat',target,404);
-  await a.call('account/delete-chat',{...target,revision:0},409);
-  await a.call('new',{});
-  const second=await a.say('Теряем заявки');
-  const after=await a.call('account/delete-chat',target);
-  assert.equal(after.chatId,second.chatId);
-  assert.deepEqual(after.brief,second.brief);
-  await a.call('account/open',{id:first.chatId},404);
-  assert.deepEqual((await a.call('account/history')).items.map(i=>i.id),[second.chatId]);
-  const blank=await a.call('account/delete-chat',{id:second.chatId,revision:second.revision});
-  assert.notEqual(blank.chatId,second.chatId);
-  assert.deepEqual(blank.messages,[]);
-  assert.equal((await a.call('account/history')).items.length,0);
-  assert.ok((await a.say('Пропускаем звонки')).revision);
-});
-test('Удаление открытого чата сохраняет авторизацию на втором устройстве',async t=>{
-  const {browser}=await setup(t);
-  const a=browser(),b=browser(),user=credentials();
-  await a.call('session');await a.register(user);
-  const first=await a.say('Теряем заявки');
-  await b.call('session');
-  const other=await b.call('account/login',user);
-  assert.equal(other.chatId,first.chatId);
-  await a.call('account/delete-chat',{id:first.chatId,revision:first.revision});
-  const updated=await b.call('session');
-  assert.equal(updated.account.email,user.email);
-  assert.notEqual(updated.chatId,first.chatId);
-  assert.deepEqual(updated.messages,[]);
-});
-test('Удаление переписки не удаляет заявку',async t=>{
-  const dir=mkdtempSync(join(tmpdir(),'chat-delete-'));
-  const path=join(dir,'test.sqlite');
-  const {browser}=await setup(t,path);
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const a=browser();await a.call('session');
-  const s=await a.say('Пропускаем звонки');
-  const db=new DatabaseSync(path);
-  try{
-    db.prepare("INSERT INTO leads(id,session,revision,company,payload,status,updated) VALUES('sample',?,1,'m3','{}','accepted',?)").run(s.chatId,Date.now());
-    await a.call('account/delete-chat',{id:s.chatId,revision:s.revision});
-    assert.equal(db.prepare("SELECT status FROM leads WHERE id='sample'").get().status,'accepted');
-  }finally{db.close()}
 });

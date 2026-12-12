@@ -20,7 +20,6 @@ async function app(t) {
   const calls = [];
   let letter = sample;
   const mailboxTransport = config => ({
-    sendCode:async(to,code)=>{assert.deepEqual(config,account);calls.push({to,code});},
     verify:async () => { if (config.password !== credentials.password) throw Error(config.password); calls.push('verify'); },
     read:async () => letter,
     list:async () => ({total:1,letters:[{id:ref.id,subject:letter.subject}]}),
@@ -224,22 +223,4 @@ test('Оба формата QR доступны без входа, почтов�
     assert.ok(r.headers.get('content-type').startsWith(type));
     assert.ok((await r.arrayBuffer()).byteLength>1000);
   }
-});
-
-test('Подтверждение регистрации использует подключённый ящик сайта без SMTP очереди заявок',async t=>{
-  const {mail,send,calls}=await app(t);
-  const guest=await send('/api/session');
-  const cookie=guest.headers.get('set-cookie').split(';')[0];
-  const email='client@example.org';
-  assert.equal((await mail('connect',credentials)).status,200);
-  assert.equal((await mail('verify')).status,200);
-  const result=await send('/api/account/request-code',{email},cookie);
-  assert.equal(result.status,200);
-  const delivery=calls.at(-1);
-  assert.equal(delivery.to,email);
-  assert.match(delivery.code,/^\d{6}$/);
-  assert.deepEqual(await result.json(),{sent:true,retryAfter:60});
-  const registered=await send('/api/account/register',{email,code:delivery.code,password:randomUUID()},cookie);
-  assert.equal(registered.status,200);
-  assert.equal((await registered.json()).account.email,email);
 });

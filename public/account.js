@@ -41,7 +41,7 @@ function setupAccount() {
     }
     const user=state.account, avatar=$('account-trigger');
     const initials=(user.name || user.email).split(/\s+/).slice(0,2).map(p=>p.charAt(0)).join('').toUpperCase();
-    $('face').replaceChildren(user.guest ? icon('person') : initials);
+    avatar.replaceChildren(user.guest ? icon('person') : initials);
     avatar.classList.toggle('signed-in',adminActive || !user.guest);
     $('history-shortcut').hidden=!state.revision;
     $('contact-hint').hidden=Boolean(state.revision);
@@ -188,7 +188,7 @@ function setupAccount() {
         });
         if (current) row.setAttribute('aria-current','true');
         const desc=el('span','history-description');
-        const label=current ? 'Текущий' : item.stage==='results' ? 'Подбор готов' : 'В работе';
+        const label=item.deal || (current ? 'Текущий' : item.stage==='results' ? 'Подбор готов' : 'В работе');
         desc.append(el('strong','',item.title),el('small','',label+' · '+date.format(item.touched)));
         row.append(icon('chat-left-text'),desc,icon('chevron-right'));
         list.append(row);
@@ -255,7 +255,6 @@ function setupAccount() {
         } else show('home');
       } else resume();
     } catch(e) {
-      if(!dialog.open)feedback(e.message,true);
       notice(e.message==='Failed to fetch' ? 'Связь прервалась. Попробуйте ещё раз.' : e.message);
     } finally {
       pending=false;
@@ -312,6 +311,5 @@ function setupAccount() {
     if (state) refresh();
   });
   window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
-  return {open,refresh,go:id=>change('/api/account/open',{id}),
-    reloadHistory:()=>{if(dialog.open && mode==='home')historyPage(0)}};
+  return {open,refresh};
 }

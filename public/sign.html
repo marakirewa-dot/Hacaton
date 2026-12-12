@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f37">
+  <title>Электронная подпись · Связка</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/sign.css?v=1">
+  <script type="module" src="/sign.js?v=deals1"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><i class="bi bi-signpost-split-fill" aria-hidden="true"></i> Связка</a>
+    <a href="/" class="back"><i class="bi bi-arrow-left" aria-hidden="true"></i> На главную</a>
+  </div></header>
+  <main class="wrap">
+    <h1>Электронная подпись</h1>
+    <p class="lead">Подпишите документ с помощью УКЭП или проверьте готовую подпись.</p>
+    <div class="layout">
+      <section class="panel" aria-label="Работа с документом">
+        <div class="modes" role="group" aria-label="Действие">
+          <button type="button" id="sign-mode" aria-pressed="true"><i class="bi bi-pen" aria-hidden="true"></i> Подписать</button>
+          <button type="button" id="verify-mode" aria-pressed="false"><i class="bi bi-shield-check" aria-hidden="true"></i> Проверить</button>
+        </div>
+        <noscript>Чтобы подписать документ или проверить подпись, включите JavaScript.</noscript>
+        <div class="body">
+          <fieldset id="work">
+            <section aria-labelledby="file-title">
+              <h2 id="file-title"><span class="step">1</span> <span id="file-heading">Документ</span></h2>
+              <input id="document-file" type="file" hidden>
+              <button id="pick" type="button" class="drop">
+                <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
+                <span><strong>Выберите файл</strong><span class="drag"> или перетащите его сюда</span></span>
+                <small>PDF, Word, Excel и другие форматы до 25 МБ</small>
+              </button>
+              <div id="document-info" hidden>
+                <div class="file-line">
+                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                  <div><strong id="document-name"></strong><small id="document-size"></small></div>
+                  <button type="button" id="remove" class="icon" aria-label="Убрать документ"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                </div>
+                <details id="preview" hidden><summary>Посмотреть текст</summary><pre id="preview-content"></pre></details>
+                <details><summary>Контрольная сумма SHA-256</summary><code id="digest"></code></details>
+                <a id="brief-download" download hidden>Скачать бриф</a>
+              </div>
+            </section>
+            <section class="second" id="certificate-step" aria-labelledby="certificate-title">
+              <h2 id="certificate-title"><span class="step">2</span> Сертификат УКЭП</h2>
+              <p id="cert-hint">Подключите носитель ключа и разрешите КриптоПро доступ к сертификатам.</p>
+              <div id="found" hidden>
+                <label for="certificates">Выберите сертификат</label>
+                <select id="certificates"></select>
+                <div id="chosen"></div>
+              </div>
+              <button type="button" id="search" class="outline"><i class="bi bi-search" aria-hidden="true"></i> <span id="search-label">Найти сертификаты</span></button>
+              <details id="issues" hidden><summary>Почему видны не все сертификаты</summary><div id="issues-list"></div></details>
+              <label class="approval" id="approval" hidden><input type="checkbox" id="confirmed"> Я прочитал документ и подтверждаю, что подписываю его выбранным квалифицированным сертификатом.</label>
+            </section>
+            <section class="second" id="signature-step" aria-labelledby="signature-title" hidden>
+              <h2 id="signature-title"><span class="step">2</span> Файл подписи</h2>
+              <p>Понадобится отдельная подпись CAdES-BES в формате .sig или .p7s до 2 МБ.</p>
+              <input id="signature-file" type="file" accept=".sig,.p7s,.sgn,.p7b,.cms" hidden>
+              <button type="button" id="pick-signature" class="outline"><i class="bi bi-paperclip" aria-hidden="true"></i> Выбрать подпись</button>
+              <div class="file-line" id="signature-info" hidden>
+                <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+                <strong id="signature-name"></strong>
+                <button type="button" id="remove-signature" class="icon" aria-label="Убрать подпись"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+              </div>
+            </section>
+          </fieldset>
+          <p id="progress" role="status" hidden></p>
+          <div id="failure" role="alert" hidden>
+            <p id="error"></p>
+            <a href="https://cryptopro.ru/products/cades/plugin" id="install" target="_blank" rel="noopener noreferrer">Установка и диагностика КриптоПро ↗</a>
+          </div>
+          <button type="button" id="submit" class="primary" disabled><i class="bi bi-pen" aria-hidden="true"></i> <span id="action">Подписать документ</span></button>
+          <section id="result" hidden tabindex="-1" aria-labelledby="result-title">
+            <h2 id="result-title"></h2>
+            <p id="result-info"></p>
+            <div id="signers"></div>
+            <div id="downloads">
+              <a class="primary" id="save-signature" download><i class="bi bi-download" aria-hidden="true"></i> Скачать подпись .sig</a>
+              <a class="outline" id="save-brief" download>Скачать бриф .txt</a>
+            </div>
+            <button type="button" id="restart" class="link">Выбрать другой документ</button>
+          </section>
+          <div class="privacy"><i class="bi bi-lock" aria-hidden="true"></i> Файлы обрабатываются на вашем устройстве</div>
+        </div>
+      </section>
+      <aside>
+        <section class="guide">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 170 119" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(-12 76 60)">
+                <rect x="37" y="12" width="82" height="100" rx="8" fill="#6cab8b" stroke="#90c29f"/>
+                <rect x="43" y="7" width="82" height="100" rx="8" fill="#f3f8e9"/>
+                <path d="M56 24h27M56 37h55M56 46h55M56 55h37" stroke="#a3baaa" stroke-width="3"/>
+                <path d="M56 24h28" stroke="#194e40" stroke-width="4"/>
+                <path d="M52 87C82 69 83 48 69 71S64 92 77 80S71 95 94 82" stroke="#286b56" stroke-width="2.2"/>
+              </g>
+              <path d="M103 89l-6 25 12-5 9 8 4-24M125 94l10 22 5-10 12 1-13-24" fill="#8bc576" stroke="#163f36" stroke-width="2"/>
+              <circle cx="121" cy="73" r="27" fill="#d8f296" stroke="#154d3d" stroke-width="3"/>
+              <circle cx="121" cy="73" r="21" stroke="#91ba65" stroke-width="1.5" stroke-dasharray="2 3"/>
+              <path d="M110 73l8 8 15-16" stroke="#16493e" stroke-width="4.5"/>
+            </svg>
+          </div>
+          <h2 id="guide-title">Два файла для отправки</h2>
+          <p id="guide-text">Оригинал останется без изменений. Скачайте отдельный файл подписи .sig и передайте получателю оба файла вместе.</p>
+        </section>
+        <section class="help">
+          <h2>Что понадобится</h2>
+          <p id="needs">Действующий квалифицированный сертификат, КриптоПро CSP и расширение «КриптоПро ЭЦП Browser plug-in» на компьютере.</p>
+          <a href="https://cryptopro.ru/products/cades/plugin" target="_blank" rel="noopener noreferrer">Настроить КриптоПро <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+          <p class="pin" id="pin"><i class="bi bi-shield-lock" aria-hidden="true"></i> Вводите PIN только в окне КриптоПро или на самом носителе.</p>
+          <details id="limits">
+            <summary>Как проходит проверка</summary>
+            <p>КриптоПро проверяет подпись по содержимому файла и цепочку сертификата на текущую дату. Поддерживаются сертификаты ГОСТ 2012 с корнем Минцифры 2022 или 2026 года.</p>
+            <p>Сайт не проверяет полномочия подписанта и аккредитацию центра на дату выдачи сертификата. В подписи нет доверенного штампа времени.</p>
+            <a href="https://e-trust.gosuslugi.ru/" target="_blank" rel="noopener noreferrer">Портал Минцифры ↗</a>
+          </details>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -45,9 +45,9 @@ function renderHero() {
 function updateLanguage() {
   const language=chatLanguage();
   renderHero();
-  for (const id of ['chat-page','header-nav','editor','method-dialog','reset-dialog']) $(id).lang=language;
+  for (const id of ['chat-page','main-nav','editor','method-dialog','reset-dialog']) $(id).lang=language;
   document.querySelectorAll('[data-chat-copy]').forEach(node=>{node.textContent=tr(node.dataset.chatCopy);});
-  $('header-nav').setAttribute('aria-label',tr('navLabel'));
+  $('main-nav').setAttribute('aria-label',tr('navLabel'));
   $('chat-page').querySelector('.side').setAttribute('aria-label',tr('routeHeading'));
   $('log').setAttribute('aria-label',tr('chatLog'));
   $('method-dialog').querySelector('.close-dialog').setAttribute('aria-label',tr('close'));
@@ -63,7 +63,7 @@ function updateLanguage() {
   $('confirm-new').textContent=tr('continue');
   $('language').setAttribute('aria-label',tr('lang'));
   $('language').options[0].textContent=(language==='ru'?'Авто':'Auto')+' · '+language.toUpperCase();
-  document.querySelector('.brief-head h2').replaceChildren(art('file'),' '+(language==='ru'?'Что уже знаем':tr('title')));
+  document.querySelector('.brief-head h2').replaceChildren(icon('file-earmark-text'),' '+(language==='ru'?'Что уже знаем':tr('title')));
   $('brief-empty').textContent=tr('briefEmpty');
   $('send').title=tr('send');$('send').setAttribute('aria-label',tr('send'));
   $('message').setAttribute('aria-label',tr(state.stage==='results'?'follow':'type'));
@@ -71,7 +71,7 @@ function updateLanguage() {
   $('match-in-chat').replaceChildren(tr('showCompanies')+' ',icon('arrow-right'));
   $('match-ready-text').textContent=tr('matchReady');
   $('typing-label').textContent=tr('typing');
-  $('copy-brief').replaceChildren(art('copy'),' '+tr('copy'));
+  $('copy-brief').replaceChildren(icon('copy'),' '+tr('copy'));
   $('edit-brief').replaceChildren(icon('pencil'),' '+tr('edit'));
   $('contact-hint').replaceChildren(icon('lock'),' '+tr('hint'));
   $('attach').title='PDF · DOCX · XLSX · TXT · WAV · MP3 · 6 MB · '+(language==='ru'?'аудио до 30 с':'audio ≤ 30 s');
@@ -150,6 +150,7 @@ function webUrl(value) {
   } catch { return null; }
 }
 function link(text, url, className = '') {
+  if(state?.demoSales)return el('span',className,text);
   const parsed = webUrl(url);
   if (!parsed) return el('span', className, text);
   const node = el('a', className, text);
@@ -177,6 +178,7 @@ function companyMark(company) {
   return mark;
 }
 function companyLink(company, className, url = company.hasWebsite && webUrl(company.profileUrl)) {
+  if (state?.demoSales) return el('div',className+' no-website');
   if (!url) return el('div',className+' no-website');
   const node=link('',url.href,className);
   node.title=translations.siteLink?tr('siteLink'):'Сайт компании · Откроется в новой вкладке';
@@ -210,11 +212,11 @@ function lock(value) {
   $('message').disabled = value || !canChat;
   $('attach').disabled = $('dictate').disabled = value || !canChat;
   $('language').disabled = $('edit-brief').disabled = value || !canChat;
-  if (value) dictation.abort();
+  if (value || !canChat) dictation.abort();
   $('new').disabled = value || !state?.revision;
   $('account-trigger').disabled = $('history-shortcut').disabled = value || !state;
   $('early').disabled = $('match-in-chat').disabled = value;
-  $('copy-brief').disabled = value;
+  $('sign-brief').disabled = $('copy-brief').disabled = value;
   for (const control of document.querySelectorAll('#choices button,#results button,#handoff button')) control.disabled = value;
 }
 async function run(work, waiting, typing = false) {
@@ -245,12 +247,10 @@ async function turn(action, text = '',brief) {
     const updated = await request('/api/turn', {action,text,brief,language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
     const revised=action==='consult' && JSON.stringify(updated.brief)!==JSON.stringify(state.brief);
     dictated='';dictatedLang='';
-    const now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-    updated.messages.forEach((m,i)=>{m.time=state.messages[i]?.time || (i>=state.messages.length?now:'')});
     state = updated;
     selected = null;
     callRequested=false;
-    if(action==='consult' && state.offerCall && state.matches.some(c=>c.id===state.offerCall)){
+    if(!state.demoSales && action==='consult' && state.offerCall && state.matches.some(c=>c.id===state.offerCall)){
       selected=state.offerCall;
       callRequested=true;
     }
@@ -265,16 +265,10 @@ async function turn(action, text = '',brief) {
 function renderMessages() {
   const initial = state.messages.length === 0;
   $('welcome').hidden = !initial;
-  const nodes = state.messages.map((m,i) => {
+  const nodes = state.messages.map(m => {
     const p = el('p', 'bubble ' + m.role, m.text);
     p.setAttribute('aria-label', tr(m.role==='user'?'chatUser':'chatAssistant')+'. '+m.text);
-    const line=el('div','chat-line '+m.role);
-    line.append(p);
-    const meta=el('small','stamp');
-    meta.append(art('tick'));
-    if(m.time)meta.append(document.createTextNode(m.time));
-    line.append(meta);
-    return line;
+    return p;
   });
   $('messages').replaceChildren(...nodes);
   const choices = $('choices');
@@ -288,13 +282,13 @@ function renderMessages() {
     return node;
   }));
   $('match-ready').hidden = !state.canMatch || state.stage!=='intake' || state.choices.some(c=>c.text==='Да, подберите исполнителя');
-  if (state.stage === 'results' && !selected) {
+  if (state.stage === 'results' && !selected && !(state.deal && !state.deal.closed)) {
     $('choices-label').textContent = tr('more');
     $('choices-wrap').hidden = false;
     if (state.matches.length || state.market) {
-      if(chatLanguage()==='ru' && state.offerCall==='choose'){
+      if(!state.demoSales && chatLanguage()==='ru' && state.offerCall==='choose'){
         for(const c of state.matches)choices.append(button(c.name,'choice',()=>selectCompany(c.id,true)));
-      }else if(chatLanguage()==='ru' && state.matches.length===1 && !state.market?.priority){
+      }else if(!state.demoSales && chatLanguage()==='ru' && state.matches.length===1 && !state.market?.priority){
         choices.append(button('Попросить перезвонить','choice',()=>selectCompany(state.matches[0].id,true)));
       }
       if(state.matches.length && !state.market?.priority)choices.append(button(tr('pilot'), 'choice', () => turn('pilot')));
@@ -306,13 +300,13 @@ function renderMessages() {
   requestAnimationFrame(() => { $('log').scrollTop = $('log').scrollHeight; });
 }
 function renderSidebar() {
-  const step = selected || state.receipts.length ? 2 : state.stage === 'results' ? 1 : 0;
+  const step = selected || state.deal && !state.deal.closed || state.receipts.length ? 2 : state.stage === 'results' ? 1 : 0;
   [...$('steps').children].forEach((li, index) => {
     const done = index < step || (index === 2 && state.receipts.some(r => r.status === 'accepted'));
     li.classList.toggle('done', done);
     li.classList.toggle('current', index === step && !done);
     const mark = li.querySelector('.step-no');
-    if (done) mark.replaceChildren(art('done'));
+    if (done) mark.replaceChildren(icon('check-lg'));
     else mark.textContent = String(index + 1);
     if (index === step) li.setAttribute('aria-current', 'step');
     else li.removeAttribute('aria-current');
@@ -327,14 +321,18 @@ function renderSidebar() {
     return item;
   }));
   $('early').hidden = !state.canMatch || state.stage !== 'intake';
+  $('sign-brief').hidden = !state.signing || !state.canMatch;
+  $('nav-sign').hidden = document.querySelector('.sign-link').hidden = !state.signing;
   $('copy-brief').hidden = $('edit-brief').hidden = !state.canMatch;
 }
-async function copyBrief() {
-  const content = [tr('title'), '',
+function briefText() {
+  return [tr('title'), '',
     ...Object.entries(state.labels).map(([field]) => tr(field)+' — '+(state.brief[field]||tr('unknown')).replace(/\s+/gu,' ')),
     ...(state.requested.length ? [tr('topics')+' — '+state.requested.join(', ')] : []),
   ].join('\n');
-  try { await navigator.clipboard.writeText(content); feedback(tr('copied')); }
+}
+async function copyBrief() {
+  try { await navigator.clipboard.writeText(briefText()); feedback(tr('copied')); }
   catch { feedback('Браузер не разрешил копирование. Текст доступен в блоке «Ваш бриф».',true); }
 }
 function ratingText(rating) {
@@ -401,6 +399,7 @@ function selectCompany(id,callback=false) {
   renderResults();
   lock(busy);
   const target = id ? $('handoff') : $('results');
+  if(state.demoSales&&id)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
   target.scrollIntoView({block: 'nearest'});
   const heading = target.querySelector('h3');
   if (heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); }
@@ -441,6 +440,7 @@ function marketResults(market) {
   return section;
 }
 function renderResults() {
+  if(state.demoSales && state.deal && !state.deal.closed){$('results').replaceChildren();$('handoff').replaceChildren();return;}
   const results = $('results');
   results.replaceChildren();
   $('handoff').replaceChildren();
@@ -478,7 +478,7 @@ function renderResults() {
     const site=companyLink(match,'match-link');
     const name=el('h4','',match.name);
     if (site.tagName==='A') name.append(' ',icon('arrow-up-right'));
-    else name.append(el('small','',tr('missing')));
+    else if(!state.demoSales)name.append(el('small','',tr('missing')));
     site.append(companyMark(match),name);
     top.append(site,fit);
     card.append(top,el('p','plain-summary',match.plainSummary || match.summary || match.task));
@@ -498,10 +498,10 @@ function renderResults() {
     card.append(detailsFor(match));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);
-    const choose = button(receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
+    const choose = button(state.demoSales?'Проверить и отправить ТЗ':receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
     choose.append(icon('arrow-right'));
     actions.append(choose);
-    if(language==='ru' && !receipt)actions.append(button('Попросить перезвонить','secondary',()=>selectCompany(match.id,true)));
+    if(!state.demoSales && language==='ru' && !receipt)actions.append(button('Попросить перезвонить','secondary',()=>selectCompany(match.id,true)));
     card.append(actions); results.append(card);
   }
   if (market && !market.priority)results.append(marketResults(market));
@@ -516,6 +516,7 @@ function contactField(label, name, type, placeholder, full = false) {
   return wrapper;
 }
 function renderHandoff(match) {
+  if(state.demoSales)return DealDesk.preview(match);
   const box = el('section', 'handoff');
   box.append(button('← '+tr('back'), 'back', () => selectCompany(null)));
   const receipt = state.receipts.find(r => r.company === match.id);
@@ -573,11 +574,12 @@ function renderHandoff(match) {
 
 // Refresh delivery statuses on demand. Store only opaque event IDs in this tab.
 function renderNotifications(current) {
+  const demoLabel={demo_queued:'Готовим письмо менеджеру',demo_sending:'Отправляем письмо менеджеру',demo_accepted:'Письмо отправлено. Ждём ответа менеджера.',demo_verify:'Проверьте доставку письма',demo_rejected:'Не удалось отправить письмо',demo_skipped:'Отправка отменена'};
   const events=(current.notifications||[]).map(row=>({
-    id:row.id+'-'+row.status,
+    id:row.id+'-'+row.status+'-'+(row.stage||''),
     title:row.name+' · '+row.id,
-    text:row.status==='queued' && current.inbox && !current.mailReady
-      ? 'Заявка сохранена для передачи координатором.' : tr(row.status)
+    text:row.detail||demoLabel[row.status]||(row.status==='queued' && current.inbox && !current.mailReady
+      ? 'Заявка сохранена для передачи координатором.' : tr(row.status))
   }));
   if (current.stage==='results' && (current.matches.length || current.market)) {
     events.unshift({id:'result-'+current.chatId+'-'+current.resultRevision,
@@ -616,6 +618,7 @@ $('notice-open').addEventListener('click',async()=>{
 });
 
 function render() {
+  if(state.demoSales && state.deal && !state.deal.closed)selected=null;
   if (state.site) {
     const site = state.site;
     $('brand-title').textContent = site.brandTitle;
@@ -624,7 +627,7 @@ function render() {
     document.title = site.brandSub + ' · ' + site.brandTitle;
   }
   $('mode').classList.toggle('live', state.mode === 'yandex' || state.mode === 'script');
-  updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); renderNotifications(state); lock(busy); updateHeader();
+  updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); renderNotifications(state); lock(busy); DealDesk.client();
 }
 function renderDirectory() {
   const query = $('catalog-search').value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
@@ -632,12 +635,12 @@ function renderDirectory() {
     .join(' ').toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(query));
   $('catalog-count').textContent = 'Найдено ' + companies.length + ' из ' + directory.info.memberCount;
   $('catalog-list').replaceChildren(...companies.map(c => {
-    const url=c.hasWebsite && webUrl(c.profileUrl);
+    const url=!state?.demoSales && c.hasWebsite && webUrl(c.profileUrl);
     const card=companyLink(c,'catalog-card',url);
     const header=el('div','logo-row');
     header.append(companyMark(c));
     if (url) header.append(icon('arrow-up-right','external-arrow'));
-    const address=url ? url.hostname.replace(/^www\./,'') : 'Сайт не подтверждён';
+    const address=url ? url.hostname.replace(/^www\./,'') : state?.demoSales?'Участник каталога':'Сайт не подтверждён';
     const domain=el('span','company-domain',address);
     domain.prepend(icon(url ? 'globe2' : 'info-circle'));
     card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
@@ -646,8 +649,8 @@ function renderDirectory() {
   if (!companies.length) $('catalog-list').append(el('p', '', 'Попробуйте другое название или вид услуги.'));
 }
 async function navigate() {
-  closePanels();
   const catalog = location.hash === '#catalog';
+  if (catalog) dictation.abort();
   $('chat-page').hidden = catalog; $('catalog-page').hidden = !catalog;
   $('nav-chat').removeAttribute('aria-current'); $('nav-catalog').removeAttribute('aria-current');
   $(catalog ? 'nav-catalog' : 'nav-chat').setAttribute('aria-current', 'page');
@@ -709,9 +712,13 @@ function chooseSpeechLanguage(start) {
   },{once:true});
   picker.showModal();
 }
-const dictation=setupDictation({mic:$('dictate'),options:$('speech-options'),offline:$('offline-mic'),chooseSpeechLanguage,
+const dictation=setupDictation({field:$('message'),mic:$('dictate'),options:$('speech-options'),offline:$('offline-mic'),chooseSpeechLanguage,
   lang:chatLanguage,t:tr,feedback,insert:insertDraft,available:()=>Boolean(state?.speechReady)});
+for(const id of ['account-trigger','history-shortcut','new','edit-brief','how']) {
+  $(id).addEventListener('click',dictation.abort);
+}
 $('composer').addEventListener('submit', event => {
+  if(DealDesk.live()){event.preventDefault();return;}
   event.preventDefault();
   if ($('message').value.trim()) turn(state.stage === 'results' ? 'consult' : 'say', $('message').value.trim());
 });
@@ -724,6 +731,21 @@ $('message').addEventListener('keydown', event => {
 $('early').addEventListener('click', () => turn('match'));
 $('match-in-chat').addEventListener('click', () => turn('match'));
 $('copy-brief').addEventListener('click',copyBrief);
+$('sign-brief').addEventListener('click',()=>{
+  if (!('BroadcastChannel' in window) || !window.isSecureContext)
+    return feedback('Для передачи брифа откройте сайт в современном браузере по HTTPS.',true);
+  // One snapshot, same origin only. No chat identifiers or contents in the URL or storage.
+  const id=crypto.randomUUID(), text=briefText();
+  const channel=new BroadcastChannel('sign-brief-'+id);
+  const timeout=setTimeout(()=>channel.close(),30000);
+  channel.onmessage=event=>{
+    if (event.data!=='ready') return;
+    channel.postMessage(text);
+    clearTimeout(timeout);
+    channel.close();
+  };
+  window.open('/sign#brief='+id,'_blank','noopener,noreferrer');
+});
 $('how').addEventListener('click', () => $('method-dialog').showModal());
 $('new').addEventListener('click', () => $('reset-dialog').showModal());
 document.querySelectorAll('.close-dialog').forEach(node => node.addEventListener('click', () => node.closest('dialog').close()));
@@ -752,40 +774,8 @@ async function start() {
     state=session;
     translations=strings;
     localizeMatch=matchCopy.localizeMatch;
-    selected = state.receipts.at(-1)?.company || null; render();
+    selected = (state.demoSales?null:state.receipts.at(-1)?.company) || null; render();
   }
   catch { feedback('Не удалось открыть диалог. Проверьте соединение и обновите страницу.', true); }
 }
-
-function art(name){return $('artwork').content.querySelector('.'+name).cloneNode(true)}
-
-function closePanels(){
- document.body.classList.remove('rail-open','brief-open');
- $('veil').hidden=true;
- document.querySelector('.chat-menu').open=false;
-}
-const isMobile=()=>matchMedia('(max-width:980px)').matches;
-function togglePanel(name){
- const open=document.body.classList.contains(name);
- closePanels();
- if(!open){document.body.classList.add(name);$('veil').hidden=false}
-}
-
-$('mobile-brief').onclick=()=>togglePanel('brief-open');
-$('veil').onclick=closePanels;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanels()});
-document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu'))document.querySelector('.chat-menu').open=false});
-window.addEventListener('resize',()=>{if(!isMobile())closePanels()});
-
-$('view-chats').onclick=()=>{closePanels();cabinet.open()};
-function updateHeader(){
- $('brand-display').textContent=state.site?.brandTitle || 'Связка';
- $('upload-label').textContent=chatLanguage()==='ru'?'Загрузить':tr('attach');
- document.body.classList.toggle('results-view',state.stage==='results');
-}
-$('new').addEventListener('click',()=>{closePanels();location.hash='chat'});
-$('nav-catalog').addEventListener('click',closePanels);
-
-
-
 start();
