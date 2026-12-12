@@ -88,7 +88,6 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-1.6px}
 .input-tool{display:grid;place-items:center;flex:none;border:none;background:transparent;color:var(--v);font-size:20px;padding:4px 2px;border-radius:8px;min-width:28px;min-height:38px}
 .input-tool:hover{background:var(--light)}
 .input-tool[aria-pressed=true]{color:#a12924;background:#fff0eb}
-@media(max-width:500px){.input-shell{gap:4px;padding-left:7px}}
 .input-shell:focus-within,.search:focus-within{border-color:#9279ed;box-shadow:0 0 0 2px var(--lilac)}
 .input-shell textarea{
   flex:1;min-width:0;field-sizing:content;resize:none;overflow-wrap:anywhere;scrollbar-width:thin;
@@ -175,6 +174,9 @@ dd{font-size:13px;margin-top:2px}
 details{border-top:1px solid var(--line);margin-top:12px;padding-top:9px;font-size:12px;color:var(--muted)}
 summary{cursor:pointer;font-size:13px;color:var(--v);font-weight:600}
 @media(max-width:500px){
+  .input-shell{flex-wrap:wrap;gap:6px;padding:10px 8px 8px}
+  .input-shell textarea{order:-1;flex-basis:100%;min-height:calc(1lh + 6px);padding-inline:6px}
+  .input-shell .send{margin-left:auto}
   .input-shell .input-tool,.input-shell .send{min-width:44px;min-height:44px}
   .composer-meta{flex-wrap:wrap;align-items:center}
   .composer-meta .history-shortcut,.method{min-height:44px;text-align:left}
