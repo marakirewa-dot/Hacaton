@@ -15,7 +15,7 @@ function setupAccount() {
   function refresh() {
     const user=state.account, avatar=$('account-trigger');
     const initials=(user.name || user.email).split(/\s+/).slice(0,2).map(p=>p.charAt(0)).join('').toUpperCase();
-    avatar.replaceChildren(user.guest ? icon('person') : initials);
+    $('face').replaceChildren(user.guest ? icon('person') : initials);
     avatar.classList.toggle('signed-in',!user.guest);
     $('history-shortcut').hidden=!state.revision;
     $('contact-hint').hidden=Boolean(state.revision);
@@ -151,6 +151,7 @@ function setupAccount() {
         } else show('home');
       } else resume();
     } catch(e) {
+      if(!dialog.open)feedback(e.message,true);
       notice(e.message==='Failed to fetch' ? 'Связь прервалась. Попробуйте ещё раз.' : e.message);
     } finally {
       pending=false;
@@ -195,5 +196,5 @@ function setupAccount() {
   });
   changes?.addEventListener('message',()=>location.reload());
   window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
-  return {open,refresh};
+  return {open,refresh,go:id=>change('/api/account/open',{id})};
 }

@@ -63,7 +63,7 @@ function updateLanguage() {
   $('confirm-new').textContent=tr('continue');
   $('language').setAttribute('aria-label',tr('lang'));
   $('language').options[0].textContent=(language==='ru'?'Авто':'Auto')+' · '+language.toUpperCase();
-  document.querySelector('.brief-head h2').replaceChildren(icon('file-earmark-text'),' '+(language==='ru'?'Что уже знаем':tr('title')));
+  document.querySelector('.brief-head h2').replaceChildren(art('file'),' '+(language==='ru'?'Что уже знаем':tr('title')));
   $('brief-empty').textContent=tr('briefEmpty');
   $('send').title=tr('send');$('send').setAttribute('aria-label',tr('send'));
   $('message').setAttribute('aria-label',tr(state.stage==='results'?'follow':'type'));
@@ -71,7 +71,7 @@ function updateLanguage() {
   $('match-in-chat').replaceChildren(tr('showCompanies')+' ',icon('arrow-right'));
   $('match-ready-text').textContent=tr('matchReady');
   $('typing-label').textContent=tr('typing');
-  $('copy-brief').replaceChildren(icon('copy'),' '+tr('copy'));
+  $('copy-brief').replaceChildren(art('copy'),' '+tr('copy'));
   $('edit-brief').replaceChildren(icon('pencil'),' '+tr('edit'));
   $('contact-hint').replaceChildren(icon('lock'),' '+tr('hint'));
   $('attach').title='PDF · DOCX · XLSX · TXT · WAV · MP3 · 6 MB · '+(language==='ru'?'аудио до 30 с':'audio ≤ 30 s');
@@ -245,6 +245,8 @@ async function turn(action, text = '',brief) {
     const updated = await request('/api/turn', {action,text,brief,language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
     const revised=action==='consult' && JSON.stringify(updated.brief)!==JSON.stringify(state.brief);
     dictated='';dictatedLang='';
+    const now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    updated.messages.forEach((m,i)=>{m.time=state.messages[i]?.time || (i>=state.messages.length?now:'')});
     state = updated;
     selected = null;
     callRequested=false;
@@ -263,10 +265,16 @@ async function turn(action, text = '',brief) {
 function renderMessages() {
   const initial = state.messages.length === 0;
   $('welcome').hidden = !initial;
-  const nodes = state.messages.map(m => {
+  const nodes = state.messages.map((m,i) => {
     const p = el('p', 'bubble ' + m.role, m.text);
     p.setAttribute('aria-label', tr(m.role==='user'?'chatUser':'chatAssistant')+'. '+m.text);
-    return p;
+    const line=el('div','chat-line '+m.role);
+    line.append(p);
+    const meta=el('small','stamp');
+    meta.append(art('tick'));
+    if(m.time)meta.append(document.createTextNode(m.time));
+    line.append(meta);
+    return line;
   });
   $('messages').replaceChildren(...nodes);
   const choices = $('choices');
@@ -304,7 +312,7 @@ function renderSidebar() {
     li.classList.toggle('done', done);
     li.classList.toggle('current', index === step && !done);
     const mark = li.querySelector('.step-no');
-    if (done) mark.replaceChildren(icon('check-lg'));
+    if (done) mark.replaceChildren(art('done'));
     else mark.textContent = String(index + 1);
     if (index === step) li.setAttribute('aria-current', 'step');
     else li.removeAttribute('aria-current');
@@ -571,7 +579,7 @@ function render() {
     document.title = site.brandSub + ' · ' + site.brandTitle;
   }
   $('mode').classList.toggle('live', state.mode === 'yandex' || state.mode === 'script');
-  updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); lock(busy);
+  updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); lock(busy); updateRail();
 }
 function renderDirectory() {
   const query = $('catalog-search').value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
@@ -593,6 +601,7 @@ function renderDirectory() {
   if (!companies.length) $('catalog-list').append(el('p', '', 'Попробуйте другое название или вид услуги.'));
 }
 async function navigate() {
+  closePanels();
   const catalog = location.hash === '#catalog';
   $('chat-page').hidden = catalog; $('catalog-page').hidden = !catalog;
   $('nav-chat').removeAttribute('aria-current'); $('nav-catalog').removeAttribute('aria-current');
@@ -702,4 +711,87 @@ async function start() {
   }
   catch { feedback('Не удалось открыть диалог. Проверьте соединение и обновите страницу.', true); }
 }
+
+function art(name){return $('artwork').content.querySelector('.'+name).cloneNode(true)}
+let railIndex=0, items=[], moreChats=false;
+function closePanels(){
+ document.body.classList.remove('rail-open','brief-open');
+ $('veil').hidden=true;
+ document.querySelector('.chat-menu').open=false;
+}
+const isMobile=()=>matchMedia('(max-width:980px)').matches;
+function togglePanel(name){
+ const open=document.body.classList.contains(name);
+ closePanels();
+ if(!open){document.body.classList.add(name);$('veil').hidden=false}
+}
+$('rail-toggle').onclick=()=>isMobile()?togglePanel('rail-open'):document.body.classList.toggle('collapsed');
+$('mobile-brief').onclick=()=>togglePanel('brief-open');
+$('veil').onclick=closePanels;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanels()});
+document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu'))document.querySelector('.chat-menu').open=false});
+window.addEventListener('resize',()=>{if(!isMobile())closePanels()});
+$('open-profile').onclick=()=>{closePanels();cabinet.open(state?.account.guest?'login':'home')};
+$('view-chats').onclick=()=>{closePanels();cabinet.open()};
+$('find-chat').oninput=paintChats;
+$('alerts').onclick=()=>{
+ if(!state)return;
+ const lines=state.receipts.map(r=>(state.matches.find(m=>m.id===r.company)?.name||'Заявка')+' · '+(r.status==='accepted'?'Заявка принята':'Статус заявки уточняется'));
+ if(state.stage==='results')lines.push('Подбор завершён. Откройте чат, чтобы посмотреть результат.');
+ $('notices').replaceChildren(...(lines.length?lines:['Новых уведомлений в этом чате нет.']).map(s=>el('p','',s)));
+ $('notifications').showModal();$('badge').hidden=true;
+};
+function paintChats(){
+ if(!state)return;
+ const q=$('find-chat').value.trim().toLowerCase(),list=$('recent');
+ list.replaceChildren();
+ const current=items.find(m=>m.id===state.chatId);
+ const rows=[{id:state.chatId,title:state.requested?.[0]||current?.title||state.brief.problem||state.messages[0]?.text||'Новый чат'},...items.filter(m=>m.id!==state.chatId)];
+ for(const row of rows.filter(r=>r.title.toLowerCase().includes(q))){
+  const b=button(row.title,'plain recent-row',()=>{
+   if(busy)return;
+   closePanels();
+   if(location.hash==='#catalog')location.hash='chat';
+   if(row.id!==state.chatId)cabinet.go(row.id);
+   else $('message').focus({preventScroll:true});
+  });
+  b.title=row.title;
+  if(row.id===state.chatId)b.setAttribute('aria-current','page');
+  list.append(b);
+ }
+ if(!list.children.length)list.append(el('p','rail-note','Ничего не найдено'));
+ if(moreChats)list.append(button('Показать ещё','plain rail-note',()=>fetchChats(items.length)));
+}
+async function fetchChats(offset=0){
+ const seq=++railIndex;
+ try{
+  const result=await request('/api/account/history?offset='+offset);
+  if(seq!==railIndex)return;
+  items=offset?[...items,...result.items]:result.items;
+  moreChats=result.more;
+  paintChats();
+ }catch{if(seq===railIndex)$('recent').append(button('Обновить историю','plain rail-note',()=>fetchChats()))}
+}
+function updateRail(){
+ const user=state.account;
+ $('who').textContent=user.name||user.email||'Гостевой профиль';
+ $('mail').textContent=user.guest?'Войти в аккаунт':user.email;
+ $('badge').hidden=!state.receipts.length;
+ $('badge').textContent=state.receipts.length;
+ $('upload-label').textContent=chatLanguage()==='ru'?'Загрузить':tr('attach');
+ $('chat-title').textContent=state.requested?.[0] || state.brief.business || (chatLanguage()==='ru'?'Бизнес-ассистент':tr('chat'));
+ $('chat-title').title=$('chat-title').textContent;
+ const brand=state.site?.brandTitle;
+ $('brand-display').textContent=brand && brand!=='Код внедрения'?brand:'Связка';
+ document.querySelector('.wordmark').setAttribute('aria-label',$('brand-display').textContent+', открыть чат');
+ document.title=$('chat-title').textContent+' · '+$('brand-display').textContent;
+ $('find-chat').value='';
+ items=[];moreChats=false;paintChats();fetchChats();
+ document.body.classList.toggle('results-view',state.stage==='results');
+}
+$('new').addEventListener('click',()=>{closePanels();location.hash='chat'});
+$('nav-catalog').addEventListener('click',closePanels);
+
+
+
 start();
