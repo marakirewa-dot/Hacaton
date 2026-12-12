@@ -43,6 +43,7 @@ async function loadAdminState() {
   }
   const data = await r.json();
   state.data = data;
+  $('#finance-tab').hidden=!data.demoFinance;
   $('#view-login').hidden = true;
   $('#view-app').hidden = false;
 
@@ -207,6 +208,7 @@ document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
     document.querySelectorAll('.tab-pane').forEach(p => p.hidden = p.id !== 'pane-' + btn.dataset.tab);
+    if (btn.dataset.tab === 'finance') loadFinance();
     if (btn.dataset.tab === 'mail') siteMail.open();
     else $('#mail-password').value = '';
   });
@@ -317,3 +319,65 @@ $('#btn-clear-co').addEventListener('click', () => {
 });
 
 loadAdminState();
+
+const financeBox=$('#finance-content');
+const financeStatus=$('#finance-status');
+let financeBusy=false;
+$('#refresh-finance').onclick=()=>loadFinance();
+async function loadFinance(body){
+  if(financeBusy)return;
+  financeBusy=true;
+  financeStatus.textContent='Обновляем расчёты…';
+  try{
+    const r=await fetch('/api/admin/finance',{cache:'no-store',method:body?'POST':'GET',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await r.json();
+    if(!r.ok)throw Error(data.error||'Обновите сводку.');
+    renderFinance(data);
+    financeStatus.textContent=body?'Изменения сохранены.':'';
+  }catch(e){financeStatus.textContent=e.message}
+  finally{financeBusy=false}
+}
+function renderFinance({rate,totals,rows}){
+  const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
+  const node=(tag,text,cls='')=>{
+    const el=document.createElement(tag);el.className=cls;el.textContent=text;return el;
+  };
+  financeBox.replaceChildren();
+  const metrics=node('div','','stats-row');
+  for(const [label,n] of [['Оборот принятых этапов',totals.paid+totals.commission],
+    ['Комиссия',totals.commission],['В резерве',totals.held],['Возвраты',totals.returned]]){
+    const item=node('div','','card');
+    item.append(node('small',label),node('h3',rub(n)));metrics.append(item);
+  }
+  const form=node('form',''),input=node('input','');
+  Object.assign(input,{type:'number',step:'0.01',min:'0',max:'20',required:true,value:rate/100,id:'demo-rate'});
+  const label=node('label','Комиссия с исполнителя, % (0–20)');
+  label.htmlFor=input.id;
+  form.append(label,input,node('button','Применить к новым предложениям','btn-primary'));
+  form.onsubmit=e=>{e.preventDefault();loadFinance({action:'tariff',rate:Math.round(input.valueAsNumber*100)})};
+  financeBox.append(metrics,form,node('h3','Сделки · '+rows.length));
+  for(const {id,name,version,balance:b,label,notes} of rows){
+    const panel=node('article','','card');
+    panel.append(node('h3',id+' · '+name+' · '+label),
+      node('p','Принято '+b.accepted+' из '+b.count+' · цена '+rub(b.total)+' · в резерве '+rub(b.held)),
+      node('p','Исполнителю '+rub(b.paid)+' · комиссия '+b.rate/100+'% — '+rub(b.commission)+' · возврат '+rub(b.returned)));
+    if(b.status==='disputed'){
+      for(const note of notes)panel.append(node('p',note));
+      const decision=node('form',''),reason=node('textarea','');
+      Object.assign(reason,{placeholder:'Обоснование решения для обеих сторон',required:true,maxLength:800});
+      decision.append(reason);
+      for(const [value,text] of [['resume','Возобновить'],['refund','Вернуть остаток '+rub(b.held)]]){
+        const button=node('button',text,value==='refund'?'btn-danger':'btn-primary');
+        button.value=value;decision.append(button);
+      }
+      decision.onsubmit=e=>{
+        e.preventDefault();
+        if(e.submitter&&confirm(e.submitter.textContent+' · '+id+'?'))
+          loadFinance({action:e.submitter.value,id,version,reason:reason.value});
+      };
+      panel.append(decision);
+    }
+    financeBox.append(panel);
+  }
+}

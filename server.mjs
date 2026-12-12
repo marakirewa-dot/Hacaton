@@ -169,7 +169,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           throw httpError(403, 'Откройте панель на сайте.');
         const body = req.method === 'POST' && !['/api/admin/logout','/api/admin/test-telegram'].includes(path)
           ? await readBody(req, 65536) : {};
-        return await admin.handle({req,res,path,json,body});
+        return await admin.handle({req,res,path,json,body,deals});
       }
       if (!['/api/session', '/api/turn', '/api/leads', '/api/new', '/api/account/history', '/api/account/open',
         '/api/account/login','/api/account/request-code','/api/account/register','/api/account/logout','/api/account/profile'].includes(path))
