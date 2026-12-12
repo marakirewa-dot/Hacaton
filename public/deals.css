@@ -224,3 +224,25 @@
   .deal-flow .box{padding:10px 16px}
   .deal-flow .box strong{font-size:17px}
 }
+
+/* Message attachments */
+.dk-tray{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;max-height:200px;overflow:auto;padding:3px}
+.dk-staged{position:relative;min-width:0;max-width:100%;flex:1 1 228px}
+.dk-file-card{display:grid;grid-template-columns:42px minmax(0,1fr) 18px;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;line-height:1.35;font-size:13px}
+.dk-file-card b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.dk-file-card:hover{border-color:var(--v);background:#faf9ff}
+.dk-format{height:42px;border-radius:10px;background:var(--lilac);color:var(--v);font-size:11px;font-weight:700;display:grid;place-items:center}
+.dk-format[data-ext=PDF]{background:#ffe9e6;color:#ae3025}
+.dk-format:is([data-ext^=DOC],[data-ext=ODT]){background:#e2eeff;color:#2056a0}
+.dk-format:is([data-ext^=XLS],[data-ext=ODS],[data-ext=CSV]){background:#dcf6e8;color:#0b6944}
+.dk-staged .dk-file-card{padding-right:36px;grid-template-columns:42px minmax(0,1fr)}
+.dk-staged .dk-file-card>i{display:none}
+.dk-remove{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:14px}
+.dk-remove{font-size:21px;line-height:1}
+.dk-remove:hover{background:var(--lilac);color:var(--ink)}
+.dk-file-message{min-width:0;width:min(92%,365px);gap:6px;justify-self:start}
+.dk-file-message.dk-own{justify-self:end}
+.dk-file-message.dk-own .dk-by{text-align:right}
+.dk-file-message .bubble{max-width:100%;overflow-wrap:anywhere}
+.dk-drop{position:relative}
+.dk-drop::after{content:"Отпустите файлы, чтобы добавить их к сообщению";pointer-events:none;position:absolute;inset:6px;border:2px dashed var(--v);border-radius:16px;display:grid;place-items:center;text-align:center;padding:20px;z-index:5;background:#f6f3fff2;color:var(--v);font-size:18px;font-weight:600}

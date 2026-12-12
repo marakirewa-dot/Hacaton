@@ -319,7 +319,7 @@ test('Главная запрашивает каждый статический 
   const versioned=[...markup.matchAll(/(["'])([^"'\s]+\?v=[^"'\s]+)\1/gu)].map(match=>match[2]);
   assert.deepEqual(versioned.sort(),[
     '/brand.css?v=2','/style.css?v=18','/account.css?v=42','/account.js?v=deals1','/dictation.js?v=11','/app.js?v=choice1',
-    '/deals.css?v=brief3','/deals.js?v=brief3','/decision.css?v=1',
+    '/deals.css?v=files1','/deals.js?v=files1','/decision.css?v=1',
   ].sort());
 });
 

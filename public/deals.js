@@ -22,6 +22,9 @@ window.DealDesk=(()=>{
   let desk=null,role=actor,items=[],pending=false,modal,alertBox,noticeTimer,lastView,errors=0;
   let privateDraft='',previous='',roomsVersion='',lastList=0;
   const drafts=new Map();
+  const pendingFiles=new Map();
+  const accept='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,.tsv,.md,.json,.xml,.jpg,.jpeg,.png,.webp';
+  const fileHelp='PDF, Word, Excel, PowerPoint, OpenDocument, RTF, текст и изображения · до 10 файлов и 6 МБ на сообщение';
   const personal=new Map();
   let inTrash=false,offset=0,listRequest=0;
   const deal=()=>sales?desk:state?.deal;
@@ -37,7 +40,7 @@ window.DealDesk=(()=>{
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,5500);
   }
   async function api(data){
-    const path='/api/deals'+(['sign','upload'].includes(data.action)?'/upload':'');
+    const path='/api/deals'+(data.attachments||['sign','upload'].includes(data.action)?'/upload':'');
     const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data)});
     if(data.action==='download'&&r.ok)return r.arrayBuffer();
     let result;
@@ -89,7 +92,16 @@ window.DealDesk=(()=>{
       // Keep offer and document forms usable when the only changes are chat messages.
       const events=deal().events;
       const version=ctx.version<events.length&&events.slice(ctx.version).every(e=>e.type==='message')?events.length:ctx.version;
-      const r=await api({...ctx,...params,version,action});
+      const payload={...ctx,...params,version,action};
+      const chatPost=action==='message'||action==='join';
+      const files=chatPost&&pendingFiles.get(key);
+      if(files?.length){
+        payload.attachments=[];
+        for(const f of files)payload.attachments.push({name:f.name,data:bytesTo64(await f.arrayBuffer())});
+        if(key!==binding())throw Error('Диалог изменился. Вернитесь в нужную заявку.');
+      }
+      const r=await api(payload);
+      if(chatPost){pendingFiles.delete(key);drafts.delete(key)}
       if(key===binding())update(r);
       return r;
     }finally{pending=false}
@@ -447,7 +459,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function summary(d){
     const left=div('dk-stack',el('b','',d.label));
-    if(d.partner)return div('dk-between dk-summary',left,line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),link('Встреча',terms,'calendar2-check')));
+    if(d.partner)return div('dk-between dk-summary',left,line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),link('Документы · '+d.files.length,documents,'folder2-open'),link('Встреча',terms,'calendar2-check')));
     return div('dk-between dk-summary',left,line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),
       link('Условия',terms,'calendar2-check')));
   }
@@ -485,7 +497,15 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       const own=e.role===role;
       if(e.note)records.push(div('dk-event',ic('shield-check'),'Демо · '+date(e.at)+' · '+e.note));
       if(e.type==='join'&&sales)records.push(div('dk-event',ic('person-check'),'Вы подключились к диалогу · '+date(e.at)));
-      if(e.text){
+      if(e.attachments?.length){
+        const group=div('dk-stack dk-file-message '+(own?'dk-own':''),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)));
+        for(const id of e.attachments){
+          const file=d.files.find(f=>f.id===id);
+          if(file)group.append(fileTile(file));
+        }
+        if(e.text)group.append(div('bubble '+(own?'user':'assistant'),el('span','',e.text)));
+        records.push(group);
+      }else if(e.text){
         records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)),el('span','',e.text)));
       }else if(e.type==='offer'){
         const block=div('dk-offer',sm((d.partner?'Предложение о встрече':'Условия сделки')+' · '+date(e.at)),offerSummary(e.offer));
@@ -504,9 +524,123 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     }
     node.replaceChildren(...records);
   }
+  function fileCard(f,open){
+    const ext=f.name.split('.').pop().toUpperCase();
+    const size=f.size<1024?f.size+' Б':f.size<1048576?Math.ceil(f.size/1024)+' КБ':(f.size/1048576).toFixed(1)+' МБ';
+    const badge=el('span','dk-format',ext);
+    badge.dataset.ext=ext;
+    const b=btn('',open,null,'dk-file-card');
+    b.title=f.name;
+    b.append(badge,div('dk-stack',el('b','',f.name),sm(size)),ic('chevron-right'));
+    return b;
+  }
+  function textPreview(m,f,read){
+    if(!/\.(txt|md|csv|tsv|json|xml)$/i.test(f.name))return;
+    const pre=el('pre','dk-pre','Загружаем текст…');m.append(pre);
+    read().then(bytes=>{
+      const text=new TextDecoder().decode(bytes);
+      pre.textContent=text.slice(0,120000);
+      if(text.length>120000)m.append(sm('Показано начало текста. В файле сохранён весь текст.'));
+    }).catch(e=>{pre.textContent=e.message});
+  }
+  function attachments(d,t,submit,bar){
+    const key=binding(),node=div('dk-tray');
+    node.setAttribute('aria-live','polite');
+    const picker=el('input','dk-picker');
+    picker.type='file';picker.multiple=true;picker.accept=accept;picker.hidden=true;
+    const pick=btn('Прикрепить',()=>picker.click(),'paperclip');
+    pick.title=fileHelp;
+    bar.prepend(pick,picker);
+    bar.append(sm('Можно перетащить в чат · до 6 МБ'));
+    const list=()=>pendingFiles.get(key)||[];
+    function refresh(){
+      const files=list();
+      submit.disabled=!files.length&&!t.value.trim();
+      if(t.name==='text')t.required=!files.length;
+    }
+    function paint(){
+      const files=list();
+      node.replaceChildren();node.hidden=!files.length;
+      for(const f of files){
+        const card=fileCard(f,()=>{
+          const m=dialog('Вложение');
+          m.append(el('p','dk-name',f.name),sm('Файл будет доступен собеседнику после отправки.'));
+          textPreview(m,f,()=>f.arrayBuffer());
+          const a=el('a','dk-link','Скачать копию');a.download=f.name;a.href=URL.createObjectURL(f);
+          m.addEventListener('close',()=>URL.revokeObjectURL(a.href),{once:true});m.append(a);
+        });
+        const remove=btn('',()=>{
+          if(pending||key!==binding())return;
+          const rest=list().filter(v=>v!==f);
+          if(rest.length)pendingFiles.set(key,rest);else pendingFiles.delete(key);
+          paint();t.focus({preventScroll:true});
+        },'','dk-remove');
+        remove.textContent='×';
+        remove.title='Убрать '+f.name;remove.setAttribute('aria-label',remove.title);
+        node.append(div('dk-staged',card,remove));
+      }
+      refresh();
+    }
+    function add(incoming){
+      if(!picker.isConnected||key!==binding()||pending)return toast('Дождитесь обновления чата и добавьте файл ещё раз.',true);
+      const files=[...list()],errors=[];
+      let total=files.reduce((s,f)=>s+f.size,0);
+      const saved=d.files.reduce((s,f)=>s+f.size,0);
+      for(const f of incoming){
+        if(files.length>=10){errors.push('До 10 файлов на сообщение.');break}
+        if(!f.size){errors.push('Пустой файл или папка. Выберите документ.');continue}
+        if(!accept.split(',').some(ext=>f.name.toLowerCase().endsWith(ext))){errors.push('Формат не поддерживается. '+fileHelp);continue}
+        if(f.name.length>125||/[\\/\n\r:*?"<>|]/.test(f.name)){errors.push('Измените имя файла, максимум 125 символов.');continue}
+        if(total+f.size>6291456){errors.push('Файл не добавлен. На сообщение доступно 6 МБ.');continue}
+        if(files.length+d.files.length>=35||saved+total+f.size>33554432){errors.push('Лимит заявки — 35 документов и 32 МБ.');continue}
+        files.push(f);total+=f.size;
+      }
+      if(files.length)pendingFiles.set(key,files);
+      paint();t.focus();
+      if(errors.length)toast(errors[0],true);
+    }
+    picker.onchange=()=>{add([...picker.files]);picker.value=''};
+    picker.addEventListener('desk-files',e=>add(e.detail));
+    t.addEventListener('paste',e=>{
+      const clip=e.clipboardData;
+      if(!clip)return;
+      const text=clip.getData('text/plain');
+      if(clip.files.length&&!text){e.preventDefault();add([...clip.files]);return}
+      if(!text)return;
+      if(text.length>=1500||text.split(/\r\n?|\n/,12).length>=12||text.length+t.value.length-(t.selectionEnd-t.selectionStart)>t.maxLength){
+        e.preventDefault();
+        const used=new Set([...d.files,...list()].map(f=>f.name));
+        let i=1,name='Вставленный текст.txt';
+        while(used.has(name))name='Вставленный текст ('+(++i)+').txt';
+        add([new File([text],name,{type:'text/plain;charset=utf-8'})]);
+      }
+    });
+    paint();
+    return {node,refresh,hasFiles:()=>list().length>0};
+  }
+  // Resolve the current composer on every drop, including after a chat refresh.
+  const dropZone=()=>document.querySelector(sales?'.dk-channel':'#chat-page:not([hidden]) .conversation');
+  const endDrag=()=>document.querySelector('.dk-drop')?.classList.remove('dk-drop');
+  document.addEventListener('dragover',e=>{
+    if(!e.dataTransfer?.types.includes('Files'))return;
+    const zone=dropZone();
+    if(!zone?.querySelector('.dk-picker')||modal?.open)return;
+    e.preventDefault();e.dataTransfer.dropEffect='copy';zone.classList.add('dk-drop');
+  });
+  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)endDrag()});
+  window.addEventListener('blur',endDrag);
+  document.addEventListener('dragend',endDrag);
+  document.addEventListener('drop',e=>{
+    endDrag();
+    const picker=dropZone()?.querySelector('.dk-picker');
+    if(!picker||!e.dataTransfer?.types.includes('Files'))return;
+    e.preventDefault();
+    if(modal?.open)return toast('Закройте окно и перетащите документ в чат.',true);
+    picker.dispatchEvent(new CustomEvent('desk-files',{detail:[...e.dataTransfer.files]}));
+  });
   function composer(host,d){
     const key=binding(), manager=role==='manager';
-    const bar=d.partner?line():line(btn('Прикрепить',pickFile,'paperclip'));
+    const bar=line();
     if(manager&&['chat','offer'].includes(d.stage))bar.append(action(d.stage==='chat'?(d.partner?'Предложить встречу':'Назначить сделку'):'Изменить условия',prepareOffer,'calendar-plus'));
     if(!d.partner&&manager&&['agreed','signing'].includes(d.stage))bar.append(action(d.stage==='agreed'?'Составить договор':'Новая версия договора',prepareContract,'file-earmark-text'));
     if(role==='client'&&d.stage==='offer')bar.append(action('Посмотреть условия',terms,'calendar-check'));
@@ -516,13 +650,14 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     t.setAttribute('aria-label',t.placeholder);
     t.value=drafts.get(key)||'';
     const submit=el('button','primary');submit.type='submit';submit.append(ic('send-fill'));submit.setAttribute('aria-label','Отправить сообщение');
-    t.oninput=()=>{drafts.set(key,t.value);submit.disabled=!t.value.trim()};t.oninput();
+    const tray=attachments(d,t,submit,bar);
+    t.oninput=()=>{drafts.set(key,t.value);tray.refresh()};t.oninput();
     t.onkeydown=e=>{
       if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();form.requestSubmit()}
     };
     form.append(t,submit);
     form.onsubmit=async ev=>{
-      ev.preventDefault();if(!t.value.trim()||pending||key!==binding())return;
+      ev.preventDefault();if((!t.value.trim()&&!tray.hasFiles())||pending||key!==binding())return;
       submit.disabled=true;t.readOnly=true;
       try{
         await send('message',{text:t.value});
@@ -534,7 +669,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       finally{t.readOnly=false}
     };
     if(bar.childElementCount)host.append(bar);
-    host.append(form);
+    host.append(tray.node,form);
   }
   function prepareOffer(){
     const d=deal(),m=dialog(d.partner?'Предложить встречу':'Назначить сделку'),ctx=base();
@@ -573,6 +708,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     ],fields=>send('contract',fields,ctx));
   }
   function fileTile(f){
+    if(f.inline)return fileCard(f,()=>fileView(f));
     const b=btn('',()=>fileView(f),null,'dk-doc');
     const detail=(f.archived?'В архиве · ':'')+'Версия '+f.version+' · '+(f.signatures[0]?.method==='demo'?'Демо · ':'')+f.signatures.length+' из 2 подписей';
     b.append(div('dk-ficon',ic('file-earmark-text')),div('dk-stack',el('b','',titles[f.kind]+' · '+f.name),sm(detail)),ic('chevron-right'));
@@ -584,7 +720,11 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     const list=div('dk-list');
     for(const f of [...d.files].reverse())list.append(fileTile(f));
     m.append(list);
-    if(live()&&role!=='director')m.append(line(btn('Прикрепить файл',pickFile,'paperclip')));
+    if(live()&&role!=='director'){
+      const actions=line(btn('Прикрепить в чат',()=>{m.close();document.querySelector('.dk-picker')?.click()},'paperclip'));
+      if(!d.partner)actions.append(link('Документ на подпись',pickFile,'file-earmark-text'));
+      m.append(actions);
+    }
   }
   const bytesTo64=bytes=>{
     const a=new Uint8Array(bytes);let raw='';
@@ -613,13 +753,13 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       select.add(new Option(titles[k],k));
     }
     select.value=kind;type.append(select);
-    const file=el('input');file.type='file';file.name='attachment';file.accept='.txt,.docx,.xlsx,.pdf,.csv,.md,.jpg,.jpeg,.png';file.required=true;
+    const file=el('input');file.type='file';file.name='attachment';file.accept=accept;file.required=true;
     const hint=sm('');
     select.onchange=()=>{
       const old=d.files.find(f=>f.kind===select.value&&!f.archived);
       hint.textContent=old&&select.value!=='file'?'Будет создана версия '+(old.version+1)+'. Подписи старой версии не переносятся.':'Файл станет доступен второй стороне.';
     };select.onchange();
-    form(m,'Отправить в чат',[type,file,sm('PDF, DOCX, XLSX, TXT, CSV, MD, JPG или PNG · до 6 МБ'),hint],async fields=>{
+    form(m,'Отправить в чат',[type,file,sm('PDF, Office, OpenDocument, текст или изображение · до 6 МБ'),hint],async fields=>{
       const f=fields.attachment;if(f.size>6291456)throw Error('Файл больше 6 МБ.');
       await send('upload',{data:bytesTo64(await f.arrayBuffer()),name:f.name,kind:fields.kind},ctx);
     });
@@ -657,10 +797,8 @@ async function demoProof(f,ctx){
     const side=role==='client'?'client':'manager';
     m.append(el('p','dk-name',f.name),sm('Версия '+f.version+' · '+date(f.at)+' мск · '+Math.ceil(f.size/1024)+' КБ'),
       line(download(f)),sm('SHA-256 · '+f.sha));
-    if(/\.(txt|md|csv)$/i.test(f.name)&&f.size<131072){
-      const pre=el('pre','dk-pre','Загружаем документ…');m.append(pre);
-      fetchFile(f,ctx).then(bytes=>{pre.textContent=new TextDecoder().decode(bytes)}).catch(e=>{pre.textContent=e.message});
-    }
+    textPreview(m,f,()=>fetchFile(f,ctx));
+    if(d.partner||f.inline)return;
     const checks=div('dk-list');
     for(const party of ['client','manager']){
       const sig=f.signatures.find(x=>x.by===party);
@@ -714,7 +852,8 @@ async function demoProof(f,ctx){
     const list=by('sales-list');list.replaceChildren();
     for(const r of items){
       const b=btn('',()=>openSales({action:'read',id:r.id,doc:r.doc}),null,'dk-list-item');
-      b.append(el('strong','',r.name),sm((r.doc?'На подпись · ':r.stage==='waiting'?'Новая · ':'')+r.id));
+      const currentStage=r.id===d.id?d.stage:r.stage;
+      b.append(el('strong','',r.name),sm((r.doc?'На подпись · ':currentStage==='waiting'?'Новая · ':'')+r.id));
       if(r.id===d.id&&r.doc===target().doc)b.setAttribute('aria-current','true');
       list.append(b);
     }
@@ -737,19 +876,27 @@ async function demoProof(f,ctx){
       messages.append(div('dk-note',ic('lock'),'Вам доступно только согласованное ТЗ. Отправьте первое сообщение, чтобы подключиться. Клиент увидит ваше имя, а ИИ отключится в этом заказе.'));
       const form=el('form','dk-fields'),ctx=base();
       const submit=el('button','primary','Принять и ответить');submit.type='submit';submit.append(ic('send'));
+      const message=input('Первое сообщение','text',1800,d.partner?'':'Здравствуйте! Ознакомился с вашим ТЗ. Давайте уточним сроки и обсудим следующий шаг.','area');
+      const buttons=line(),tray=attachments(d,message.lastChild,submit,buttons);
+      message.lastChild.oninput=tray.refresh;
       form.append(input('Ваше имя для клиента','manager',70,d.partner?'':'Менеджер по продажам'),
-        input('Первое сообщение','text',1800,d.partner?'':'Здравствуйте! Ознакомился с вашим ТЗ. Давайте уточним сроки и обсудим следующий шаг.','area'),
+        message,buttons,tray.node,
         line(submit,link('Отклонить заявку',()=>confirmAction('Отклонить заявку?','Клиент сможет выбрать другую компанию.','Отклонить',()=>send('decline',{},ctx)))));
-      form.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;
-        try{await send('join',Object.fromEntries(new FormData(form)),ctx)}catch(e){toast(e.message,true)}finally{submit.disabled=false}};
+      form.onsubmit=async ev=>{
+        ev.preventDefault();if(pending)return;
+        const fields=Object.fromEntries(new FormData(form));
+        submit.disabled=true;message.lastChild.readOnly=true;
+        try{await send('join',fields,ctx)}catch(e){toast(e.message,true)}
+        finally{message.lastChild.readOnly=false;tray.refresh()}
+      };
       bar.append(form);return;
     }
-    if(!d.partner)h.append(line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),link('Условия',terms,'calendar2-check')));
+    h.append(line(...(d.partner?[]:[wallet(d)]),btn('Документы · '+d.files.length,documents,'folder2-open'),link(d.partner?'Встреча':'Условия',terms,'calendar2-check')));
     drawEvents(messages,d);composer(bar,d);
     requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight);
   }
   function restricted(text){
-    desk=null;items=[];modal?.close();drafts.clear();
+    desk=null;items=[];modal?.close();drafts.clear();pendingFiles.clear();
     by('sales-access').hidden=true;
     by('sales-room').hidden=true;
     for(const id of ['sales-messages','sales-title','sales-bar','sales-list','sales-brief'])by(id).replaceChildren();
