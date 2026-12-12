@@ -32,6 +32,9 @@ const assets = new Map([
   ...Object.values(brands).map(({logo}) => ['/logos/'+logo,
     ['public/logos/'+logo, ({svg:'image/svg+xml',ico:'image/x-icon',png:'image/png'})[logo.split('.').at(-1)]]]),
   ['/admin.js', ['public/admin.js', 'text/javascript; charset=utf-8']],
+  ['/admin-mail.js', ['public/admin-mail.js', 'text/javascript; charset=utf-8']],
+  ['/qr.png', ['public/qr.png', 'image/png']],
+  ['/qr.svg', ['public/qr.svg', 'image/svg+xml']],
   ['/documents.js', ['public/documents.js', 'text/javascript; charset=utf-8']],
   ...['pdf','pdf.worker'].map(name => ['/' + name + '.min.mjs',
     ['node_modules/pdfjs-dist/build/' + name + '.min.mjs', 'text/javascript']]),
@@ -66,7 +69,7 @@ async function readBody(req, max = 16000) {
 }
 
 export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(root, '.local', 'navigator.sqlite'),
-  cloudFetch = fetch, smtp = smtpFrom(env)} = {}) {
+  cloudFetch = fetch, smtp = smtpFrom(env), mailboxTransport} = {}) {
   if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), {recursive: true});
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; ' +
@@ -81,7 +84,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   cleaner.unref();
   const persist = db.prepare('UPDATE sessions SET revision = ?, state = ?, touched = ? WHERE id = ? AND revision = ?');
   const outbox = createOutbox(db, smtp);
-  const admin = createAdmin(db, env, cloudFetch);
+  const admin = createAdmin(db, env, cloudFetch, mailboxTransport);
   const provider=createGateway(cloudFetch);
   const active = new Set();
   let flushing = false;

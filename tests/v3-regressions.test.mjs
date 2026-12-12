@@ -322,8 +322,8 @@ test('Главная запрашивает каждый статический 
   ].sort());
 });
 
-test('Админка запрашивает статические ассеты с версией 9',()=>{
+test('Админка запрашивает статические ассеты с версией 10',()=>{
   const markup=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');
-  assert.ok(markup.includes('"/admin.js?v=9"'),'/admin.js');
-  assert.doesNotMatch(markup,/\?v=(?!9")\d+/);
+  for(const name of ['admin','admin-mail']) assert.ok(markup.includes('"/'+name+'.js?v=10"'),name);
+  assert.doesNotMatch(markup,/\?v=(?!10")\d+/);
 });

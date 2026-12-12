@@ -21,6 +21,7 @@ async function loadAdminState() {
   const r = await fetch('/api/admin/state');
   if (r.status === 401) {
     state.data = null;
+    siteMail.reset();
     $('#leads-msg').hidden = true;
     $('#leads-list').replaceChildren();
     $('#companies-list').replaceChildren();
@@ -65,6 +66,7 @@ async function loadAdminState() {
 
   renderLeads(data.leads);
   renderCompanies(data.companies);
+  if (!$('#pane-mail').hidden) siteMail.open();
 }
 
 function renderLeads(leads) {
@@ -197,10 +199,12 @@ $('#btn-logout').addEventListener('click', async () => {
 $('#btn-refresh').addEventListener('click', loadAdminState);
 
 // Tabs
-document.querySelectorAll('.tab-btn').forEach(btn => {
+document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
     document.querySelectorAll('.tab-pane').forEach(p => p.hidden = p.id !== 'pane-' + btn.dataset.tab);
+    if (btn.dataset.tab === 'mail') siteMail.open();
+    else $('#mail-password').value = '';
   });
 });
 

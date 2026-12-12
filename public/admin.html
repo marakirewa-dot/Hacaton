@@ -204,6 +204,22 @@
       color: #93c5fd;
       max-height: 280px;
     }
+    #pane-mail { overflow-wrap: anywhere; }
+    #pane-mail summary { cursor: pointer; color: #5eead4; font-size: 14px; padding: 10px 0; }
+    #pane-mail :disabled { opacity: .58; cursor: wait; }
+    #mail-workspace { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr); align-items: start; gap: 16px; }
+    #mail-list { max-height: 60vh; overflow-y: auto; }
+    #mail-list button { width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; border: 0; background: transparent; padding: 12px 9px; border-top: 1px solid var(--border); }
+    #mail-list button:hover, #mail-list button[aria-current="true"] { background: var(--panel-soft); }
+    #mail-list strong, #mail-list small { display: block; font-size: 14px; line-height: 1.4; }
+    #mail-list small { font-size: 12px; color: var(--muted); margin: 4px 0; }
+    .mail-text { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin-bottom: 16px; max-height: 54vh; overflow-y: auto; }
+    .mail-preview { background: var(--bg); padding: 14px; border-radius: 10px; }
+    #mail-result h3 { font-size: 14px; color: var(--primary); }
+    @media (max-width: 800px) {
+      #mail-workspace { grid-template-columns: minmax(0,1fr); gap: 0; }
+      #mail-list { max-height: 32vh; }
+    }
     [hidden] { display: none !important; }
     @media (max-width: 820px) {
       .stats-row { grid-template-columns: repeat(2, 1fr); }
@@ -265,6 +281,7 @@
       <button class="tab-btn" data-tab="leads" type="button">2. Заявки клиентов (<span id="tab-leads-cnt">0</span>)</button>
       <button class="tab-btn" data-tab="site" type="button">3. Сайт и Telegram-уведомления</button>
       <button class="tab-btn" data-tab="companies" type="button">4. База компаний (<span id="tab-comp-cnt">24</span>)</button>
+      <button class="tab-btn" data-tab="mail" type="button">5. Почта</button>
     </nav>
 
     <!-- TAB 1: YANDEX AI STUDIO -->
@@ -319,10 +336,92 @@
       </div>
     </section>
 
+    <section class="tab-pane" id="pane-mail" hidden>
+      <div class="card">
+        <div class="item-head">
+          <h2 id="mail-address">Почта сайта</h2>
+          <div class="actions-row" id="mail-controls" hidden>
+            <button type="button" class="btn btn-outline btn-sm" id="mail-refresh">Обновить</button>
+            <button type="button" class="btn btn-primary" id="mail-compose">Написать</button>
+          </div>
+        </div>
+        <p id="mail-state" class="card-desc" role="status"></p>
+        <details id="mail-setup" hidden>
+          <summary>Подключение ящика</summary>
+          <p class="card-desc">Сначала создайте ящик у провайдера и настройте почту домена. Здесь нужен пароль самого ящика. Сайт проверит приём и отправку без тестового письма и сохранит пароль в зашифрованном виде.</p>
+          <form id="mail-connect" autocomplete="off">
+            <div class="grid-2">
+              <div class="field"><label for="mail-provider">Где создан ящик</label>
+                <select id="mail-provider"><option value="regru">REG.RU</option><option value="beget">Beget</option></select>
+              </div>
+              <div class="field"><label for="mail-password">Пароль ящика</label>
+                <input type="password" id="mail-password" autocomplete="off" maxlength="256" required>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Проверить и подключить</button>
+          </form>
+        </details>
+        <p class="alert" role="alert" id="mail-notice" hidden></p>
+      </div>
+      <div id="mail-workspace" hidden>
+        <div class="card">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" id="mail-inbox">Входящие</button>
+            <button type="button" class="tab-btn" id="mail-sent">Отправленные</button>
+          </div>
+          <p class="card-desc" id="mail-count"></p>
+          <div id="mail-list"></div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-outline btn-sm" id="mail-newer" hidden>Новее</button>
+            <button type="button" class="btn btn-outline btn-sm" id="mail-older" hidden>Старее</button>
+          </div>
+        </div>
+        <div id="mail-detail">
+          <div class="card" id="mail-empty">
+            <h2>Выберите письмо или напишите новое</h2>
+            <p class="card-desc">Разобрать письмо с DeepSeek можно после открытия. Письма отправляются только по вашей команде.</p>
+          </div>
+          <article class="card" id="mail-letter" hidden>
+            <h2 id="mail-subject"></h2>
+            <p class="card-desc" id="mail-meta"></p>
+            <div id="mail-body" class="mail-text"></div>
+            <p class="card-desc" id="mail-note"></p>
+            <div class="actions-row">
+              <button type="button" class="btn btn-outline" id="mail-reply">Ответить</button>
+            </div>
+            <details id="mail-review">
+              <summary>Разобрать с DeepSeek</summary>
+              <p class="card-desc">В Yandex AI Studio уйдёт показанный ниже текст без вложений. Проверьте, остались ли в нём личные или конфиденциальные сведения. Запрос платный.</p>
+              <div class="mail-text mail-preview" id="mail-preview"></div>
+              <button type="button" class="btn btn-primary" id="mail-assist">Передать текст в DeepSeek</button>
+              <div id="mail-result" hidden>
+                <h3>Суть письма</h3>
+                <div class="mail-text" id="mail-summary"></div>
+                <h3>Вариант ответа</h3>
+                <div class="mail-text" id="mail-draft"></div>
+                <button type="button" class="btn btn-outline" id="mail-use">Перенести в черновик</button>
+              </div>
+            </details>
+          </article>
+          <form class="card" id="mail-form" hidden>
+            <h2>Новое письмо</h2>
+            <div class="field"><label for="mail-to">Кому</label><input id="mail-to" type="email" maxlength="254" required></div>
+            <div class="field"><label for="mail-title">Тема</label><input id="mail-title" type="text" maxlength="250" required></div>
+            <div class="field"><label for="mail-text">Текст</label><textarea rows="8" id="mail-text" maxlength="12000" required></textarea></div>
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary">Отправить</button>
+              <button type="button" id="mail-cancel" class="btn btn-outline">Закрыть</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 3: SITE & TELEGRAM -->
     <section class="tab-pane" id="pane-site" hidden>
       <form id="site-form" class="card">
         <h2>Оформление сайта и уведомления в Telegram</h2>
+        <p class="card-desc">QR-код сайта <a class="btn btn-outline btn-sm" href="/qr.png" download="rtyujbvb.ru.png">Скачать PNG</a> <a class="btn btn-outline btn-sm" href="/qr.svg" download="rtyujbvb.ru.svg">SVG для печати</a></p>
         <p class="card-desc">Бот сообщает только номер новой заявки. Контакты и бриф доступны здесь. Чтобы отключить уведомления, очистите Chat ID.</p>
         <div class="grid-2">
           <div class="field">
@@ -434,6 +533,7 @@
     </section>
   </div>
 
-  <script src="/admin.js?v=9"></script>
+  <script src="/admin-mail.js?v=10"></script>
+  <script src="/admin.js?v=10"></script>
 </body>
 </html>
