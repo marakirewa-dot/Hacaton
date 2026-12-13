@@ -232,7 +232,8 @@ function refresh(){
     5:'Напишите или скажите, что нужно сделать. Я помогу найти исполнителя.'
   };
   lead.textContent=state?.localRehearsal&&landing
-    ? 'Локальное демо без писем и оплаты. Выберите «Теряем заявки» и следуйте золотой рамке.'
+    ? state.cloudReady ? 'Yandex AI Studio · Сообщения обрабатываются в облаке. Письма и оплата отключены.'
+    : 'Локальное демо без писем и оплаты. Выберите «Теряем заявки» и следуйте золотой рамке.'
     : (lang==='ru'&&prompts[mode])||introductions[lang];
   root.classList.toggle('flow-plain',landing&&defaultLead);
   root.classList.toggle('flow-custom',Boolean(active&&head&&custom));

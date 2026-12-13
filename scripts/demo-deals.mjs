@@ -5,7 +5,9 @@ import {execFile} from 'node:child_process';
 import {createApp} from '../server.mjs';
 
 const automatic=process.argv.includes('--manager');
-const env={AI_OFFLINE:'1',DEAL_DEMO:'1',DEAL_AI_MANAGER:automatic?'1':'0',ADMIN_PASSWORD:randomBytes(16).toString('hex'),
+const ai=automatic&&process.argv.includes('--auto-ai')&&!process.argv.includes('--offline')
+  ? (await import('./demo-ai.mjs')).demoAI() : {AI_OFFLINE:'1'};
+const env={...ai,DEAL_DEMO:'1',DEAL_AI_MANAGER:automatic?'1':'0',ADMIN_PASSWORD:randomBytes(16).toString('hex'),
   MAILBOX_ADDRESS:'info@rtyujbvb.ru',MAILBOX_KEY:randomBytes(32).toString('hex')};
 const mailboxTransport=Object.assign(()=>({
     async verify(){},
@@ -33,8 +35,11 @@ try{
   console.log('Локальное демо. Все данные исчезнут при остановке. Письма и платежи имитируются.');
   console.log('Заказчик',origin);
   if(automatic){
-    console.log('Менеджер работает по локальному каталогу. Подписи учебные. Для остановки нажмите Ctrl+C.');
-    console.log('Выберите «Теряем заявки» и следуйте золотой рамке до учебного договора.');
+    if(ai.AI_OFFLINE==='0')console.log('Yandex AI Studio настроена. Сообщения и ТЗ обрабатываются в облаке. Остановка Ctrl+C.');
+    else {
+      console.log('Менеджер работает по локальному каталогу. Подписи учебные. Для остановки нажмите Ctrl+C.');
+      console.log('Выберите «Теряем заявки» и следуйте золотой рамке до учебного договора.');
+    }
     if(process.argv.includes('--open')){
       const url=origin+'/?via=test#chat';
       const opener={win32:'explorer.exe',darwin:'open',linux:'xdg-open'}[process.platform];

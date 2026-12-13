@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {chromium} from 'playwright-core';
 
-const server = spawn(process.execPath,['scripts/start-demo.mjs','--no-open'],{
+const server = spawn(process.execPath,['scripts/start-demo.mjs','--no-open','--offline'],{
   stdio:['ignore','pipe','inherit'],windowsHide:true
 });
 let browser;

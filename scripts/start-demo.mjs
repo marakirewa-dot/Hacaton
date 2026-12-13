@@ -33,5 +33,6 @@ if (!installed()) {
   }
 }
 process.argv.push('--manager');
+if (!process.argv.includes('--offline')) process.argv.push('--auto-ai');
 if (!process.argv.includes('--no-open')) process.argv.push('--open');
 await import('./demo-deals.mjs');

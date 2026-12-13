@@ -217,7 +217,8 @@ window.DealDesk=(()=>{
       by('handoff').append(box);return;
     }
     const note=managed&&state.localRehearsal
-      ? 'Локальная репетиция. Менеджер работает по каталогу на этом компьютере. Письма и данные за пределы компьютера не отправляются.'
+      ? state.cloudReady ? 'Демо с Yandex AI Studio. ТЗ и сообщения обрабатываются в облаке. Письма не отправляются.'
+      : 'Локальная репетиция. Менеджер работает по каталогу на этом компьютере. Письма и данные за пределы компьютера не отправляются.'
       : managed
       ? 'Демо по профилю «'+match.name+'». ТЗ получит команда «Связки» на sales@rtyujbvb.ru. ИИ-менеджер уточнит задачу, предложит встречу и подготовит учебный договор. Компания не получит письмо.'
       : match.test
@@ -235,7 +236,7 @@ window.DealDesk=(()=>{
     else if(state.account.guest)f.append(sm('Гостевой чат доступен в этом браузере до 7 дней. Чтобы вернуться с другого устройства, сохраните его в аккаунте.'));
     const check=el('input');check.type='checkbox';check.required=true;
     reviewTask(f,pilot?[]:state.specification?.questions||[],check);
-    const consent=el('label','dk-consent');consent.append(check,state.localRehearsal?'Подтверждаю ТЗ для локальной репетиции.':direct?'Разрешаю отправить это ТЗ и имя менеджеру «'+match.name+'».':managed?'Разрешаю передать ТЗ и имя команде «Связки», а текст ТЗ и сообщения менеджеру обработать в Yandex AI Studio.':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
+    const consent=el('label','dk-consent');consent.append(check,state.localRehearsal?(state.cloudReady?'Подтверждаю обработку ТЗ и сообщений в Yandex AI Studio.':'Подтверждаю ТЗ для локальной репетиции.'):direct?'Разрешаю отправить это ТЗ и имя менеджеру «'+match.name+'».':managed?'Разрешаю передать ТЗ и имя команде «Связки», а текст ТЗ и сообщения менеджеру обработать в Yandex AI Studio.':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
     const submit=el('button','primary',direct?'Отправить в «'+match.name+'»':'Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
     if(state.localRehearsal)f.classList.add('demo-consent');
     f.append(consent,submit);box.append(f);by('handoff').append(box);
@@ -369,7 +370,7 @@ window.DealDesk=(()=>{
     by('dk-private')?.remove();
     const old=by('dk-pinned');if(old)old.remove();
     if(!active){
-      if(state.localRehearsal)guideRehearsal();
+      if(state.localRehearsal&&!state.cloudReady)guideRehearsal();
       if(!selected)by('composer').hidden=false;
       if(d?.closed)status.append(div('dk-note',ic('info-circle'),d.label+'. Выберите другую компанию или уточните задачу.'));
       return;
