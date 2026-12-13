@@ -7,6 +7,7 @@ function starterLabel(id,lang){
 // replace a decision, confirmation or a set of choices from the assistant.
 function quickReplies(session){
   const {choices,messages,stage,topicIds,specification}=session;
+  if(specification?.progress?.adaptive)return choices;
   const last=messages.at(-1);
   if(stage!=='intake'||session.language!=='ru'||last?.role!=='assistant'||
      choices.length!==1||choices[0].text!=='Пока не знаю')return choices;

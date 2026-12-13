@@ -1,8 +1,8 @@
 {
   "decision.css": {
     "before": "0927313ee027204019bd11dfccee432700c970e04332c13febd6f9199a4daae9",
-    "after": "3aa2aeab202d778f96e5a4bd54ccf3bd84524bdecffb33b9fc97495034d7b86d",
-    "path": "/decision.css?v=flow-79fa93cffb"
+    "after": "fd164f2e70027d5d2fa7cb2809a1aa0ff73beab9b4a3a6a26f0c4d46acc88771",
+    "path": "/decision.css?v=flow-6edf2533ae"
   },
   "deal.css": {
     "before": "9b05a5b902cdc810d943674925506f0ad419ad8445b8a2022af5b6333b080c6f",
@@ -35,9 +35,9 @@
     "path": "/ai-market.js?v=flow-9966018ba0"
   },
   "app.js": {
-    "before": "25f54bea38a609ad9c651877d6d16e3580bf3f0912b6c98302bcf6f092508a52",
-    "after": "3ffa1d0a4c012c77a9554fbed0c31cee0c2daf5417970da68286007540581842",
-    "path": "/app.js?v=flow-79fa93cffb"
+    "before": "80de683c4a564d82bd6464321b940b7c0ed116da58ac639e556cc1f438c9302c",
+    "after": "c5177da52edaa1cae34a39bce7d0d12ac9770051bf2c14d811e9a8de708aaa15",
+    "path": "/app.js?v=flow-6edf2533ae"
   },
   "deal.html": {
     "before": "56762562b6db00ffa8fc0eeaffefa3f7fd6e29cf6e074cf8780bc464a7779b8e",
@@ -55,8 +55,8 @@
     "path": "/ai-market"
   },
   "index.html": {
-    "before": "432de4b5acfd3941dd79cf9970c89af41ff0eb25099e8befd47e574b564867da",
-    "after": "05df91a17664382e11f679807d556362b8f6580abfebc974cb01553499807c55",
+    "before": "84db667374fd4a5c3118f73eb0359cfcf5e5facec937dd723228c601bd6ad8af",
+    "after": "cd9c0a336d73f575a47a76f3e433d7202b88245a638df91886482bc0a62992f3",
     "path": "/"
   }
 }

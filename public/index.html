@@ -14,11 +14,11 @@
   <script src="/dictation.js?v=11" defer></script>
   <!-- KV DEALS -->
   <link rel="stylesheet" href="/deals.css?v=conversation2">
-  <link rel="stylesheet" href="/decision.css?v=flow-79fa93cffb">
+  <link rel="stylesheet" href="/decision.css?v=flow-6edf2533ae">
   <link rel="stylesheet" href="/mediator.css?v=med1">
   <script src="/mediator.js?v=med1" defer></script>
   <script src="/deals.js?v=med1" defer></script>
-  <script src="/app.js?v=flow-79fa93cffb" defer></script>
+  <script src="/app.js?v=flow-6edf2533ae" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
@@ -29,7 +29,7 @@
     </a>
     <nav id="main-nav" aria-label="Основная навигация">
       <a id="nav-chat" href="#chat" aria-current="page" data-chat-copy="navSearch">Подбор решения</a>
-      <a id="nav-catalog" href="#catalog" data-chat-copy="navDirectory">Каталог участников</a>
+      <a id="nav-catalog" href="#catalog" data-chat-copy="navDirectory">Каталог компаний</a>
       <a href="/deal" data-chat-copy="navDeal">Схема сделки</a>
       <a id="nav-sign" hidden href="/sign" lang="ru" aria-label="Электронная подпись" title="Электронная подпись"><span>Электронная подпись</span><span>УКЭП</span></a>
     </nav>
@@ -42,7 +42,7 @@
   <main class="shell" id="content">
     <section class="hero" aria-labelledby="page-title">
       <h1 id="page-title">Бизнес-ассистент</h1>
-      <p id="hero-text">От задачи до результата в одном чате. Бизнес-ассистент составит ТЗ и подберёт исполнителя из каталога АЦРКК.</p>
+      <p id="hero-text">Опишите задачу. Ассистент составит ТЗ и подберёт компании Краснодарского края.</p>
     </section>
     <div id="chat-page" class="layout">
       <section class="route"><h2 class="sr-only"><i class="bi bi-signpost-split"></i> <span data-chat-copy="routeHeading">Ваш маршрут</span></h2>
@@ -106,13 +106,28 @@
       </aside>
     </div>
     <section id="catalog-page" class="panel directory" hidden aria-labelledby="directory-title">
-      <div class="directory-head"><div><h2 id="directory-title">Компании ассоциации</h2><p id="catalog-count"></p></div>
-        <label class="search"><i class="bi bi-search"></i><input id="catalog-search" type="search" placeholder="Компания или услуга" aria-label="Поиск по каталогу"></label>
+      <div class="directory-head"><div><h2 id="directory-title">Исполнители</h2><p id="catalog-count" role="status" aria-live="polite"></p></div>
+        <label class="search"><i class="bi bi-search"></i><input id="catalog-search" type="search" placeholder="Услуга, ИНН, город" maxlength="160" aria-label="Поиск по каталогу"></label>
       </div>
-      <p class="directory-market"><a class="text-link" href="/ai-market" target="_blank" rel="noopener">Каталог ИИ-услуг компаний и ИП ↗</a> <span>Отдельная подборка по краю и России. Связь напрямую с поставщиком.</span></p>
+      <div class="catalog-filters">
+        <label>Отрасль<select id="catalog-sector"><option value="">Все отрасли</option></select></label>
+        <label>Источник<select id="catalog-scope">
+          <option value="">Все компании</option><option value="association">Участники АЦРКК</option>
+          <option value="registry">Региональный реестр</option><option value="office">Региональные сети и офисы</option>
+        </select></label>
+        <button id="catalog-clear" class="secondary" type="button">Сбросить</button>
+      </div>
+      <details class="catalog-notes">
+        <summary>Как проверены компании</summary>
+        <p id="catalog-stamp"></p>
+        <p>Участники АЦРКК сохранены по списку ассоциации. В региональную подборку вошли средние предприятия из реестра МСП и другие компании с подтверждённым масштабом бизнеса. Отдельно отмечены крупные сети с офисами, магазинами или пунктами выдачи в крае.</p>
+        <p>ОКВЭД показывает основной вид деятельности. Услуги для сторонних клиентов, выезд и сроки нужно подтвердить у компании. Ориентировочное местоположение определено по муниципальному коду из отчётности.</p>
+        <p><a class="text-link" href="https://rmsp.nalog.ru/" target="_blank" rel="noopener noreferrer">Реестр МСП</a> · <a class="text-link" href="https://pb.nalog.ru/" target="_blank" rel="noopener noreferrer">Прозрачный бизнес</a> · <a class="text-link" href="https://tochno.st/datasets/rfsd" target="_blank" rel="noopener noreferrer">Отчётность РФСД</a></p>
+      </details>
       <div id="catalog-list" class="catalog-list"></div>
+      <div class="catalog-pagination"><button id="catalog-next" type="button" class="secondary" hidden>Показать ещё</button></div>
     </section>
-    <footer><span id="footer-title">Связка</span><a id="md-example" hidden href="/mediator" target="_blank" rel="noopener" lang="ru"><i class="bi bi-stars" aria-hidden="true"></i>ИИ-медиатор · демо</a><a href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener"><span id="catalog-source-label">Источник каталога</span> <i class="bi bi-arrow-up-right"></i></a></footer>
+    <footer><span id="footer-title">Связка</span><a id="md-example" hidden href="/mediator" target="_blank" rel="noopener" lang="ru"><i class="bi bi-stars" aria-hidden="true"></i>ИИ-медиатор · демо</a><a href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener"><span id="catalog-source-label">Участники АЦРКК</span> <i class="bi bi-arrow-up-right"></i></a></footer>
   </main>
   <dialog id="speech-consent" aria-labelledby="speech-title" aria-describedby="speech-note">
     <h2 id="speech-title">Распознавание речи</h2>
@@ -132,6 +147,7 @@
     <h2 id="method-title" data-chat-copy="matchMethod">Как считается совпадение</h2>
     <p data-chat-copy="methodPoints">Баллы показывают, какие сведения удалось подтвердить по каталогу. Подтверждённая услуга или функция продукта даёт 5 баллов. Смежный опыт даёт 2 из 5. Опыт в отрасли, нужная интеграция и похожий опубликованный проект дают по 2 балла.</p>
     <p data-chat-copy="methodOrder">При равных баллах выше компании, чей описанный опыт ближе к задаче. Отзывы учитываются по похожим работам. Общая оценка площадки приведена с источником.</p>
+    <p>Если баллов нет, подпись в карточке показывает основание подбора. Услуга на сайте описывает предложение компании. Смежную компетенцию и совпадение по ОКВЭД проверяйте на своей задаче.</p>
     <p data-chat-copy="methodLimit">Даже при максимуме баллов результат пилота неизвестен. Бюджет и срок обсудите с исполнителем.</p>
     <a class="text-link" href="https://ackk-landing.layero.app/#members" target="_blank" rel="noopener"><span data-chat-copy="associationDirectory">Витрина ассоциации</span> <i class="bi bi-arrow-up-right"></i></a>
   </dialog>

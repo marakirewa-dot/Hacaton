@@ -11,9 +11,12 @@ COPY ai-studio/manager/ ./ai-studio/manager/
 COPY ai-studio/mediator/ ./ai-studio/mediator/
 COPY public/ ./public/
 COPY data/contractors.json data/services-knowledge.json data/semantic-dictionary.json data/service-prices.json ./data/
+COPY data/regional.json data/regional-services.json ./data/
 
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 DB_PATH=/var/lib/navigator/navigator.sqlite
 USER node
+# Load the production dependency graph before publishing an incomplete image.
+RUN node --input-type=module -e "import './server.mjs'"
 VOLUME ["/var/lib/navigator"]
 EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

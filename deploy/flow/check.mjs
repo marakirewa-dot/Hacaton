@@ -123,6 +123,7 @@ try {
   await p.waitForSelector('.catalog-card');
   assert(await p.isVisible('#main-nav'));
   await p.fill('#catalog-search','спектр');
+  await p.waitForFunction(()=>document.querySelector('.catalog-card h3')?.textContent.toLowerCase().includes('спектр'));
   const first=(await p.locator('.catalog-card').first().innerText());
   for(const mode of modes){
     await set(p,mode);

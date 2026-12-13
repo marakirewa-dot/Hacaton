@@ -31,6 +31,8 @@
 
 ### ИИ и данные заказа
 
+В русском чате [интервью](../lib/analyst-contract.mjs) выбирает вопрос по текущей задаче. [Редактор ТЗ](../lib/brief-editor.mjs) и [проверка результата](../lib/brief-review.mjs) работают с подтверждёнными сведениями. [Примеры нестандартных задач и условия запуска](ANALYST.md).
+
 [Маршрутизатор](../lib/router.mjs) выбирает обработчик сообщения. [Бриф](../lib/briefing.mjs) и [ТЗ](../lib/handoff.mjs) учитывают подтверждённые обстоятельства и уточнения. [Модуль подбора](../lib/matching.mjs) использует [профили](../data/contractors.json), [услуги](../data/services-knowledge.json), [ценовые ориентиры](../data/service-prices.json) и [словарь](../SEMANTIC-DICTIONARY.md). Прямой выбор компании не добавляет ей новых компетенций.
 
 [Менеджер](../lib/manager-workflow.mjs) работает с утверждённым ТЗ, выбранной карточкой и общей частью переписки. [Медиатор](../lib/mediator-workflow.mjs) отдельно проверяет согласия, автора и версию протокола. Переписка с бизнес-ассистентом не передаётся менеджеру. Приватный ответ медиатора скрыт от второй стороны. При облачной обработке текст запроса и необходимый контекст поступают в Yandex AI Studio. Для репетиций используйте вымышленные данные.
@@ -92,6 +94,7 @@ node deploy/flow/check-replies.mjs .
 Для браузерных проверок после `npm ci` установите браузеры командой `npx playwright-core install chromium firefox webkit`.
 
 ```sh
+node tests/analyst-browser.mjs
 node tests/interview-browser.mjs
 node tests/brief-browser.mjs
 node tests/orders-browser.mjs

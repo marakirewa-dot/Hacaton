@@ -28,8 +28,8 @@ function renderHero() {
   source.textContent=!catalog && translations.catalogSource ? tr('catalogSource') : sourceDefault;
   source.lang=!catalog && translations.catalogSource ? chatLanguage() : 'ru';
   if (catalog) {
-    $('page-title').textContent='Каталог участников';
-    $('hero-text').textContent='Компетенции компаний Краснодарского края из открытых разделов членства АЦРКК.';
+    $('page-title').textContent='Каталог компаний';
+    $('hero-text').textContent='Найдите исполнителя в Краснодарском крае по задаче, названию, городу или ИНН.';
     for (const [id] of heroFields) $(id).removeAttribute('lang');
     return;
   }
@@ -172,7 +172,11 @@ function companyMark(company) {
   mark.setAttribute('aria-hidden','true');
   const initials = () => {
     mark.classList.add('monogram');
-    mark.textContent=({m5:'ВА',m9:'ПКИ',m13:'ЭТ'})[company.id] || company.name.slice(0,2).toUpperCase();
+    const display=company.region?company.name.replace(/^(?:(?:ООО|[ПЗОН]?АО|Г[УК]П|МУП|СПК|СЗ|ЧОО|СК|СИК|УК)\s+)+/iu,'')
+      .replace(/^[^\p{L}\d]+/u,''):company.name;
+    const words=display.split(/[^\p{L}\d]+/u).filter(Boolean);
+    const initials=company.region&&words.length>1?words[0][0]+words[1][0]:display.slice(0,2);
+    mark.textContent=({m5:'ВА',m9:'ПКИ',m13:'ЭТ'})[company.id] || initials.toUpperCase();
   };
   if (!company.logoUrl) initials();
   else {
@@ -267,7 +271,7 @@ async function turn(action, text = '',brief) {
   await run(async () => {
     const speech=Boolean(dictated && text===dictated);
     const language=$('language').value!=='auto' || action==='edit'?chatLanguage():speech?dictatedLang:'auto';
-    const updated = await request('/api/turn', {action,text,...(['assessment','company'].includes(action)?brief:{brief}),language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
+    const updated = await request('/api/turn', {action,text,...(['assessment','company','direction'].includes(action)?brief:{brief}),language,dialogue:'guided',channel:speech?'voice':'text',chatId:state.chatId,revision:state.revision,requestId:crypto.randomUUID()});
     const revised=action==='consult' && JSON.stringify(updated.brief)!==JSON.stringify(state.brief);
     dictated='';dictatedLang='';
     state = updated;
@@ -281,7 +285,7 @@ async function turn(action, text = '',brief) {
     render();
     if(selected)$('handoff').scrollIntoView({block:'start'});
     else if (state.stage==='results' && (state.preferredCompany||state.selectionPrompt)) $('choices-wrap').scrollIntoView({block:'nearest'});
-    else if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market || state.assessment)) $('results').scrollIntoView({block: 'start'});
+    else if (state.stage==='results' && (!['consult','pilot'].includes(action) || revised) && (state.matches.length || state.market || state.assessment || state.directionSearch)) $('results').scrollIntoView({block: 'start'});
     else if (action==='consult' || action==='pilot' || state.stage==='results') $('log').scrollIntoView({block:'nearest'});
     else if (action === 'refine') requestAnimationFrame(() => $('message').focus({preventScroll: true}));
   }, tr('working'), typing);
@@ -313,7 +317,11 @@ function renderMessages() {
   if(state.stage==='intake'&&state.canMatch&&state.specification?.progress?.ready&&chatLanguage()==='ru'){
     const preview=button('Открыть бриф и ТЗ','choice',readDraft);
     preview.setAttribute('aria-haspopup','dialog');
-    choices.append(preview);
+    if(state.specification.progress.adaptive){
+      choices.prepend(preview);
+      if(state.specification.progress.provisional)choices.append(button(state.specification.progress.concise?'Детализировать с ИИ':'Пересобрать ТЗ','choice',()=>turn('say','Пересобрать ТЗ')));
+      $('choices-wrap').hidden=false;
+    }else choices.append(preview);
   }
   if (state.stage === 'results' && !selected && !(state.deal && !state.deal.closed)) {
     $('choices-label').textContent = tr('more');
@@ -335,6 +343,15 @@ function renderMessages() {
       }
       if(state.matches.length && !state.market?.priority)choices.append(button(tr('pilot'), 'choice', () => turn('pilot')));
       choices.append(button(tr('askVendor'), 'choice', () => turn('consult',tr('askVendor'))));
+    }
+    if(chatLanguage()==='ru'&&state.directionSearch&&!state.matches.length&&!state.market){
+      choices.append(button('Уточнить услугу','choice',()=>{
+        const box=document.querySelector('#results .service-search');
+        if(!box)return;
+        box.open=true;
+        box.scrollIntoView({block:'start'});
+        box.querySelector('input')?.focus({preventScroll:true});
+      }));
     }
     if(chatLanguage()!=='ru') choices.append(button(tr('copy'), 'choice', copyBrief));
     $('choices-wrap').hidden=!choices.childElementCount;
@@ -360,7 +377,7 @@ function renderSidebar() {
   const progress=chatLanguage()==='ru'&&state.specification?.progress;
   $('brief-count').hidden=chatLanguage()==='ru'&&!progress;
   $('brief-empty').hidden = values.length > 0;
-  $('brief-count').textContent = progress?(progress.ready?'Готово':'Черновик'):values.length + ' / ' + Object.keys(state.labels).length;
+  $('brief-count').textContent = progress?(progress.concise?'Краткое ТЗ':progress.provisional?'Предварительно':progress.ready?'Готово':'Черновик'):values.length + ' / ' + Object.keys(state.labels).length;
   $('brief-next').hidden=!progress||progress.ready||!progress.next;
   $('brief-next').textContent=progress?.next?'Сейчас обсуждаем · '+progress.next.toLowerCase():'';
   $('brief-plan').hidden=!progress?.ready||!state.canMatch||!!state.deal&&!state.deal.closed;
@@ -381,6 +398,7 @@ function readDraft(){
   const review=$('handoff').querySelector('textarea[name=brief]');
   const scope=$('brief-scope');
   scope.replaceChildren();
+  if(doc.progress.provisional)scope.append(el('p','caution','Предварительный вариант по вашим словам. Проверьте условия и план приёмки. Можно вернуться в чат и дополнить задачу.'));
   // The text in the application takes precedence, including local edits that
   // the user has not submitted. Render all content as text, never as HTML.
   $('reader-edit').hidden=!!review;
@@ -395,7 +413,7 @@ function readDraft(){
     }
     scope.append(facts,el('h3','','Предлагаемый план работ и приёмки'));
     for(const block of doc.proposal){
-      const match=block.match(/^(Что сделать|Что передать|Как проверить)(?: — |\n)([\s\S]+)$/u);
+      const match=block.match(/^(Что сделать|Что передать|Как проверить|Что согласовать до запуска)(?: — |\n)([\s\S]+)$/u);
       if(match)scope.append(el('h4','',match[1]));
       scope.append(el('p','',match?match[2]:block));
     }
@@ -542,13 +560,15 @@ function briefAnalysis(plan){
   }
   return section;
 }
-function serviceOffer(item){
+function serviceOffer(item,regional=false){
   const section=el('section','service-offer');
   if(item.title){
-    section.append(el('h5','',item.kind+' · '+item.title),el('p','',item.fact));
+    const registry=item.serviceId?.startsWith('okved-');
+    section.append(el('h5','',registry?item.kind:item.kind+' · '+item.title));
+    section.append(el('p','',registry?item.title:item.fact));
   }
   if(item.step){
-    const next=el('p','service-next');next.append(el('b','','На вашем примере · '),item.step);
+    const next=el('p','service-next');next.append(el('b','',regional||item.serviceId?.startsWith('okved-')?'Спросите у компании · ':'На вашем примере · '),item.step);
     section.append(next);
   }
   const cost=el('div','service-price');
@@ -570,7 +590,7 @@ function serviceOffer(item){
     source.href=url.href;source.target='_blank';source.rel='noopener noreferrer';
     source.append(' ',icon('arrow-up-right'));cost.append(source);
   };
-  reference(item.source,item.indexed?'Страница компании · ':'Источник · ');
+  reference(item.source,item.indexed?'Страница компании · ':regional&&item.kind==='На сайте компании'?'Сайт компании · ':'Источник · ');
   if(item.rate?.work){
     rates(item.rate.work);
     cost.append(el('p','',item.rate.work.note));
@@ -578,6 +598,68 @@ function serviceOffer(item){
   }
   section.append(cost);
   return section;
+}
+let directionIndex;
+const searchWords=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/gu,' ').trim();
+function serviceSearch(expanded){
+  const {current,suggested}=state.directionSearch;
+  const box=el('details','service-search');
+  box.append(el('summary','',current?'Выбрано направление · '+current.title:'Уточнить услугу для подбора'));
+  if(current)box.append(button('Вернуться к автоматическому подбору','text-link',()=>turn('direction','',{directionId:'auto'})));
+  const body=el('div','service-filter');
+  const sector=el('select'),input=el('input');
+  sector.setAttribute('aria-label','Отрасль для подбора');
+  sector.append(new Option('Все отрасли',''));
+  input.type='search';
+  input.placeholder='Услуга или код ОКВЭД';
+  input.maxLength=120;
+  input.setAttribute('aria-label',input.placeholder);
+  const fields=el('div','service-fields'),list=el('div','service-options');
+  fields.append(input,sector);
+  const info=el('p','');
+  info.setAttribute('aria-live','polite');
+  body.append(el('p','','Выберите услугу, чтобы найти компанию. Текст ТЗ останется прежним.'),fields,info,list);
+  box.append(body);
+  const show=(limit=6)=>{
+    if(!directionIndex)return;
+    const words=searchWords(input.value).split(' ').filter(Boolean);
+    const filtering=words.length||sector.value;
+    const items=filtering?directionIndex.filter(d=>(!sector.value||sector.value===d.sector)&&
+      words.every(w=>d.text.includes(w)||w.length>5&&d.text.includes(w.slice(0,-2)))):
+      suggested.map(id=>directionIndex.find(x=>x.id===id)).filter(Boolean);
+    list.replaceChildren();
+    info.textContent=filtering?(items.length?'Найдено направлений · '+items.length:'Попробуйте другое слово или измените отрасль.'):
+      items.length?'Похожие услуги в каталоге':'Начните вводить название или выберите отрасль.';
+    for(const entry of items.slice(0,limit)){
+      const option=button(entry.title,'service-option',()=>turn('direction','',{directionId:entry.id}));
+      option.append(el('small','',entry.code?'По ОКВЭД '+entry.code:entry.sector));
+      list.append(option);
+    }
+    if(items.length>limit)list.append(button('Ещё направления','secondary',()=>show(limit+6)));
+  };
+  let loaded=false;
+  async function load(){
+    if(!box.open||loaded)return;
+    loaded=true;
+    info.textContent='Загружаю направления…';
+    try{
+      if(!directionIndex){
+        const {directions}=await request('/api/catalog?view=directions');
+        directionIndex=directions.map(d=>({...d,text:searchWords(d.title+' '+(d.code||''))}));
+      }
+      for(const name of [...new Set(directionIndex.map(d=>d.sector))].sort((a,b)=>a.localeCompare(b,'ru')))
+        sector.append(new Option(name,name));
+      show();
+    }catch{
+      loaded=false;
+      info.textContent='Не удалось загрузить список. ';
+      info.append(button('Повторить','text-link',load));
+    }
+  }
+  sector.onchange=input.oninput=()=>show();
+  box.addEventListener('toggle',load);
+  if(expanded){box.open=true;load();}
+  return box;
 }
 function renderResults() {
   if(state.demoSales && state.deal && !state.deal.closed){$('results').replaceChildren();$('handoff').replaceChildren();return;}
@@ -598,30 +680,39 @@ function renderResults() {
     caveat:'Внешние предложения из справочника. Проверьте доступность, интеграции и цену у каждого поставщика.'
   });
   const head = el('div', 'results-head');
-  const heading=language!=='ru'?tr('ready'):state.preferredCompany?'Выбранная компания':!matches.length&&!market?'Уточним задачу':tr('ready');
+  const custom=language==='ru'&&state.specification?.progress?.custom;
+  const heading=language!=='ru'?tr('ready'):state.preferredCompany?'Выбранная компания':!matches.length&&!market?
+    (state.directionSearch?'Выберите направление':custom?'ТЗ для самостоятельного поиска':'Уточним задачу'):tr('ready');
   head.append(el('h3', '', heading), button(tr('refine'), 'secondary', () => turn('refine')));
   results.append(head);
   if(state.analysis&&language==='ru'&&matches.length)results.append(briefAnalysis(state.analysis));
-  if(state.assessment&&language==='ru'){
+  if(custom&&state.analysis?.check&&!matches.length&&!state.directionSearch){
+    const acceptance=el('section','decision');
+    acceptance.append(el('h4','','Как проверить результат'),el('p','',state.analysis.check));
+    if(state.canMatch)acceptance.append(button('Открыть бриф и ТЗ','secondary',readDraft));
+    results.append(acceptance);
+  }
+  if(state.assessment&&language==='ru'&&!custom){
     results.append(decision.panel(state,values=>turn('assessment','',values),el,button));
-    if(matches.length&&market)results.append(el('p','compare-count','В каталоге АЦРКК — '+matches.length+'. Внешних вариантов для сравнения — '+market.cards.length+'. Заявку здесь можно оформить только для участника каталога.'));
+    if(matches.length&&market)results.append(el('p','compare-count','В каталоге — '+matches.length+'. Внешних вариантов для сравнения — '+market.cards.length+'. Заявку здесь можно оформить только для участника каталога.'));
   }
   if (market?.priority)results.append(marketResults(market));
-  if (market && matches.length) results.append(el('h4','member-heading',market.priority?'Участники АЦРКК · смежные услуги':'Участники АЦРКК'));
+  if (market && matches.length) results.append(el('h4','member-heading',market.priority?'Компании · смежные услуги':'Компании из каталога'));
   if (!matches.length && !market) {
     const empty = el('div', 'empty-results');
-    empty.append(el('p', '', language!=='ru'?tr('nomatch'):state.excludedCount?'Других подтверждённых совпадений пока нет. Напишите название компании в чате или уточните задачу.':'Пока нет подтверждённого совпадения. Сохраните бриф для запроса подрядчикам или уточните задачу.'));
+    if(language==='ru'&&state.directionSearch)empty.append(serviceSearch(true));
+    else empty.append(el('p', '', language!=='ru'?tr('nomatch'):state.excludedCount?'Других подтверждённых совпадений пока нет. Напишите название компании в чате или уточните задачу.':'Пока нет подтверждённого совпадения. Сохраните бриф для запроса подрядчикам или уточните задачу.'));
     if(state.canMatch&&language==='ru')empty.append(button('Скопировать ТЗ','secondary',copyBrief),' ');
     const browse = el('a', 'text-link', tr('browse')+' →'); browse.href = '#catalog';
     empty.append(browse); results.append(empty);
-    if (language === 'ru') results.append(marketDirectoryLink());
+    if (language === 'ru'&&!matches.some(m=>m.matchService)) results.append(marketDirectoryLink());
     return;
   }
   for (const [i, match] of matches.entries()) {
     const card = el('article', i === 0 && !market?.priority ? 'result first' : 'result');
     const top = el('div', 'result-head');
     const fit = el('div','fit fit-'+match.fitLevel);
-    fit.append(el('span','fit-label',language==='ru'?(match.matchMethod==='requested'?'Ваш выбор':'Баллы по каталогу'):match.fitLabel || tr('matchScore')));
+    fit.append(el('span','fit-label',Number.isFinite(match.score)?(language==='ru'?'Баллы по каталогу':tr('matchScore')):(match.fitLabel||tr('some'))));
     if (Number.isFinite(match.score)) {
       const score = el('strong', 'score', language==='ru'?match.earned+' из '+match.total:match.score+'%');
       score.setAttribute('aria-label', tr('matchScore') + ' ' + score.textContent);
@@ -635,8 +726,12 @@ function renderResults() {
     top.append(site,fit);
     const offer=language==='ru'&&match.solution;
     card.append(top);
-    if(!offer?.title||match.fitLevel==='partial')card.append(el('p','plain-summary',match.plainSummary || match.summary || match.task));
-    if(offer)card.append(serviceOffer(offer));
+    if(match.region)card.append(profileNote(match.region));
+    if(match.matchService&&offer?.title&&match.matchMethod==='competence'){
+      card.append(el('p','plain-summary',match.plainSummary.replace(offer.fact,'').trim()));
+    }else if(!offer?.title||match.fitLevel==='partial'&&!match.matchService)card.append(el('p','plain-summary',match.plainSummary || match.summary || match.task));
+    const regional=match.region&&match.region.origin!=='association';
+    if(offer)card.append(serviceOffer(offer,regional));
     const directions = match.whyList || match.criteria.filter(c=>c.id && (c.met || c.partial)).map(c=>c.label);
     if (directions.length&&!offer?.title) {
       const list=el('ul','match-directions');
@@ -651,22 +746,23 @@ function renderResults() {
       call.append(el(offer?'summary':'h5','',tr('callTitle')),list);
       card.append(call);
     }
-    if(language==='ru')decision.evidence(card,match,el);
+    if(language==='ru'&&(!regional||match.proofs?.length))decision.evidence(card,match,el);
     if(match.partnerVersion||state.elementDraft&&match.id==='m11')card.append(el('p','partner-ready','Менеджер компании отвечает в этом чате'));
-    if(match.matchMethod!=='requested')card.append(detailsFor(match));
-    if(state.preferredCompany&&state.demoSales&&!match.partnerVersion&&!(state.elementDraft&&match.id==='m11'))
+    if(match.matchMethod!=='requested'&&!match.matchService)card.append(detailsFor(match));
+    if((state.preferredCompany||regional)&&state.demoSales&&!match.partnerVersion&&!(state.elementDraft&&match.id==='m11'))
       card.append(el('p','dk-meta','Деморежим. Заявка поступит менеджеру «Связки». Компания не получит ваше ТЗ.'));
     const actions = el('div', 'actions');
     const receipt = state.receipts.find(r => r.company === match.id);
     const demoOnly=state.preferredCompany&&state.demoSales&&!match.partnerVersion&&!(state.elementDraft&&match.id==='m11');
-    const choose = button(demoOnly&&!state.aiManager?'Проверить ТЗ в деморежиме':state.demoSales?'Проверить и отправить ТЗ':receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
+    const choose = button(regional&&state.demoSales&&!match.partnerVersion?'Проверить ТЗ в деморежиме':demoOnly&&!state.aiManager?'Проверить ТЗ в деморежиме':state.demoSales?'Проверить и отправить ТЗ':receipt ? tr('status') : tr('choose'), i === 0 ? 'primary' : 'secondary', () => selectCompany(match.id));
     choose.append(icon('arrow-right'));
     actions.append(choose);
     if(!state.demoSales && language==='ru' && !receipt)actions.append(button('Попросить перезвонить','secondary',()=>selectCompany(match.id,true)));
     card.append(actions); results.append(card);
   }
   if (market && !market.priority)results.append(marketResults(market));
-  if (language === 'ru') results.append(marketDirectoryLink());
+  if(language==='ru'&&state.directionSearch)results.append(serviceSearch(false));
+  if (language === 'ru'&&!matches.some(m=>m.matchService)) results.append(marketDirectoryLink());
 }
 function contactField(label, name, type, placeholder, full = false) {
   const wrapper = el('label', full ? 'span-all' : '', label);
@@ -798,29 +894,81 @@ function render() {
   $('mode').classList.toggle('live', state.mode === 'yandex' || state.mode === 'script');
   updateLanguage(); renderMessages(); renderSidebar(); renderResults(); cabinet.refresh(); renderNotifications(state); lock(busy); DealDesk.client();
 }
-function renderDirectory() {
-  const searchKey=text=>text.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[\s.‐‑–—-]+/g,' ').trim();
-  const query = searchKey($('catalog-search').value);
-  const companies = directory.companies.filter(c => searchKey([c.name, c.task, c.group, ...c.industries, ...c.skills,
-    ...(c.services||[]).flatMap(s=>[s.title,s.fact,...(s.rate?.items||[]).map(r=>r.label)])]
-    .join(' ')).includes(query));
-  $('catalog-count').textContent = 'Найдено ' + companies.length + ' из ' + directory.info.memberCount;
-  $('catalog-list').replaceChildren(...companies.map(c => {
+let searchVersion=0,searchTimer;
+function companyLocation(row){
+  const words=[row.approximate?row.city+' (по ОКТМО)':row.city||'Краснодарский край'];
+  if(row.inn)words.push('ИНН '+row.inn);
+  return words.join(' · ');
+}
+function profileNote(row){
+  const details=el('details','company-origin');
+  details.append(el('summary','',companyLocation(row)));
+  if(row.approximate)details.append(el('p','','Населённый пункт указан ориентировочно по муниципальному коду. Уточните адрес и зону обслуживания.'));
+  if(row.code)details.append(el('p','','ОКВЭД '+row.code+' · '+row.activity));
+  details.append(el('p','',row.scale));
+  const links=el('div','evidence-links');
+  for(const [url,label] of [[row.registryUrl,'Проверить в ФНС'],[row.localSource,'Работа в регионе'],[row.scaleSource,'Масштаб компании']]){
+    if(url&&webUrl(url)?.protocol==='https:')links.append(link(label,url,'text-link'));
+  }
+  details.append(links);
+  return details;
+}
+async function loadDirectory(append=false){
+  clearTimeout(searchTimer);
+  const version=++searchVersion;
+  const offset=append?directory?.companies.length||0:0;
+  const params=new URLSearchParams({q:$('catalog-search').value,sector:$('catalog-sector').value,
+    scope:$('catalog-scope').value,limit:'30',offset:String(offset)});
+  $('catalog-next').disabled=true;
+  $('catalog-list').setAttribute('aria-busy','true');
+  try{
+    const page=await request('/api/catalog?'+params);
+    if(version!==searchVersion)return;
+    const select=$('catalog-sector');
+    if(select.options.length===1)for(const sector of page.sectors)select.add(new Option(sector,sector));
+    directory={...page,companies:append?[...directory.companies,...page.companies]:page.companies};
+    renderDirectory(page.companies,append);
+  }catch{
+    if(version!==searchVersion)return;
+    $('catalog-count').textContent='Не удалось загрузить каталог. Повторите поиск.';
+    if(!append){$('catalog-list').replaceChildren();$('catalog-next').hidden=true;}
+  }finally{
+    if(version===searchVersion){
+      $('catalog-list').removeAttribute('aria-busy');
+      $('catalog-next').disabled=false;
+    }
+  }
+}
+function renderDirectory(companies,append){
+  const {info,total}=directory;
+  const loaded=directory.companies.length;
+  $('catalog-count').textContent='Показано '+loaded+' из '+total+' · Всего в каталоге '+info.companyCount;
+  $('catalog-stamp').textContent='Региональные данные на '+info.regionalAsOf.split('-').reverse().join('.')+
+    '. В каталоге '+info.memberCount+' участников ассоциации. Остальные компании добавлены по открытым источникам.';
+  const list=$('catalog-list');
+  if(!append)list.replaceChildren();
+  $('catalog-next').hidden=loaded>=total;
+  $('catalog-next').textContent='Показать ещё '+Math.min(30,total-loaded);
+  list.append(...companies.map(c=>{
     const url=!state?.demoSales && c.hasWebsite && webUrl(c.profileUrl);
-    const card=companyLink(c,'catalog-card',url);
+    const card=c.region?el('article','catalog-card'):companyLink(c,'catalog-card',url);
     const header=el('div','logo-row');
     header.append(companyMark(c));
     if (url) header.append(icon('arrow-up-right','external-arrow'));
-    const address=url ? url.hostname.replace(/^www\./,'') : state?.demoSales?'Участник каталога':'Сайт не подтверждён';
+    const address=c.region?.origin==='office'?(c.region.presence||'Работает в крае'):c.region?.origin==='registry'?'Региональная компания':'Участник АЦРКК';
     const domain=el('span','company-domain',address);
-    domain.prepend(icon(url ? 'globe2' : 'info-circle'));
+    domain.prepend(icon('info-circle'));
     card.append(header,el('span','group-label',c.group),el('h3','',c.name),el('p','',c.task),domain);
+    if(c.region){
+      card.append(profileNote(c.region));
+      if(url)card.append(link('Сайт компании',url.href,'text-link'));
+    }
     if(c.services?.length){
       const details=el('details','catalog-services');
-      const label=c.services.some(item=>item.rate)?'Услуги и цены':'Услуги и источники';
+      const label=c.services.some(item=>item.rate)?'Услуги и цены':c.services[0]?.serviceId?.startsWith('okved-')?'Что уточнить':'Услуги и источники';
       details.append(el('summary','',label+' · '+c.services.length));
       details.ontoggle=()=>{
-        if(details.open&&details.childElementCount===1)details.append(...c.services.map(serviceOffer));
+        if(details.open&&details.childElementCount===1)details.append(...c.services.map(item=>serviceOffer(item,!!c.region&&c.region.origin!=='association')));
       };
       card.append(details);
     }else if(c.services)card.append(el('p','dk-meta','Есть только профиль участника. Услуги и цены нужно подтвердить.'));
@@ -856,8 +1004,7 @@ async function navigate() {
   $(catalog ? 'nav-catalog' : 'nav-chat').setAttribute('aria-current', 'page');
   renderHero();
   if (catalog) {
-    try { directory = await request('/api/catalog'); renderDirectory(); }
-    catch { $('catalog-count').textContent = 'Не удалось загрузить каталог. Обновите страницу.'; }
+    await loadDirectory();
   }
 }
 function insertDraft(text,voiceLang) {
@@ -968,7 +1115,19 @@ $('confirm-new').addEventListener('click', () => {
     requestAnimationFrame(()=>$('message').focus({preventScroll:true}));
   });
 });
-$('catalog-search').addEventListener('input', () => { if (directory) renderDirectory(); });
+$('catalog-search').addEventListener('input',()=>{
+  clearTimeout(searchTimer);
+  searchVersion++;
+  $('catalog-next').disabled=true;
+  searchTimer=setTimeout(()=>loadDirectory(),170);
+});
+for(const id of ['catalog-sector','catalog-scope'])$(id).addEventListener('change',()=>loadDirectory());
+$('catalog-next').addEventListener('click',()=>loadDirectory(true));
+$('catalog-clear').addEventListener('click',()=>{
+  for(const id of ['catalog-search','catalog-sector','catalog-scope'])$(id).value='';
+  loadDirectory();
+  $('catalog-search').focus();
+});
 window.addEventListener('hashchange', navigate);
 const cabinet = setupAccount();
 async function start() {

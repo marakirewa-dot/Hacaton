@@ -117,7 +117,9 @@ test('Макеты. После одного уточнения три разны
   assert.equal((await chat(art[0])).stage,'intake');
   const s=await chat(art[1]);
   assert.equal(s.stage,'results');
-  assert.deepEqual(s.matches,[]);
+  assert.ok(s.matches.length>0);
+  assert.ok(s.matches.every(m=>m.score===null&&m.matchMethod==='competence'));
+  assert.match(s.matches[0].solution.step,/макет/);
   assert.equal(s.canMatch,true);
   assert.match(s.brief.tools,/10 контрольных макетов/);
   assert.match(s.brief.goal,/18 из 20.*не более 2/);

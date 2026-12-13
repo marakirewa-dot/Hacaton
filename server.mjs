@@ -8,7 +8,8 @@ import {mkdirSync, createReadStream, readFileSync, existsSync, statSync, readdir
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {publicInterview, cleanMessage, beginRevision, canMatch, findMatches, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
-import {members, catalogInfo, publicProfile} from './lib/matching.mjs';
+import {directoryInfo} from './lib/providers.mjs';
+import {catalogPage} from './lib/directory.mjs';
 import {createAdmin} from './lib/admin.mjs';
 import {advise} from './lib/advisor.mjs';
 import {serviceReply, intakeTurn, amendResults} from './lib/router.mjs';
@@ -20,7 +21,7 @@ import {assessment,artworkTurn,compareOptions,tidyBrief,updateEstimate,isArtwork
 import {validNumbers,inputsFor} from './public/impact.js';
 import {createJourney} from './lib/journey.mjs';
 import {readTrialPartner} from './lib/trial-partner.mjs';
-import {analyze,companyServices,solution,supplierReply} from './lib/solutions.mjs';
+import {analyze,solution,supplierReply} from './lib/solutions.mjs';
 import {explicitTerms} from './lib/interview.mjs';
 import {specification,recoverIncident} from './lib/specification.mjs';
 import {emptySubmission} from './lib/task-context.mjs';
@@ -207,14 +208,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         return;
       }
       if (req.method === 'GET' && path === '/api/catalog') {
-        const history=deals?.results();
-        return json(200, {info:catalogInfo,companies:members.map(c=>{
-          const item=publicProfile(c);
-          return deals?{...item,email:null,profileUrl:null,hasWebsite:false,proofs:history[c.id]||[],services:companyServices(c.id)}:item;
-        })});
+        return json(200,catalogPage(url.searchParams,deals?.results()));
       }
       if (req.method === 'GET' && ['/healthz','/api/health'].includes(path)) return json(200, {ok:true,
-        yandex:{configured:cloudReady, model:settings.model, skills:settings.skills.length}, site:admin.publicSite(), stats:catalogInfo});
+        yandex:{configured:cloudReady, model:settings.model, skills:settings.skills.length}, site:admin.publicSite(), stats:directoryInfo()});
       if (path.startsWith('/api/admin/')) {
         if (req.method !== 'GET' && !['http://' + req.headers.host,'https://' + req.headers.host].includes(req.headers.origin))
           throw httpError(403, 'Откройте панель на сайте.');
@@ -270,8 +267,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if(path==='/api/session'||path==='/api/new')journey.log(session,'visit',url.searchParams.get('via'));
       if(state.stage==='results'&&state.brief.goal&&state.messages.at(-2)?.text===state.brief.goal&&
         !state.refusedCompanies&&!deals?.view(session)&&!outbox.list(session,state.resultRevision??state.revision).length)recoverChoice(state);
-      refreshEmptySelection(state);
       if(state.brief.problem&&!deals?.view(session)&&!outbox.list(session,state.resultRevision??state.revision).length){
+        refreshEmptySelection(state);
         recoverIncident(state);
         recoverBriefing(state);
       }
@@ -297,7 +294,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
             interview.matches=interview.matches.map(match=>({...match,solution:solution(match,state,interview.analysis)}));
           }
         }
-        return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
+        return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:directoryInfo(), site:admin.publicSite(),
         chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
         ...(deals?{demoSales:true,mediatorDemo:!!rehearsal,aiManager:deals.autonomous,localRehearsal:!!mailboxTransport?.simulated&&deals.autonomous,deal:deals.view(session),dealBrief:state.stage==='results'?draft:null,

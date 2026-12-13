@@ -140,8 +140,10 @@ test('Однократная миграция старой сессии, защ�
 
 test('Каталог отдаёт локальные изображения и не ведёт на продажу домена',async t=>{
   const {origin,browser}=await setup(t);
-  const {companies}=await browser().call('catalog');
-  assert.equal(companies.length,22);
+  const {companies,counts,total,info}=await browser().call('catalog');
+  assert.equal(counts.association,22);
+  assert.equal(total,info.companyCount);
+  assert.ok(total>1600&&companies.length===30);
   for (const c of companies) {
     if (c.hasWebsite) assert.match(c.profileUrl,/^https:\/\//);
     else assert.equal(c.profileUrl,null);

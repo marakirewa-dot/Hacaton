@@ -18,3 +18,5 @@ data/*
 !data/services-knowledge.json
 !data/semantic-dictionary.json
 !data/service-prices.json
+!data/regional.json
+!data/regional-services.json

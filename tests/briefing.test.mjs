@@ -219,7 +219,8 @@ test('Исправление канала, отказ от CRM и смена з�
   assert.match(doc(s).text,/Telegram/);
   assert.doesNotMatch(doc(s).text,/Звонки и переписка|заказ по телефону/);
   await replay([show],s);
-  assert.deepEqual(publicInterview(s).matches,[]);
+  assert.ok(publicInterview(s).matches.length);
+  assert.ok(publicInterview(s).matches.every(m=>m.id!=='m15'&&m.score===null));
   const fresh=await replay([seller,'И то и другое сразу','Новая задача. Нужен талон на приём, как выдать его людям?']);
   assert.equal(fresh.dossier.kind,'queue');
   assert.doesNotMatch(JSON.stringify(doc(fresh).rows),/носки|заказ/iu);
@@ -283,7 +284,9 @@ test('Отказ от покупки новой CRM исключает карт�
   for(const condition of ['без покупки новой CRM','Не хочу никакой срм','только Excel']){
     const s=await replay([...orders.slice(0,5),'20 в день','да',condition,show]);
     assert.equal(s.stage,'results',condition);
-    assert.deepEqual(publicInterview(s).matches,[],condition);
+    const matches=publicInterview(s).matches;
+    assert.ok(matches.length&&matches.every(m=>m.id!=='m15'&&m.matchService!=='m15-crm'),condition);
+    assert.match(matches[0].verifyPoints[0],/без покупки CRM/);
     assert.match(doc(s).text,/рабочий список|список заказов/iu);
   }
   const {send,api}=await visitor(t);

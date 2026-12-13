@@ -129,8 +129,8 @@ test('Правки профиля и шапки сразу видны посет
   }
   assert.equal((await call('/api/admin/company',company,token)).status,200);
   const catalog = await (await call('/api/catalog')).json();
-  assert.equal(catalog.companies.at(-1).name,company.name);
-  const added=catalog.companies.at(-1);
+  const added=catalog.companies.find(c=>c.name===company.name);
+  assert.ok(added);
   assert.equal(added.profileUrl,null);
   const updated={...company,id:added.id,website_url:'https://demo.example.org/services/'};
   assert.equal((await call('/api/admin/company',updated,token)).status,200);
