@@ -34,8 +34,14 @@ try{
   console.log('Заказчик',origin);
   if(automatic){
     console.log('Менеджер работает по локальному каталогу. Подписи учебные. Для остановки нажмите Ctrl+C.');
-    if(process.argv.includes('--open')&&process.platform==='win32')
-      execFile('explorer.exe',[origin+'/?via=test#chat'],{windowsHide:true},()=>{});
+    console.log('Выберите «Теряем заявки» и следуйте золотой рамке до учебного договора.');
+    if(process.argv.includes('--open')){
+      const url=origin+'/?via=test#chat';
+      const opener={win32:'explorer.exe',darwin:'open',linux:'xdg-open'}[process.platform];
+      if(opener)execFile(opener,[url],{windowsHide:true},err=>{
+        if(err&&process.platform!=='win32')console.log('Откройте в браузере',url);
+      });
+    }
   }else{
     console.log('Администратор',origin+'/#login','логин admin, временный пароль',env.ADMIN_PASSWORD);
     console.log('После отправки ТЗ ссылка для менеджера появится здесь. Для остановки нажмите Ctrl+C.');

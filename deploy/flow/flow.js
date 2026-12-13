@@ -231,7 +231,9 @@ function refresh(){
     4:'Напишите или продиктуйте, с чем нужна помощь. Помощник уточнит детали и найдёт исполнителя.',
     5:'Напишите или скажите, что нужно сделать. Я помогу найти исполнителя.'
   };
-  lead.textContent=(lang==='ru'&&prompts[mode])||introductions[lang];
+  lead.textContent=state?.localRehearsal&&landing
+    ? 'Локальное демо без писем и оплаты. Выберите «Теряем заявки» и следуйте золотой рамке.'
+    : (lang==='ru'&&prompts[mode])||introductions[lang];
   root.classList.toggle('flow-plain',landing&&defaultLead);
   root.classList.toggle('flow-custom',Boolean(active&&head&&custom));
   root.classList.toggle('flow-meta',Boolean(active&&!landing&&!page.hidden&&(custom||

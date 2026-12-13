@@ -19,6 +19,7 @@ const languages=['ru','en','de','fr','es'];
 // start of a new one, use the first supported language in browser order.
 function chatLanguage(){
   if(state?.messages.length && languages.includes(state.language))return state.language;
+  if(state?.localRehearsal)return 'ru';
   for(const tag of [...(navigator.languages || []),navigator.language]){
     const code=tag?.toLowerCase().split(/[-_]/,1)[0];
     if(languages.includes(code))return code;
@@ -2515,7 +2516,9 @@ function refresh(){
     4:'Напишите или продиктуйте, с чем нужна помощь. Помощник уточнит детали и найдёт исполнителя.',
     5:'Напишите или скажите, что нужно сделать. Я помогу найти исполнителя.'
   };
-  lead.textContent=(lang==='ru'&&prompts[mode])||introductions[lang];
+  lead.textContent=state?.localRehearsal&&landing
+    ? 'Локальное демо без писем и оплаты. Выберите «Теряем заявки» и следуйте золотой рамке.'
+    : (lang==='ru'&&prompts[mode])||introductions[lang];
   root.classList.toggle('flow-plain',landing&&defaultLead);
   root.classList.toggle('flow-custom',Boolean(active&&head&&custom));
   root.classList.toggle('flow-meta',Boolean(active&&!landing&&!page.hidden&&(custom||

@@ -237,6 +237,7 @@ window.DealDesk=(()=>{
     reviewTask(f,pilot?[]:state.specification?.questions||[],check);
     const consent=el('label','dk-consent');consent.append(check,state.localRehearsal?'Подтверждаю ТЗ для локальной репетиции.':direct?'Разрешаю отправить это ТЗ и имя менеджеру «'+match.name+'».':managed?'Разрешаю передать ТЗ и имя команде «Связки», а текст ТЗ и сообщения менеджеру обработать в Yandex AI Studio.':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
     const submit=el('button','primary',direct?'Отправить в «'+match.name+'»':'Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
+    if(state.localRehearsal)f.classList.add('demo-consent');
     f.append(consent,submit);box.append(f);by('handoff').append(box);
     f.onsubmit=ev=>{
       ev.preventDefault();if(busy)return;
@@ -254,6 +255,7 @@ window.DealDesk=(()=>{
   }
   function confirmAction(title,text,label,fn){
     const m=dialog(title);m.append(el('p','',text));form(m,label,[],fn);
+    if(!sales&&state.localRehearsal&&label==='Согласовать')m.querySelector('[type=submit]').classList.add('demo-next');
   }
   function delivery(d){
     const sent={accepted:'Письмо отправлено',queued:'Заявка создана · готовим письмо',sending:'Заявка создана · отправляем письмо',verify:'Доставка не подтверждена',rejected:'Письмо не отправлено'};
@@ -285,6 +287,21 @@ window.DealDesk=(()=>{
     return div('flow deal-flow',card('client','Заказчик',d.client),
       card('shield','Демо · без реальных платежей',figure,b?.status==='refunded'?' bank refund':' bank'),
       card('provider','Исполнитель',d.name));
+  }
+  // Suggest a path only in the in-memory rehearsal. All choices remain manual.
+  const rehearsalAnswers=['Теряем заявки','Не успеваю отвечать и подтверждать','Остаётся в переписке',
+    'Нашёл при просмотре переписки','Магазин, веду сам','11–50 заказов в день',
+    'Да, так подойдёт','Пока без суммы и даты','Да, подберите исполнителя'];
+  function guideRehearsal(){
+    const answers=state.messages.filter(m=>m.role==='user');
+    if(answers.length&&answers[0].text!=='Заявки от клиентов приходят из разных каналов и теряются в переписке.')return;
+    if(state.stage==='intake'){
+      const expected=rehearsalAnswers[answers.length];
+      const next=[...by('choices').querySelectorAll('button')].find(b=>b.textContent===expected);
+      next?.classList.add('demo-next');
+    }else if(state.stage==='results'){
+      by('results').querySelector('.result .primary')?.classList.add('demo-next');
+    }
   }
   function client(poll=false){
     if(by('md-example'))by('md-example').hidden=!state?.mediatorDemo;
@@ -352,6 +369,7 @@ window.DealDesk=(()=>{
     by('dk-private')?.remove();
     const old=by('dk-pinned');if(old)old.remove();
     if(!active){
+      if(state.localRehearsal)guideRehearsal();
       if(!selected)by('composer').hidden=false;
       if(d?.closed)status.append(div('dk-note',ic('info-circle'),d.label+'. Выберите другую компанию или уточните задачу.'));
       return;
@@ -398,6 +416,10 @@ window.DealDesk=(()=>{
     drawEvents(events,d);
     const bar=el('div');bar.id='dk-bar';log.after(bar);
     composer(bar,d);
+    if(state.localRehearsal&&!d.thinking){
+      const next=d.stage==='offer'?events.querySelector('.dk-offer .primary'):bar.querySelector('.dk-line .primary');
+      next?.classList.add('demo-next');
+    }
     requestAnimationFrame(()=>log.scrollTop=follow?log.scrollHeight:offsetY);
   }
   function remember(){
@@ -1003,6 +1025,7 @@ async function demoProof(f,ctx){
           try{await demoProof(f,ctx);m.close()}finally{check.disabled=false;sign.disabled=!check.checked}
         }),'pen');
         sign.disabled=true;check.onchange=()=>sign.disabled=!check.checked;
+        if(!sales&&state.localRehearsal)footer.classList.add('demo-consent');
         footer.append(confirm,sign);
       }
     }catch(e){if(m.open)toast(e.message||'Проверка файла не удалась.',true)}

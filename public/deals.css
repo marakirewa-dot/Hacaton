@@ -399,3 +399,15 @@ dialog.dk-agreement{width:min(780px,calc(100vw - 28px));max-height:92dvh;overflo
 @media(max-width:360px){
   #chat-page.dk-active #dk-bar>.dk-line>button i{display:none}
 }
+
+/* Only the offline, single-user rehearsal marks a suggested action. */
+button.demo-next,
+.demo-consent > .dk-consent:has(input:not(:checked)),
+.demo-consent > .dk-consent:has(input:checked) + button {
+  outline: 2px solid #ffc46c;
+  outline-offset: -2px;
+}
+button.demo-next:focus-visible {
+  outline: 3px solid #68caff;
+  outline-offset: 1px;
+}
