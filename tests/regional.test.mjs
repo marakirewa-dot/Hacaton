@@ -366,3 +366,48 @@ test('Сжатие публичного каталога сохраняет со
   assert.equal(session.headers.get('cache-control'),'no-store');
   assert.equal((await session.json()).messages.length,0);
 });
+
+test('Приветствие и отдельная просьба найти подрядчика не меняют первую компанию по задаче',async()=>{
+  for(const [expect,original] of scenarios){
+    const s=begin();
+    const text='Добрый день. '+original.replace(/[.?!]+$/u,'')+'. Бюджет пока не определили. Нужен подрядчик.';
+    await run(s,text,response(text));
+    if(!s.dossier?.ready)await run(s,review);
+    assert.ok(s.dossier?.ready,text);
+    assert.deepEqual(publicInterview(s).matches,[]);
+    assert.doesNotMatch(s.brief.problem,/^нужен подрядчик[.!]?$/iu,text);
+    await run(s,approve);
+    verify(s,expect,text);
+  }
+});
+
+test('Город уточняет поиск, не удаляя назначение поездки и вид работ',async()=>{
+  for(const [text,expect] of [
+    ['Тур в Сочи','mantera-travel'],
+    ['Окна. Краснодар. Кто может помочь?',scenarios.find(([,q])=>q==='Окна')[0]],
+    ['CRM в Сочи','m15'],
+    ['Строительство склада. Нужен подрядчик в Краснодаре.','pks-build'],
+    ['Токарные работы. Краснодар. Кто может помочь?','ez-metal'],
+    ['Арендовать автобус. Краснодар. Кто может помочь?','49.39.33'],
+    ['Поставка растительного масла. Краснодар. Кто может помочь?','export-2311046562'],
+    ['Нужен генеральный подрядчик.','71.12.2'],
+    ['Нужен подрядчик для уборки офиса','cristanval-office'],
+    ['Здравствуйте! Внедрить систему складского учёта WMS. Подберите компанию.','m10,office-bit'],
+  ]){
+    const s=begin();
+    const say=message=>intakeTurn({},s,message);
+    await say(text);
+    if(!s.dossier?.ready)await say(review);
+    assert.ok(s.dossier?.ready,text);
+    await say(approve);
+    verify(s,expect,text);
+    if(text.includes('автобус'))assert.ok(publicInterview(s).matches.every(m=>registration(m.id)?.code!=='49.31.21'));
+  }
+  for(const text of ['Нужен подрядчик','Добрый день. Нужна компания','Ищу подрядчика в Краснодаре']){
+    const s=begin();
+    await run(s,text);
+    assert.ok(!s.dossier?.ready);
+    assert.deepEqual(publicInterview(s).matches,[]);
+    assert.ok(s.choices.length>=3,text);
+  }
+});
