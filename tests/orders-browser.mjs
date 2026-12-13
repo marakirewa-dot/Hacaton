@@ -95,6 +95,7 @@ try{
     await chooser.waitForSelector('#message:enabled');
   };
   await chooseText('У меня магазин. Сверяем остатки вручную, и цифры часто расходятся.');
+  for(const text of ['В программе больше, чем на полке','В 1С','При пересчёте','150 позиций в день','Да, так подойдёт','Пока без суммы и даты'])await chooseText(text);
   await chooseText('дай мне компанию "учебный-магазин"');
   await chooser.getByText('Ожидаю код тестовой компании',{exact:true}).waitFor();
   assert.equal(await chooser.locator('#results .result').count(),0);
@@ -118,9 +119,11 @@ try{
   const ask=async text=>{
     await testPage.fill('#message',text);
     await testPage.click('#send');
+    await testPage.waitForFunction(()=>!document.getElementById('message').value||document.querySelector('#handoff textarea'));
   };
   await ask('Нужна CRM для учёта заявок, постоянно теряем заказы из мессенджеров.');
-  await testPage.click('#match-in-chat');
+  for(const text of ['Не успеваю отвечать и подтверждать','Сразу в таблицу','Покупатель напомнил','Ремонт','10 в день','Да, так подойдёт','Пока без суммы и даты'])await ask(text);
+  await testPage.click('#early');
   await testPage.waitForSelector('#results h3');
   await ask(code);
   await testPage.getByText('Заявка в «Учебный магазин»').waitFor();

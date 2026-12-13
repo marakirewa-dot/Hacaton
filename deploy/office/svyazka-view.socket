@@ -1,0 +1,13 @@
+[Unit]
+Description=Private file preview socket for Svyazka
+
+[Socket]
+ListenStream=/run/svyazka-view.sock
+SocketGroup=acrkk-nav
+SocketMode=0660
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

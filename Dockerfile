@@ -7,8 +7,10 @@ RUN npm ci --omit=dev --no-fund --no-audit \
     && chown node:node /var/lib/navigator
 COPY server.mjs agent-instructions.md ./
 COPY lib/ ./lib/
+COPY ai-studio/manager/ ./ai-studio/manager/
+COPY ai-studio/mediator/ ./ai-studio/mediator/
 COPY public/ ./public/
-COPY data/contractors.json data/services-knowledge.json data/semantic-dictionary.json ./data/
+COPY data/contractors.json data/services-knowledge.json data/semantic-dictionary.json data/service-prices.json ./data/
 
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 DB_PATH=/var/lib/navigator/navigator.sqlite
 USER node

@@ -1,0 +1,51 @@
+/* Scoped to the client. The light client only adds a header switch. */
+@font-face{font-family:FlowInter;src:url('/fonts/cyrillic.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:FlowInter;src:url('/fonts/latin.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+.flow-wave,.flow-question,.flow-label,.flow-more{display:none}
+.flow-open,.flow-close{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px;font-weight:555;color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.flow-open i{font-size:17px}
+.flow-open:hover{border-color:var(--v)}
+#flow-menu{--pop-bg:#11171f;--pop-ink:#f6f9ff;--pop-line:#2c3542;--pop-sub:#b5c3d6;--pop-mark:#bde7ff;--pop-fill:#1f2936;
+  position:fixed;inset:calc(12px + env(safe-area-inset-top)) 12px auto auto;margin:0;
+  background:var(--pop-bg);color:var(--pop-ink);box-shadow:0 12px 63px #0005;
+  border:1px solid var(--pop-line);border-radius:18px;padding:12px;width:min(380px,100% - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow:auto;
+  font:16px/1.35 FlowInter,'Segoe UI',sans-serif;letter-spacing:-.02em;overscroll-behavior:contain}
+:root:not([data-flow]) #flow-menu{--pop-bg:white;--pop-ink:#191824;--pop-line:#dfdfe9;--pop-sub:#5d5a70;--pop-mark:#5730cf;--pop-fill:#f2effe}
+#flow-menu::backdrop{background:#01071080}
+.flow-menu-top,.flow-pick{display:flex;align-items:center;width:100%;gap:13px}
+.flow-menu-top{justify-content:space-between;padding:1px 3px 11px 11px}
+.flow-menu-top h2{font-size:21px;letter-spacing:-.04em;padding:0;font-weight:590}
+.flow-close{background:none;color:inherit;width:44px;height:44px;padding:0;border-color:transparent;font-size:18px}
+.flow-pick{color:inherit;min-height:68px;border:1px solid transparent;border-radius:10px;text-align:left;background:none;padding:11px 10px}
+.flow-pick[data-choice=classic]{margin-top:8px;border-color:var(--pop-line)}
+.flow-pick[aria-pressed=true],.flow-close:hover,.flow-pick:hover{background:var(--pop-fill)}
+.flow-pick[aria-pressed=true]{border-color:var(--pop-line)}
+.flow-pick>i{margin-left:auto;color:var(--pop-mark);font-size:22px}
+.flow-pick[aria-pressed=false]>i{visibility:hidden}
+.flow-thumb{font-size:22px;color:var(--pop-mark);width:32px;display:grid;place-items:center;flex:none}
+.flow-name{display:grid;gap:3px}
+.flow-name b{font-weight:580;font-size:16px}
+.flow-name small{font-size:13px;color:var(--pop-sub);letter-spacing:-.01em}
+#flow-menu button:focus-visible{outline:2px solid var(--pop-mark);outline-offset:-1px}
+@media(max-width:1360px){:root:not([data-flow]) .top-inner .association{display:none}}
+@media(max-width:1190px){:root:not([data-flow]) .top-inner{gap:8px}:root:not([data-flow]) #main-nav a{padding-inline:9px}}
+@media(max-width:1070px){:root:not([data-flow]) #main-nav{order:3;flex:1 0 100%}:root:not([data-flow]) #main-nav a{flex-grow:1}}
+@media(max-width:500px){
+  .profile-tools .flow-open{padding:7px 10px;gap:6px;min-height:40px}
+  .flow-open i{font-size:15px}
+}
+@media(max-width:370px){.flow-open i{display:none}.profile-tools .flow-open{font-size:13px;padding:6px 9px}.top-inner .brand{font-size:19px;gap:4px}.brand .logo-art{width:32px;height:34px}}
+@media(prefers-reduced-motion:no-preference){
+  #flow-menu[open]{animation:flowOpen .17s ease-out}
+  @keyframes flowOpen{from{transform:translateY(-5px);opacity:0}}
+}
+
+/* The five arrangements share these surfaces and type sizes. */
+:root[data-flow]{
+  color-scheme:dark;--paper:#080b10;--ink:#f4f8ff;--muted:#b3c0d0;--v:#a6ddff;--violet:#c3e6ff;
+  --line:#2c3541;--l:var(--line);--light:#192330;--lilac:#1e3041;--night:#141b25;--surface:#10151d;
+  --radius:14px;--button:9px;--hi:#ebf6ff;--ink-dark:#091726;--max:1440px;--pad:clamp(28px,5.25vw,104px);
+  --font:FlowInter,'Segoe UI',Arial,sans-serif;--body:16px;--small:14px;
+  color:var(--ink);background:var(--paper);font:var(--body)/1.48 var(--font);letter-spacing:-.016em;
+}

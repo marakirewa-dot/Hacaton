@@ -115,7 +115,9 @@ body:has(#account-dialog[open]){overflow:hidden}
 #edit-fields input,#edit-fields textarea{width:100%;border-radius:9px;padding:10px 12px;border:1px solid var(--line);font:inherit;font-weight:400;line-height:1.4;resize:vertical;color:inherit}
 #edit-fields input:focus,#edit-fields textarea:focus,.locale-selector select:focus-visible{outline:2px solid #9279ed;outline-offset:1px}
 #edit-brief+#copy-brief,#sign-brief{margin-top:7px}
-#nav-sign:hover{text-decoration:underline;text-underline-offset:4px}
+.sign-link{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.sign-link i:last-child{margin-left:auto;font-size:13px}
+.sign-link:hover,#nav-sign:hover{text-decoration:underline;text-underline-offset:4px}
 #nav-sign span:last-child{display:none}
 @media(max-width:1080px){
   #nav-sign span:first-child{display:none}

@@ -29,11 +29,16 @@ try {
     try {
       await page.goto(origin);
       await page.waitForSelector('#notice-open:enabled');
-      await check(1);
+      assert.equal(await page.isVisible('#steps'),false);
+      assert.equal(await page.isVisible('#main-nav'),false);
       await page.getByText('Пропускаем звонки',{exact:true}).first().click();
       await page.waitForSelector('#choices .choice');
+      assert.ok(await page.isVisible('#main-nav'));
       await check(1);
       await page.getByText('Записывать клиентов',{exact:true}).first().click();
+      for(const answer of ['В программе записи','Пока не знаю','Пока без суммы и даты','Да, подберите исполнителя']){
+        await page.locator('#choices').getByText(answer,{exact:true}).click();
+      }
       await check(2);
       if(demo){
         await page.waitForSelector('#results .task-analysis');
@@ -73,7 +78,10 @@ try {
       await page.click(demo?(width>1000?'#dk-rail .project-create':'#dk-nav button:last-child'):'#new');
       await page.click('#confirm-new');
       await page.waitForSelector('#welcome:visible');
-      await check(1);
+      assert.equal(await page.isVisible('#steps'),false);
+      assert.equal(await page.isVisible('#main-nav'),false);
+      assert.ok(await page.locator('#steps li:first-child[aria-current="step"]').count());
+      if(demo)await page.waitForSelector(width>1000?'#dk-rail .project-main':'#dk-nav button:first-child');
       assert.deepEqual(errors,[]);
       console.log(width,'OK');
     } finally {await page.close();app.close()}

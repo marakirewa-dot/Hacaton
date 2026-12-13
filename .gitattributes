@@ -3,3 +3,19 @@ deploy/** text eol=lf
 legacy/** linguist-vendored=true
 # Preserve the SHA-384 integrity of the CryptoPro browser script on Windows.
 public/vendor/cadesplugin_api.js text eol=lf
+# The Flow version is derived from the exact bytes of each JS/CSS pair.
+# The CSS prefix and the example deal markup retain their original line endings.
+deploy/flow/base/public/decision.css -text
+deploy/flow/base/public/deal.html -text
+public/decision.css -text
+public/deal.html -text
+public/app.js text eol=lf
+public/index.html text eol=lf
+public/ai-market.js text eol=lf
+public/ai-market.css text eol=lf
+public/ai-market.html text eol=lf
+public/deal.js text eol=lf
+public/deal.css text eol=lf
+public/sign.js text eol=lf
+public/sign.css text eol=lf
+public/sign.html text eol=lf

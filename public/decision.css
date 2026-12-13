@@ -51,3 +51,1738 @@
   .practice h2{font-size:17px}
   .practice-head{flex-wrap:nowrap}
 }
+
+/* Связка · Поток */
+/* Scoped to the client. The light client only adds a header switch. */
+@font-face{font-family:FlowInter;src:url('/fonts/cyrillic.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:FlowInter;src:url('/fonts/latin.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+.flow-wave,.flow-question,.flow-label,.flow-more{display:none}
+.flow-open,.flow-close{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px;font-weight:555;color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.flow-open i{font-size:17px}
+.flow-open:hover{border-color:var(--v)}
+#flow-menu{--pop-bg:#11171f;--pop-ink:#f6f9ff;--pop-line:#2c3542;--pop-sub:#b5c3d6;--pop-mark:#bde7ff;--pop-fill:#1f2936;
+  position:fixed;inset:calc(12px + env(safe-area-inset-top)) 12px auto auto;margin:0;
+  background:var(--pop-bg);color:var(--pop-ink);box-shadow:0 12px 63px #0005;
+  border:1px solid var(--pop-line);border-radius:18px;padding:12px;width:min(380px,100% - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow:auto;
+  font:16px/1.35 FlowInter,'Segoe UI',sans-serif;letter-spacing:-.02em;overscroll-behavior:contain}
+:root:not([data-flow]) #flow-menu{--pop-bg:white;--pop-ink:#191824;--pop-line:#dfdfe9;--pop-sub:#5d5a70;--pop-mark:#5730cf;--pop-fill:#f2effe}
+#flow-menu::backdrop{background:#01071080}
+.flow-menu-top,.flow-pick{display:flex;align-items:center;width:100%;gap:13px}
+.flow-menu-top{justify-content:space-between;padding:1px 3px 11px 11px}
+.flow-menu-top h2{font-size:21px;letter-spacing:-.04em;padding:0;font-weight:590}
+.flow-close{background:none;color:inherit;width:44px;height:44px;padding:0;border-color:transparent;font-size:18px}
+.flow-pick{color:inherit;min-height:68px;border:1px solid transparent;border-radius:10px;text-align:left;background:none;padding:11px 10px}
+.flow-pick[data-choice=classic]{margin-top:8px;border-color:var(--pop-line)}
+.flow-pick[aria-pressed=true],.flow-close:hover,.flow-pick:hover{background:var(--pop-fill)}
+.flow-pick[aria-pressed=true]{border-color:var(--pop-line)}
+.flow-pick>i{margin-left:auto;color:var(--pop-mark);font-size:22px}
+.flow-pick[aria-pressed=false]>i{visibility:hidden}
+.flow-thumb{font-size:22px;color:var(--pop-mark);width:32px;display:grid;place-items:center;flex:none}
+.flow-name{display:grid;gap:3px}
+.flow-name b{font-weight:580;font-size:16px}
+.flow-name small{font-size:13px;color:var(--pop-sub);letter-spacing:-.01em}
+#flow-menu button:focus-visible{outline:2px solid var(--pop-mark);outline-offset:-1px}
+@media(max-width:1360px){:root:not([data-flow]) .top-inner .association{display:none}}
+@media(max-width:1190px){:root:not([data-flow]) .top-inner{gap:8px}:root:not([data-flow]) #main-nav a{padding-inline:9px}}
+@media(max-width:1070px){:root:not([data-flow]) #main-nav{order:3;flex:1 0 100%}:root:not([data-flow]) #main-nav a{flex-grow:1}}
+@media(max-width:500px){
+  .profile-tools .flow-open{padding:7px 10px;gap:6px;min-height:40px}
+  .flow-open i{font-size:15px}
+}
+@media(max-width:370px){.flow-open i{display:none}.profile-tools .flow-open{font-size:13px;padding:6px 9px}.top-inner .brand{font-size:19px;gap:4px}.brand .logo-art{width:32px;height:34px}}
+@media(prefers-reduced-motion:no-preference){
+  #flow-menu[open]{animation:flowOpen .17s ease-out}
+  @keyframes flowOpen{from{transform:translateY(-5px);opacity:0}}
+}
+
+/* The five arrangements share these surfaces and type sizes. */
+:root[data-flow]{
+  color-scheme:dark;--paper:#080b10;--ink:#f4f8ff;--muted:#b3c0d0;--v:#a6ddff;--violet:#c3e6ff;
+  --line:#2c3541;--l:var(--line);--light:#192330;--lilac:#1e3041;--night:#141b25;--surface:#10151d;
+  --radius:14px;--button:9px;--hi:#ebf6ff;--ink-dark:#091726;--max:1440px;--pad:clamp(28px,5.25vw,104px);
+  --font:FlowInter,'Segoe UI',Arial,sans-serif;--body:16px;--small:14px;
+  color:var(--ink);background:var(--paper);font:var(--body)/1.48 var(--font);letter-spacing:-.016em;
+}
+
+[data-flow] body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow-wrap:anywhere}
+:root[data-flow] body :is(.top-inner,main.shell){width:min(var(--max),100% - var(--pad) * 2);max-width:none;padding-inline:0;margin-inline:auto}
+[data-flow] .top-inner{min-height:86px;padding-block:14px;gap:12px}
+[data-flow] .brand{letter-spacing:-.055em;font-size:26px;font-weight:670;gap:9px}
+[data-flow] .brand .logo-art{width:40px;height:38px;filter:grayscale(1) brightness(1.65) sepia(.6) hue-rotate(155deg) saturate(1.8)}
+[data-flow] #main-nav{background:none;gap:clamp(14px,2.1vw,36px);padding:0}
+[data-flow] #main-nav a{position:relative;font-size:clamp(14px,1.08vw,16px);font-weight:460;letter-spacing:-.024em;color:#cfdae8;line-height:1.28;min-height:45px;padding:9px 0;border-radius:0}
+[data-flow] #main-nav a[aria-current]{background:none;color:white;font-weight:585}
+[data-flow] #main-nav a[aria-current]::after{content:"";position:absolute;bottom:1px;height:1.5px;background:var(--v);left:0;right:0}
+[data-flow] #main-nav a:hover,[data-flow] #main-nav a[aria-current],[data-flow] .profile-tools button:hover{box-shadow:none}
+[data-flow] #main-nav a:hover{color:var(--v)}
+[data-flow] .profile-tools{gap:10px}
+[data-flow] .profile-tools .association{font-size:14px;padding:8px 5px;color:#c5d2e0;font-weight:480;background:none}
+[data-flow] .profile-tools button{border:1px solid #354050;border-radius:var(--button);background:none;color:var(--ink);height:44px;min-width:44px}
+[data-flow] .profile-tools :is(#notice-open,#account-trigger){width:44px}
+[data-flow] .profile-tools button:is(:hover,:focus-visible){color:var(--v);background:var(--light);border-color:#637b96}
+[data-flow] #notice-count{background:#a8ddff;color:var(--ink-dark);border-color:var(--paper)}
+[data-flow] .avatar,[data-flow] .profile-tools .signed-in{background:var(--lilac);color:var(--v)}
+[data-flow] .skip{color:#10202d;background:white;border-radius:8px}
+[data-flow] .shell{flex:1;display:flex;flex-direction:column;min-width:0;padding:0;margin-block:0}
+[data-flow] .hero{position:relative}
+[data-flow] .hero h1{font-size:clamp(31px,3.2vw,52px);font-weight:500;line-height:1.08;letter-spacing:-.055em}
+[data-flow] .hero p{font-size:1.04rem;line-height:1.5;color:#c5d0df;letter-spacing:-.02em}
+[data-flow] footer{margin-top:auto;padding:21px 0;gap:12px;flex-wrap:wrap;font-size:var(--small);color:var(--muted)}
+[data-flow] footer a{display:inline-flex;min-height:32px;align-items:center;gap:8px}
+[data-flow] .flow-wave{display:block;width:100%;height:100%;mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 90%,transparent 100%);background:radial-gradient(ellipse at 32% 48%,#102b443f,transparent 58%),radial-gradient(ellipse at 67% 56%,#1327406b,transparent 62%)}
+[data-flow] :is(button,input,textarea,a,summary,select):focus-visible{outline:3px solid var(--v);outline-offset:3px}
+[data-flow] :is(.input-shell,.dk-composer,.search):focus-within{border-color:var(--v);box-shadow:0 0 0 3px #a0deff17;outline:none}
+[data-flow] :is(.panel,.search,.catalog-card,.decision,.result,.choice,.secondary,.icon-button,.dk-composer,.input-shell){color:var(--ink);background:var(--surface);border-color:var(--line);box-shadow:none}
+[data-flow] :is(.catalog-card,.decision,.result,.verify-points,.match-directions li,.dk-composer,.input-shell,.dk-slot,.match-ready,.handoff,.dk-wait){border-radius:var(--radius)}
+[data-flow] :is(.primary,.secondary,.choice,.project-create,.icon-button){font-size:.94rem;border-radius:var(--button);min-height:44px;line-height:1.35;font-weight:555;letter-spacing:-.015em}
+[data-flow] :is(.choice,.secondary,.icon-button){border:1px solid #435163}
+[data-flow] :is(.choice,.secondary,.icon-button):hover{background:var(--light);border-color:var(--v);color:white}
+[data-flow] :is(.primary,.project-create,.send){border:0;background:var(--hi);color:var(--ink-dark)}
+[data-flow] :is(.primary,.project-create,.send):hover:not(:disabled){background:var(--v);color:var(--ink-dark)}
+[data-flow] .panel-head{padding:16px 21px;background:none;color:white}
+[data-flow] .panel-head h2,[data-flow] .brief-head h2,[data-flow] .dk-rail h2{font-size:1.08rem;font-weight:590;letter-spacing:-.035em}
+[data-flow] .agent-mark{color:var(--v)}
+[data-flow] .mode{color:var(--muted);font-size:.83rem;font-weight:440}
+[data-flow] .mode.live:before{background:#74dfbc}
+[data-flow] .locale-selector select{height:40px;line-height:1;font-size:.88rem;border-color:var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+[data-flow] .locale-selector i{color:var(--muted)}
+[data-flow] #dk-nav{border-color:var(--line);padding:4px 16px}
+[data-flow] .dk-link,[data-flow] .method,[data-flow] .history-shortcut{font-size:.91rem;min-height:42px;color:var(--v)}
+[data-flow] .side .panel{padding:18px}
+[data-flow] .brief-head{background:none;border-bottom:1px solid var(--line);padding:0 0 14px;min-height:42px;margin:0 0 14px;border-radius:0}
+[data-flow] :is(.brief-head i,.side h2 i,dt,.text-link,.group-label,.company-domain,.service-source,.back,.decision summary,.practice-score,.match-link h4 .bi){color:var(--v)}
+[data-flow] #brief-fields>div{border-color:var(--line)}
+[data-flow] :is(#brief-empty,dt,.dk-meta,.project-status,.choice-label,.match-ready p,details,.compare-count,.pilot-history,.exercise-line,.criterion-evidence){font-size:var(--small);color:var(--muted)}
+[data-flow] .count{background:var(--light);color:var(--v);border-color:var(--line)}
+[data-flow] .choices-wrap{margin:18px 0}
+[data-flow] :is(.choice-label,.choices,.input-shell){letter-spacing:-.017em}
+[data-flow] .choice-label{font-weight:495;margin-bottom:10px}
+[data-flow] .input-shell{padding:11px;gap:6px;background:#131922;border:1px solid #414e60;border-radius:var(--radius);align-items:flex-end}
+[data-flow] #message{font-size:1.035rem;line-height:1.48;color:var(--ink);letter-spacing:-.02em;padding:5px 6px;outline:0;min-height:2.65em}
+[data-flow] :is(input,textarea)::placeholder{color:#acb8ca;opacity:1}
+[data-flow] #message:focus-visible,[data-flow] .search input:focus-visible{outline:0}
+[data-flow] .input-tool{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-width:44px;min-height:46px;color:#ddeafa;background:none;font-size:21px;border-radius:8px;padding:8px}
+[data-flow] .input-tool:not(:disabled):hover{background:#263545;color:white}
+[data-flow] .input-tool[aria-pressed=true]{color:#ffbfae;background:#502921}
+[data-flow] #dictate[data-language]:after{font-size:10px;font-weight:520;color:var(--muted)}
+[data-flow] .send{display:inline-flex;align-items:center;justify-content:center;gap:14px;font-size:1rem;font-weight:560;width:auto;min-width:48px;min-height:48px;height:auto;padding:12px 14px;line-height:1.2;letter-spacing:-.02em;border-radius:var(--button)}
+[data-flow] .send i{font-size:1.2em;transform:rotate(90deg)}
+[data-flow] .send:disabled{background:#97a9bc;color:#0b1522}
+[data-flow] .composer-meta{font-size:.84rem;line-height:1.4;margin-top:12px;align-items:center}
+[data-flow] #contact-hint i{font-size:16px}
+[data-flow] .match-ready{background:var(--light);padding:10px 12px;border-color:var(--line)}
+[data-flow] .bubble{font-size:1rem;line-height:1.54;padding:13px 17px}
+[data-flow] .bubble.assistant{background:var(--light);color:var(--ink)}
+[data-flow] .bubble.user{background:#c9e6ff;color:#0b1c29}
+[data-flow] .feedback{color:var(--ink);background:var(--lilac)}
+[data-flow] .feedback.error{color:#ffe5dc;background:#592729}
+/* Keep the original text field under the pointer throughout the drag. */
+#composer .input-shell[data-file-drop]{position:relative;isolation:isolate}
+#composer .input-shell[data-file-drop]::after{
+  content:attr(data-file-drop);position:absolute;inset:0;z-index:5;pointer-events:none;
+  display:grid;place-items:center;padding:2px 10px;text-align:center;text-wrap:balance;
+  font-size:14px;font-weight:550;line-height:1.25;color:#193e65;background:#edf6ff;
+  border:2px dashed #3278b5;border-radius:inherit}
+[data-flow] #composer .input-shell[data-file-drop]::after{
+  color:#d5efff;background:#102537;border-color:#85ceff}
+[data-flow] :is(.route .flow,.route .deal-flow){gap:22px;grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-flow] .route #steps .box{padding:12px 15px;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:var(--button)}
+[data-flow] .route #steps [aria-current=step]{color:var(--ink);border-color:#5886ab;background:#152838}
+[data-flow] .route #steps .box::before{color:#869bb0;font-size:18px;left:-20px}
+[data-flow] .route #steps .box strong{font-size:1rem;font-weight:535;line-height:1.3;letter-spacing:-.025em}
+[data-flow] .route #steps .box small{font-size:.85rem;color:var(--muted)}
+[data-flow] .route .step-no{background:var(--lilac);color:var(--v)}
+[data-flow] .route [aria-current=step] .step-no{color:var(--ink-dark);background:var(--v)}
+[data-flow] .route .deal-icon{width:24px;height:24px;color:var(--v)}
+/* FLOW-SURFACES */
+[data-flow] .catalog-list .catalog-card,[data-flow] .result{background:var(--surface);color:var(--ink);border-color:var(--line)}
+[data-flow] .company-mark:not(.monogram){padding:4px 7px;background:white;border-radius:4px}
+[data-flow] .company-mark.monogram{background:var(--lilac);color:var(--v)}
+[data-flow] .company-mark:not(.monogram) img{object-position:center}
+[data-flow] .external-arrow{color:var(--v);background:var(--light)}
+[data-flow] .catalog-card:is(:hover,:focus-visible) .external-arrow{color:var(--ink-dark);background:var(--v)}
+[data-flow] .catalog-card a,[data-flow] .company-domain{font-size:.87rem}
+[data-flow] .directory-head p,[data-flow] .directory-market,[data-flow] .service-offer .rate-line,[data-flow] .dk-draft summary{color:var(--muted)}
+[data-flow] .catalog-card p,[data-flow] .result>p,[data-flow] .result details,[data-flow] .decision,[data-flow] .task-analysis,[data-flow] .match-ready p,[data-flow] .dk-modal p{font-size:.98rem;line-height:1.55;color:var(--ink)}
+[data-flow] :is(.result h4,.catalog-card h3,.task-analysis h4){font-size:1.16rem;font-weight:625;color:var(--ink);letter-spacing:-.03em}
+[data-flow] .result.first{background:#121f2b;border-color:#476885}
+[data-flow] .fit-partial .fit-label{color:#f2d5a5}
+[data-flow] .result .score{background:#234339;color:#acf2d4}
+[data-flow] .result .fit-partial .score{background:#403621;color:#ffdfaa}
+[data-flow] :is(.result summary,.decision summary,.practice summary,.catalog-services summary,.handoff summary){font-size:.97rem;color:var(--v)}
+[data-flow] .match-directions li,[data-flow] .verify-points,[data-flow] .handoff,[data-flow] .empty-results,[data-flow] .receipt,[data-flow] .handoff .call-question,[data-flow] .task-analysis,[data-flow] .service-offer,[data-flow] .service-price,[data-flow] .dk-insight,[data-flow] .dk-slot,[data-flow] .dk-review,[data-flow] .dk-list-item,[data-flow] .dk-wait,[data-flow] .dk-event,[data-flow] .dk-file-card,[data-flow] .dk-quote,[data-flow] .dk-draft,[data-flow] .dk-pre,[data-flow] .dk-doc,[data-flow] .dk-offer,[data-flow] .dk-note,[data-flow] .dk-staged,[data-flow] .deal-flow .box{
+  background:var(--light);color:var(--ink);border-color:var(--line)}
+[data-flow] :is(.service-offer h5,.service-price p,.service-offer p,.dk-meta,.handoff>p,.match-link h4 small,.dk-consent,.rate-line,.dk-field,.verify-points ul,.match-directions li,.dk-field label,.empty-results p,.receipt>p,.service-source){font-size:var(--small)}
+[data-flow] :is(.dk-note,.task-analysis,.service-offer,.service-price,.dk-insight,.dk-review,.handoff) :is(p,h5,strong,b,label){color:var(--ink)}
+[data-flow] :is(.dk-note,.task-analysis,.service-offer,.service-price,.dk-review,.handoff) :is(small,.dk-meta,.rate-line){color:var(--muted)}
+[data-flow] .dk-prompts{background:var(--surface);border-color:#445974}
+[data-flow] .dk-prompts .dk-answer .dk-link{font-size:.92rem;min-height:44px}
+[data-flow] .dk-answer input{min-width:0;width:100%}
+[data-flow] dialog.dk-document .dk-pre{color:var(--ink);background:none}
+[data-flow] .dk-composer textarea{color:var(--ink);background:transparent;font-size:1rem}
+[data-flow] .dk-composer .primary{padding:10px}
+[data-flow] .dk-file-message.dk-own .dk-file-card,[data-flow] .bubble.user .dk-file-card{background:#f1f8ff;color:#14263b;border-color:#95b9de}
+[data-flow] .bubble.user :is(.dk-meta,.dk-by),[data-flow] .dk-own .dk-meta{color:#26455f}
+[data-flow] .dk-connected,[data-flow] .partner-ready,[data-flow] .impact-text{color:#b4f1d6;background:#12332c;border-color:#246051}
+[data-flow] .dk-connected .dk-meta{color:#c3e6dc}
+[data-flow] .impact-text.loss,[data-flow] .dk-warning{background:#492d22;color:#ffd2af}
+[data-flow] .dk-wait .dk-meta{color:var(--muted)}
+[data-flow] #dk-toast:not(.dk-error){background:var(--hi);color:var(--ink-dark)}
+[data-flow] .projects-list .project-item,[data-flow] .project-empty{color:var(--ink)}
+[data-flow] :is(.project-main strong,.project-create,.dk-order h3,.project-empty){font-size:.94rem}
+[data-flow] .project-item:is([aria-current],.current,:hover,:focus-within),[data-flow] .project-empty{background:var(--light)}
+[data-flow] .project-item[aria-current] .project-main,[data-flow] .project-main[aria-current]{color:var(--v);background:var(--lilac)}
+[data-flow] :is(.project-foot,.dk-status,.project-status,.project-move,.project-foot button,.project-placeholder){color:var(--muted)}
+[data-flow] .project-item[aria-current] .project-status{color:var(--v)}
+[data-flow] .project-move:hover{background:#522637;color:#ffd7dd}
+[data-flow] :is(.dk-file-card,.dk-doc,.project-main):hover{border-color:var(--v)}
+[data-flow] :is(dialog,#account-dialog){color:var(--ink);background:var(--surface);border:1px solid #354354;box-shadow:0 12px 64px #01061366}
+[data-flow] dialog::backdrop{background:#03050ab3}
+[data-flow] .account-intro,[data-flow] .history-item,[data-flow] .history-empty,[data-flow] .notice,[data-flow] .dk-order .dk-slot{background:var(--light);color:var(--ink);border-color:var(--line)}
+[data-flow] .cabinet-head,[data-flow] .cabinet-body{color:var(--ink);background:var(--surface)}
+[data-flow] :is(.account-form,.contact-form,.dk-fields,.impact-form,.dk-answer,#edit-fields) :is(input:not([type=checkbox]),textarea,select),
+[data-flow] .search input{color:var(--ink);background:#101720;border-color:#455469;font-size:1rem}
+[data-flow] :is(.account-form label,.contact-form label,.impact-form label,#edit-fields label,.auth-check,#identity-title,#auth-intro,.history-item strong,.history-item button){color:var(--ink)}
+[data-flow] :is(.account-form small,#guest-actions p,.history-item small,.history-item p,.history-empty,#identity-email,.auth-form p,.account-form p,.account-form label span){color:var(--muted)}
+[data-flow] #account-error{background:#542626;color:#ffdddd}
+[data-flow] .practice-rules [aria-pressed=true]{color:var(--ink-dark);background:var(--v)}
+[data-flow] .reader{color-scheme:light}
+[data-flow] .reader :is(.reader-paper,.reader-code,.reader-grid,.reader-text,.reader-sheet){color:#182332;--ink:#182332;--muted:#4e5867}
+[data-flow] .reader :is(.reader-tools,.reader-nav,.reader-toolbar){color:var(--ink);background:var(--surface)}
+[data-flow] .reader .reader-nav input{color:var(--ink);background:var(--light)}
+[data-flow] .reader .reader-tools button{color:var(--ink);background:var(--light);border-color:#52657d}
+
+/* The original progress, project and brief controls remain mounted. */
+[data-flow]:is(.flow-catalog,.flow-work) .flow-wave{height:92px;margin-top:3px;opacity:.76;mask-image:linear-gradient(90deg,transparent 37%,black 79%)}
+[data-flow]:is(.flow-catalog,.flow-work) .hero{margin-top:-92px;min-height:92px;display:grid;align-content:center;max-width:65%;padding:8px 0}
+[data-flow]:is(.flow-catalog,.flow-work) .hero h1{font-size:clamp(28px,2.4vw,42px)}
+[data-flow]:is(.flow-catalog,.flow-work) .hero p{font-size:.95rem;max-width:55em}
+[data-flow] .layout,[data-flow] .directory{margin:18px 0 42px;min-width:0}
+.flow-work[data-flow] .layout{row-gap:16px}
+/* On desktop keep the conversation aligned with the route when a manager joins. */
+@media(min-width:1001px){
+  [data-flow] #chat-page.dk-active{scroll-margin-block-start:228px}
+  .flow-work[data-flow] .dk-active .log{max-height:clamp(200px,100dvh - 550px,460px)}
+  .flow-work[data-flow] .dk-active .panel-head{padding-block:10px}
+}
+.flow-work[data-flow] .log{padding-top:12px}
+.flow-work[data-flow] .choices{gap:9px}
+.flow-work[data-flow] .choice{padding:9px 13px;font-weight:490}
+.flow-work[data-flow] .send .flow-label{display:inline}
+.flow-work[data-flow] .has-projects .brief-head{margin:0 0 14px}
+.flow-work[data-flow] .has-projects .brief{background:var(--surface)}
+.flow-work[data-flow] .panel-head{min-height:68px}
+.flow-work[data-flow] .composer-meta{flex-wrap:wrap}
+.flow-start .flow-wave{width:100%;height:clamp(155px,26svh,360px)}
+.flow-start .hero{margin:6px auto 0;text-align:center;max-width:100%}
+.flow-start .hero #page-title,.hero .flow-lead,[data-start].flow-plain .hero #hero-text{display:none}
+[data-start].flow-plain .hero .flow-lead{display:block}
+.flow-start .hero .flow-question{display:block;color:var(--ink);font-size:clamp(46px,5.4vw,92px);font-weight:435;line-height:1.045;letter-spacing:-.067em;text-wrap:balance}
+.flow-start .hero p{font-size:clamp(1.09rem,1.3vw,1.28rem);margin:18px auto 0;max-width:36em;text-wrap:balance;color:#c3cfde}
+.flow-start .conversation{background:none;border:0;box-shadow:none;overflow:visible}
+.flow-start #log{margin:0;padding:0;max-height:none;overflow:visible}
+.flow-start .hero #welcome{max-width:none;padding:0;margin:0;border:0;background:none;color:inherit}
+.flow-start .hero #welcome :is(h3,p){display:none}
+.flow-start.flow-custom .hero #page-title{display:block;color:var(--v);font-size:1.14rem;margin-top:12px;letter-spacing:-.02em}
+.flow-start #chat-interior{padding:0;min-width:0;grid-column:1/-1}
+.flow-start #chat-page .composer{margin:0}
+.flow-start .input-shell{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:17px 14px 14px;background:#12171f;border-radius:14px}
+.flow-start .input-shell:focus-within{border-color:#90bdeb;box-shadow:0 0 0 3px #a0deff17}
+.flow-start #message{flex:1 0 100%;min-height:2.9em;font-size:1.15rem;order:-1;padding:2px 6px}
+.flow-start .send{margin-left:auto;font-size:1.025rem;padding:13px 22px;min-height:52px}
+.flow-start .send:disabled{background:#deeaf6;color:#102031}
+.flow-start .flow-label{display:inline}
+.flow-start #dictate .flow-label{font-size:.96rem;letter-spacing:-.02em;font-weight:510}
+.flow-start #dictate[aria-pressed=true] .flow-label:not(.flow-stop),.flow-start #dictate:not([aria-pressed=true]) .flow-stop,
+.flow-start #dictate[data-language]::after,.flow-start .enter-hint{display:none}
+.flow-start .composer-meta{justify-content:center;gap:12px;flex-wrap:wrap}
+.flow-start .choices-wrap{text-align:center;margin:24px 0 14px}
+.flow-start .choices.initial{gap:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow-start .choices.initial .starter{display:flex;align-items:center;flex-direction:row;gap:10px;font-size:1.015rem;letter-spacing:-.025em;line-height:1.35;font-weight:460;min-height:53px;padding:11px 15px;background:var(--surface);color:#e4edf7;min-width:0;hyphens:none;overflow-wrap:anywhere}
+.flow-start .choices.initial .starter .subject-icon{background:transparent;width:auto;height:auto;color:var(--v);font-size:1.15rem}
+.flow-start .choices.initial .starter .arrow{position:static;transform:none;font-size:.95em;color:var(--v);order:1;margin-left:auto}
+.flow-start .choices.initial .starter:hover,.flow-start .choices.initial .starter:focus-visible{background:var(--light);border-color:#48627a;color:white}
+.flow-start .layout:not(.dk-active){grid-template-columns:minmax(0,1fr);justify-self:center;width:min(100%,844px);margin:clamp(23px,3.55svh,42px) auto 28px;gap:0}
+.flow-start:not([data-flow="2"]) #dk-rail,.flow-work:is([data-flow="4"],[data-flow="5"]) #dk-rail{display:none}
+.flow-start:not([data-flow="2"]) .route{order:2}
+.flow-start:not([data-flow="2"]) .conversation{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.flow-start:not([data-flow="2"]) #chat-interior{grid-area:1/1/2/-1}
+.flow-start:not([data-flow="2"]) .panel-head{grid-area:2/2;justify-content:end;align-self:stretch;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0 8px 10px;gap:14px;min-width:0}
+.flow-start:not([data-flow="2"]) .panel-head :is(.agent-mark,h2){display:none}
+.flow-start:not([data-flow="2"]) #dk-nav,.flow-work:is([data-flow="4"],[data-flow="5"]) #dk-nav{display:flex;gap:18px;justify-content:start;padding:7px 0;border:0;border-top:1px solid var(--line);align-self:stretch}
+.flow-start:not([data-flow="2"]) .side{order:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 0}
+.flow-start:not([data-flow="2"]) .side .brief{display:flex;align-items:center;flex-wrap:wrap;gap:10px;border:none;background:none;padding:0;flex:1 1 420px}
+.flow-start:not([data-flow="2"]) .brief-head{margin:0;padding:0;display:block;min-height:0;border:none}
+.flow-start:not([data-flow="2"]) .brief-head h2{color:var(--muted);font-size:.89rem;font-weight:550}
+.flow-start:not([data-flow="2"]) .brief-head h2 i{display:none}
+.flow-start:not([data-flow="2"]) #brief-empty{margin:0;font-size:.86rem}
+.flow-start:not([data-flow="2"]) #how{font-size:.86rem}
+.flow-start:not([data-flow="2"]) .route #steps{border-top:1px solid var(--line);border-bottom:1px solid var(--line);gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow-start:not([data-flow="2"]) .route #steps .box{display:flex;align-items:center;justify-content:center;min-height:58px;background:none;border:0;gap:6px;padding:6px 0}
+.flow-start:not([data-flow="2"]) .route #steps .box strong{font-size:.92rem;margin:0;font-weight:490}
+.flow-start:not([data-flow="2"]) #steps .box::before,.flow-start:not([data-flow="2"]) #steps .box :is(.deal-icon,small){display:none}
+.flow-start:not([data-flow="2"]) #steps .step-no{flex:none}
+[data-flow] #chat-page .route #steps .box[aria-current=step]{background-image:linear-gradient(105deg,#74c8fe12,transparent 95%)}
+@media(min-width:1001px){
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-nav{display:none}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history .panel-head{grid-column:1/-1;justify-content:space-between;padding-inline:0}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;position:static;order:1;margin:4px 0 18px;padding:14px}
+  .flow-start:not([data-flow="2"]) #dk-rail h2,.flow-start:not([data-flow="2"]) #dk-rail .project-create{margin:0;width:auto}
+  .flow-start:not([data-flow="2"]) #dk-rail .projects-list{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));max-height:225px;margin:0;gap:8px}
+  .flow-start:not([data-flow="2"]) #dk-rail .project-foot{grid-column:1/-1}
+}
+.flow-compact .choices.initial .starter .subject-icon{display:none}
+.flow-compact .choice-label{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+/* FLOW-VARIANTS */
+/* 1 — the selected prototype. The order and language controls sit beneath it. */
+.flow-start[data-flow="1"] .flow-wave{margin-inline:calc(-1 * var(--pad));width:calc(100% + var(--pad) * 2)}
+.flow-start[data-flow="1"] #choices{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px}
+.flow-start[data-flow="1"] #choices .starter{border:0;background:none;min-height:44px;font-size:1.02rem;padding:8px 0}
+.flow-start[data-flow="1"] #choices .starter:hover{color:var(--v)}
+.flow-start[data-flow="1"] .choices-wrap{margin-bottom:20px}
+@media(min-width:1001px){
+  .flow-work[data-flow="1"] .layout.has-projects{grid-template-columns:clamp(196px,17vw,265px) minmax(0,1fr) clamp(215px,19vw,286px)}
+}
+/* 2 — keep the entire three-column dashboard, even on an empty order. */
+:root[data-flow="2"]{--max:1620px;--pad:clamp(25px,3vw,64px)}
+.flow-start[data-flow="2"] .flow-wave{height:138px;mask-image:linear-gradient(90deg,transparent 36%,black 78%)}
+.flow-start[data-flow="2"] .hero{margin:-138px 0 0;text-align:left;width:53%;min-height:138px;display:grid;align-content:center}
+.flow-start[data-flow="2"] .hero .flow-question{font-size:clamp(38px,3.8vw,64px)}
+.flow-start[data-flow="2"] .hero p{margin:13px 0 0;max-width:32em;font-size:1.01rem}
+.flow-start[data-flow="2"] .hero #page-title{display:block;font-size:clamp(35px,3.4vw,60px)}
+.flow-start[data-flow="2"] .hero .flow-question{display:none}
+.flow-start[data-flow="2"] .layout:not(.dk-active){width:100%;margin-top:20px;gap:18px;grid-template-columns:minmax(0,1fr) clamp(230px,23vw,314px)}
+@media(min-width:1001px){
+  .flow-start[data-flow="2"] .layout.has-projects{grid-template-columns:clamp(190px,18vw,276px) minmax(0,1fr) clamp(220px,19vw,304px)}
+}
+.flow-start[data-flow="2"] .conversation{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.flow-start[data-flow="2"] #chat-interior{padding:20px 20px 10px}
+.flow-start[data-flow="2"] #welcome{display:block;max-width:none;padding:0 0 20px;background:none;border:0}
+.flow-start[data-flow="2"] #welcome h3{font-size:clamp(22px,1.8vw,33px);font-weight:550;letter-spacing:-.043em}
+.flow-start[data-flow="2"] #welcome p{max-width:48em;font-size:.94rem;color:var(--muted)}
+.flow-start[data-flow="2"] .choices-wrap{text-align:left;margin:18px 0}
+.flow-start[data-flow="2"] #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow-start[data-flow="2"] #choices .starter{font-size:.94rem;padding:10px 12px;min-height:55px}
+.flow-start[data-flow="2"] #choices .starter .arrow{display:none}
+.flow-start[data-flow="2"] .input-shell{background:#192230;padding:12px}
+.flow-start[data-flow="2"] #message{font-size:1.05rem}
+.flow-start[data-flow="2"] .send{font-size:.99rem;padding-inline:14px;min-height:46px}
+[data-flow="2"] .route .box{min-height:72px}
+/* 3 — six actual starter actions, then the open-ended form. */
+.flow-start[data-flow="3"] .flow-wave{height:clamp(100px,17svh,204px);margin-top:1.3svh}
+.flow-start[data-flow="3"] .hero .flow-question{font-size:clamp(40px,4.2vw,72px);font-weight:485}
+.flow-start[data-flow="3"] .layout:not(.dk-active){width:min(100%,996px);margin-top:22px}
+.flow-start[data-flow="3"] #chat-interior{display:flex;flex-direction:column}
+.flow-start[data-flow="3"] #choices-wrap{order:-1;margin:0 0 22px;text-align:left}
+.flow-start[data-flow="3"] #choices-label{font-size:1rem}
+.flow-start[data-flow="3"] #choices{gap:12px}
+.flow-start[data-flow="3"] #choices .starter{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-items:start;gap:16px;padding:17px 19px;font-size:clamp(1rem,1.33vw,1.3rem);font-weight:515;letter-spacing:-.036em}
+.flow-start[data-flow="3"] #choices .starter .subject-icon{font-size:22px;justify-content:start;padding:0}
+.flow-start[data-flow="3"] #choices .starter .arrow{grid-area:1/2;font-size:16px}
+.flow-start[data-flow="3"] #choices .starter span{grid-column:1/-1}
+.flow-start[data-flow="3"] .composer{margin-bottom:24px}
+.flow-start[data-flow="3"] #message{min-height:2.2em}
+.flow-start[data-flow="3"] #send{min-height:46px}
+.flow-work[data-flow="3"] .choices .choice{padding:14px 18px;font-size:1.03rem}
+/* 4 — keep a short composition guide beside a wide writing area. */
+.flow-start[data-flow="4"] .shell{display:grid;grid-template-columns:41% 53%;column-gap:6%;align-content:center;grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr)}
+.flow-start[data-flow="4"] .hero{grid-area:2/1;text-align:left;align-self:end;margin:0}
+.flow-start[data-flow="4"] .hero .flow-question{font-size:clamp(48px,5.75vw,94px);line-height:1.01;text-wrap:pretty}
+.flow-start[data-flow="4"] .hero p{margin:28px 0 0;font-size:clamp(1.05rem,1.42vw,1.32rem);max-width:23em;text-wrap:pretty}
+.flow-start[data-flow="4"] .flow-wave{grid-area:3/1;align-self:start;margin:28px 0 0 -12%;width:112%;height:clamp(140px,22vh,292px);mask-image:linear-gradient(90deg,black 65%,transparent)}
+.flow-start[data-flow="4"] #chat-page{grid-area:2/2/4/3;align-self:center;margin:clamp(38px,6vh,100px) 0}
+.flow-start[data-flow="4"] footer{grid-area:4/1/5/-1}
+.flow-start[data-flow="4"] #message{min-height:5.5em}
+.flow-start[data-flow="4"] #dictate{background:#243c51;color:#cbecff;padding-inline:15px}
+.flow-start[data-flow="4"] #dictate[aria-pressed=true]{color:#ffbfae;background:#502921}
+.flow-start[data-flow="4"] .choices-wrap{text-align:left;margin:24px 0}
+.flow-start[data-flow="4"] #choices,.flow-start[data-flow="5"] #choices{grid-template-columns:1fr;gap:0}
+.flow-start[data-flow="4"] #choices .starter,.flow-start[data-flow="5"] #choices .starter{background:none;border:none;border-bottom:1px solid var(--line);padding:13px 4px;min-height:56px;border-radius:0;font-size:1.12rem}
+.flow-start[data-flow="4"] #choices .starter:hover,.flow-start[data-flow="5"] #choices .starter:hover{color:var(--v);background:var(--surface)}
+.flow-start[data-flow="4"] .choices .starter .subject-icon{display:inline-flex;color:var(--muted);margin-right:5px}
+.flow-work:is([data-flow="4"],[data-flow="5"]) .layout.has-projects{grid-template-columns:minmax(0,1fr) clamp(252px,25vw,340px);max-width:1260px;width:100%;margin-inline:auto}
+.flow-work:is([data-flow="4"],[data-flow="5"]) .has-projects #dk-nav{padding:5px 18px}
+.flow-work[data-flow="4"] #message{flex:1 0 100%;order:-1;min-height:3.5em}
+.flow-work[data-flow="4"] .input-shell{flex-wrap:wrap}
+.flow-work[data-flow="4"] .send{margin-left:auto}
+/* 5 — large print with ample hit areas. */
+:root[data-flow="5"]{--body:19px;--small:16px;--muted:#cedaea;--line:#485563;--max:1350px}
+.flow-start[data-flow="5"] .flow-wave{height:clamp(92px,14svh,180px)}
+.flow-start[data-flow="5"] .hero .flow-question{font-size:clamp(44px,5vw,82px);font-weight:535}
+.flow-start[data-flow="5"] .hero p{margin-top:18px;max-width:31em;font-size:1.15rem;line-height:1.45}
+.flow-start[data-flow="5"] .layout:not(.dk-active){width:min(100%,936px)}
+[data-flow="5"] #message{font-size:1.16rem;line-height:1.5}
+[data-flow="5"] :is(button.choice,button.primary,button.secondary,button.send,.input-tool,.project-create){font-size:1.02rem;min-height:56px}
+[data-flow="5"] .input-tool i{font-size:26px}
+[data-flow="5"] #main-nav a{font-size:17px}
+[data-flow="5"] .input-tool{min-width:54px}
+[data-flow="5"] .composer-meta{font-size:.95rem}
+.flow-start[data-flow="5"] #choices .starter{font-size:1.16rem;min-height:67px;padding-inline:14px}
+.flow-start[data-flow="5"] .choices-wrap{text-align:left;margin:26px 0}
+.flow-start[data-flow="5"] #choices-label{position:static;clip-path:none;height:auto;width:auto;font-size:1.06rem;font-weight:565;color:var(--ink);white-space:normal;margin-bottom:12px}
+.flow-work[data-flow="5"] .input-shell{flex-wrap:wrap}
+.flow-work[data-flow="5"] #message{order:-1;flex:1 0 100%}
+.flow-work[data-flow="5"] #send{margin-left:auto}
+/* FLOW-MOBILE */
+[data-flow] .profile-tools #notice-open{background:none;border-color:#354050;color:var(--ink)}
+[data-flow] .profile-tools #notice-open:hover{background:var(--light);color:var(--v)}
+[data-flow] .locale-selector select{max-width:none;min-width:132px}
+[data-flow] .projects-list .project-item.current,[data-flow] .project-empty{box-shadow:inset 0 0 0 1px #344c65}
+[data-flow] .project-item.current .project-status,[data-flow] .project-item.direct .project-status{color:var(--v)}
+[data-flow] .profile-tools .flow-open{color:#eef8ff}
+.flow-start[data-flow="3"] #chat-interior .composer{margin-bottom:20px}
+.flow-start[data-flow="4"] .hero .flow-question{text-wrap:balance}
+.flow-start:not([data-flow="2"]) #chat-page .side .brief{flex-basis:auto;display:grid;grid-template-columns:1fr;gap:3px}
+.flow-start:not([data-flow="2"]) .brief-head h2{color:var(--ink);font-weight:550}
+.flow-start:not([data-flow="2"]) .side #brief-fields:empty{display:none}
+[data-flow] .flow-wave{pointer-events:auto}
+@media(min-width:1001px) and (max-width:1250px){
+  [data-flow] .top-inner .association{display:none}
+  [data-flow] #main-nav{gap:16px}
+  [data-flow] #main-nav a{font-size:14px}
+  [data-flow] #nav-sign span:first-child{display:none}
+  [data-flow] #nav-sign span:last-child{display:inline}
+  .flow-start[data-flow="2"] #dictate .flow-label{display:none}
+  .flow-start[data-flow="2"] #chat-interior{padding-inline:14px}
+  .flow-start[data-flow="2"] #choices .starter{font-size:.89rem}
+  .flow-work[data-flow] .input-shell .send .flow-label{display:none}
+  [data-flow] .layout.has-projects{column-gap:13px}
+  [data-flow] .layout.has-projects .panel-head{padding-inline:14px}
+  [data-flow] .layout.has-projects #chat-interior{padding-inline:14px}
+}
+@media(min-width:801px) and (max-height:830px){
+  .flow-start[data-flow="1"] .flow-wave{height:22svh}
+  .flow-start[data-flow="1"] .hero .flow-question{font-size:clamp(50px,5.25vw,76px)}
+  .flow-start[data-flow="1"] .hero p{margin-top:14px;max-width:44em}
+  .flow-start[data-flow="1"] #chat-page{margin-top:24px}
+  .flow-start[data-flow="1"] .choices-wrap{margin:17px 0 12px}
+  .flow-start[data-flow="3"] .flow-wave{height:14svh}
+  .flow-start[data-flow="3"] #choices .starter{padding:12px 14px;gap:10px}
+  .flow-start[data-flow="3"] .hero p{margin-top:12px;max-width:45em}
+  .flow-start[data-flow="3"] #chat-page{margin-top:18px}
+  .flow-start[data-flow="4"] #chat-page{margin-block:24px}
+}
+@media(min-width:901px) and (max-width:1230px) {
+  .flow-start[data-flow="4"] #chat-page .panel-head>div{display:none}
+  .flow-start[data-flow="4"] #chat-page #dk-nav{gap:8px}
+  .flow-start[data-flow="4"] #dictate .flow-label{display:none}
+  .flow-start[data-flow="4"] #steps .step-no{display:none}
+  .flow-start[data-flow="4"] .route #steps .box strong{font-size:.85rem;text-align:center}
+}
+@media(max-width:1000px){
+  :root[data-flow]{--pad:clamp(16px,4vw,36px)}
+  [data-flow] .top-inner{gap:5px 10px;padding-block:10px;min-height:0}
+  [data-flow] #main-nav{order:4;flex:0 0 100%;justify-content:space-between;gap:12px}
+  [data-flow] #main-nav a{flex:auto;font-size:15px}
+  [data-flow] .profile-tools .association{display:none}
+  .flow-work[data-flow] .layout,.flow-start[data-flow="2"] #chat-page.layout{grid-template-columns:minmax(0,1fr)}
+  .flow-work[data-flow] .layout .side,.flow-start[data-flow="2"] .layout .side{grid-template-columns:1fr}
+  .flow-start:not([data-flow="2"]) .side .panel{width:auto}
+  .flow-start[data-flow="5"] .panel-head>div{display:none}
+  .flow-start[data-flow="2"] .hero{width:63%}
+  [data-flow] .catalog-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow-start[data-flow="3"] #choices .starter{padding:14px 12px}
+  [data-flow] .route #steps{gap:9px}
+  [data-flow] .route #steps .box{padding-inline:10px}
+  [data-flow] .route #steps .box::before{display:none}
+  [data-flow] .route #steps .box strong{font-size:.92rem}
+}
+@media(max-width:900px){
+  .flow-start[data-flow="4"] .shell{display:flex}
+  .flow-start[data-flow="4"] .hero{align-self:start;text-align:left;width:60%;margin:30px 0}
+  .flow-start[data-flow="4"] .hero .flow-question{font-size:clamp(39px,6.6vw,57px)}
+  .flow-start[data-flow="4"] .hero p{margin-top:15px}
+  .flow-start[data-flow="4"] .flow-wave{margin:0;position:absolute;top:182px;right:0;width:42%;height:166px;mask-image:linear-gradient(90deg,transparent,black 28%)}
+  .flow-start[data-flow="4"] #chat-page{margin:4px auto 26px}
+}
+@media(max-width:760px){
+  :root[data-flow]{--pad:clamp(16px,4.7vw,28px)}
+  [data-flow] .top-inner{padding:10px 0 6px;gap:4px}
+  [data-flow] .brand{font-size:22px;gap:7px}
+  [data-flow] .brand .logo-art{width:32px;height:34px}
+  [data-flow] .profile-tools{gap:7px}
+  [data-flow] .profile-tools .flow-open{min-height:42px}
+  [data-flow] #main-nav{gap:10px;border-bottom:1px solid var(--line);align-items:stretch}
+  [data-flow] #main-nav a,[data-flow="5"] #main-nav a{flex:1 1 0;min-height:47px;font-size:clamp(12.5px,3.55vw,15px);line-height:1.26;overflow-wrap:normal;hyphens:auto;padding-block:7px}
+  [data-flow] #main-nav a[aria-current]::after{bottom:-1px}
+  [data-flow] #nav-sign span:first-child{display:none}
+  [data-flow] #nav-sign span:last-child{display:inline}
+  [data-flow] #nav-sign{flex:.57 1 0}
+  [data-flow] #nav-catalog{flex:1.27 1 0}
+  [data-flow] .locale-selector select{font-size:14px;min-width:125px;max-width:140px;padding-left:28px}
+  [data-flow] .panel-head{gap:8px;padding:13px 15px}
+  [data-flow] .panel-head h2{font-size:1.01rem}
+  [data-flow] .panel-head .mode{font-size:13px}
+  [data-flow] #dk-nav{gap:10px;padding-inline:14px}
+  [data-flow] #dk-nav button{font-size:15px}
+  [data-flow] #chat-page .route #steps{gap:5px}
+  [data-flow] #chat-page .route #steps .box{display:grid;align-content:center;justify-items:center;min-height:58px;padding:8px 4px;gap:4px;text-align:center}
+  [data-flow] #chat-page .route #steps .box strong{font-size:clamp(12px,3.37vw,15px);margin:0;line-height:1.27}
+  [data-flow] #chat-page .route .step-no,[data-flow] .route .deal-icon,[data-flow] .route #steps small{display:none}
+  [data-flow] .directory{padding:16px}
+  [data-flow] .catalog-list{grid-template-columns:1fr}
+  [data-flow] .directory-head{align-items:flex-start;flex-wrap:wrap}
+  [data-flow] .directory-head .search{width:100%;margin-top:10px;min-width:0}
+  [data-flow] footer{margin-top:auto;font-size:13px;gap:6px 14px;padding-block:12px}
+  [data-flow] .shell>.layout{margin-bottom:26px}
+  [data-flow] .choices-wrap{margin:14px 0}
+  [data-flow] .input-shell{padding:10px 9px 9px;gap:4px;flex-wrap:wrap}
+  [data-flow] .input-shell #message{flex:1 0 100%;order:-1}
+  [data-flow] #send{margin-left:auto;font-size:1rem;padding:10px 14px;gap:9px}
+  [data-flow] .composer-meta{font-size:13px;text-align:left}
+  [data-flow] .composer-meta .enter-hint{display:none}
+  .flow-start[data-flow] .flow-wave{height:clamp(96px,28vw,156px)}
+  .flow-start[data-flow] .hero,.flow-start[data-flow="2"] .hero{min-height:0;text-align:center;align-self:center;width:100%;margin:8px auto 0}
+  .flow-start[data-flow] .hero .flow-question,.flow-start[data-flow="2"] .hero #page-title{font-size:clamp(35px,10.6vw,55px);line-height:1.04;letter-spacing:-.06em}
+  .flow-start[data-flow] .hero p{font-size:1.045rem;color:#c5d0df;margin:15px auto 0;line-height:1.4;max-width:30em}
+  .flow-start[data-flow] .layout:not(.dk-active){margin-top:22px}
+  .flow-start:not([data-flow="2"]) .conversation{grid-template-columns:minmax(0,1fr)}
+  .flow-start:not([data-flow="2"]) #chat-page #dk-nav{grid-area:2/1/3/-1;padding:5px 0;justify-content:space-between;gap:8px}
+  .flow-start:not([data-flow="2"]) .panel-head{grid-area:3/1/4/-1;min-width:0;justify-content:space-between;padding:6px 0;gap:10px}
+  .flow-start:not([data-flow="2"]) #chat-page .side{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:16px}
+  .flow-start:not([data-flow="2"]) #chat-page .side .panel{display:grid;flex:none;width:auto}
+  .flow-start #chat-page #message{font-size:1.05rem;min-height:2.9em}
+  .flow-start #chat-page .input-shell{padding:13px 10px 10px;gap:6px 3px}
+  .flow-start #chat-page #send{min-height:48px}
+  .flow-start #chat-page .choices-wrap{text-align:left;margin:18px 0 8px}
+  .flow-start[data-flow="1"] #choices{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+  .flow-start[data-flow="1"] #choices .starter{border-bottom:1px solid var(--line);border-radius:0;min-height:51px;font-size:1.015rem}
+  .flow-start[data-flow="2"] .flow-wave{height:86px;mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 90%,transparent 100%)}
+  .flow-start[data-flow="2"] .hero #page-title{font-size:clamp(27px,7vw,42px)}
+  .flow-start[data-flow="2"] .hero p{font-size:1rem;line-height:1.36;margin:10px auto 0}
+  .flow-start[data-flow="2"] #chat-page.layout{margin:16px 0;gap:12px}
+  .flow-start[data-flow="2"] #chat-interior{padding:15px 12px 8px}
+  .flow-start[data-flow="2"] #chat-page #welcome{padding-bottom:14px}
+  .flow-start[data-flow="2"] #welcome h3{font-size:1.15rem;line-height:1.27}
+  .flow-start[data-flow="2"] #choices{grid-template-columns:1fr}
+  .flow-start[data-flow="3"] .flow-wave{height:78px}
+  .flow-start[data-flow="3"] .hero .flow-question{font-size:clamp(29px,7.85vw,46px)}
+  .flow-start[data-flow="3"] #choices{grid-template-columns:1fr;gap:6px}
+  .flow-start[data-flow="3"] #choices .starter{display:flex;flex-direction:row;align-items:center;font-size:.96rem;gap:11px;padding:9px 12px;min-height:47px}
+  .flow-start[data-flow="3"] #choices .starter .subject-icon{font-size:1.16rem}
+  .flow-start[data-flow="3"] .hero p{font-size:.97rem;margin-top:8px}
+  .flow-start[data-flow="3"] #chat-page #choices-wrap{margin:0 0 16px}
+  .flow-start[data-flow="3"] #chat-page .composer{margin-bottom:15px}
+  .flow-start[data-flow="4"] .hero{align-self:start;text-align:left;width:100%;margin:19px 0 0}
+  .flow-start[data-flow="4"] .hero .flow-question{width:66%;font-size:clamp(31px,8.35vw,46px)}
+  .flow-start[data-flow="4"] .hero p{max-width:100%;font-size:1.025rem;margin:14px 0 0;text-wrap:pretty}
+  .flow-start[data-flow="4"] .flow-wave{width:40%;height:96px;top:119px}
+  .flow-start[data-flow="4"] #chat-page .input-shell #message{min-height:4.6em}
+  .flow-start[data-flow="4"] #chat-page #dictate{padding-inline:12px}
+  .flow-start[data-flow="5"] .hero .flow-question{font-size:clamp(34px,10vw,59px)}
+  .flow-start[data-flow="5"] .flow-wave{height:85px}
+  .flow-start[data-flow="5"] .panel-head>div{display:block}
+  .flow-start[data-flow="5"] #chat-page .input-shell #message{font-size:1.08rem;min-height:3em}
+  .flow-start[data-flow="5"] .hero p{font-size:1rem}
+  [data-flow="5"] #chat-page #send{width:100%;min-height:55px;font-size:1rem}
+  [data-flow="5"] #chat-page #dictate .flow-label{font-size:.96rem}
+  [data-flow="5"] .composer-meta{font-size:15px}
+  .flow-start[data-flow="5"] #choices .starter{font-size:1.04rem}
+  [data-flow]:is(.flow-catalog,.flow-work) .hero{margin:0;min-height:0;max-width:80%;padding:17px 0 0}
+  [data-flow]:is(.flow-catalog,.flow-work) .flow-wave{position:absolute;top:120px;right:0;width:28%;height:74px;pointer-events:none;mask-image:linear-gradient(90deg,transparent,black 32%)}
+  [data-flow]:is(.flow-catalog,.flow-work) .hero h1{font-size:clamp(23px,6.2vw,35px)}
+  [data-flow]:is(.flow-catalog,.flow-work) .hero p{font-size:.9rem;max-width:none}
+  .flow-work[data-flow] .hero p{display:none}
+  .flow-work[data-flow] #chat-interior{padding:0 13px 14px}
+  .flow-work[data-flow] .bubble{max-width:97%;font-size:1rem}
+  .flow-work[data-flow] .match-ready{padding:10px}
+  .flow-work[data-flow] .match-ready .primary{width:100%}
+  .flow-work[data-flow] .choice{font-size:.98rem}
+  .flow-work[data-flow] .result{padding:14px}
+  .flow-work[data-flow] .result .actions button{white-space:normal}
+  [data-flow] .dk-modal{padding:18px}
+}
+@media(max-width:548px){
+  .flow-start:not([data-flow="4"]):not([data-flow="5"]) #chat-page .input-shell #dictate .flow-label{display:none}
+  .flow-start[data-flow="4"] #chat-page #send{width:100%}
+  .flow-start[data-flow="4"] #chat-page #dictate{flex:1}
+  [data-flow] .input-tool{padding:6px}
+  [data-flow] #dictate[data-language]:after{display:none}
+  [data-flow] .panel-head .agent-mark{display:none}
+  [data-flow] .panel-head #chat-title{font-size:1rem}
+  [data-flow] .top-inner .profile-tools{gap:6px}
+  [data-flow] .panel-head .locale-selector select{min-width:116px;max-width:120px;font-size:13px}
+  .flow-start[data-flow="2"] #chat-page #send{padding-inline:11px;font-size:.95rem}
+  .flow-start[data-flow="2"] .panel-head{padding-inline:12px}
+}
+@media(max-width:389px){
+  :root[data-flow]{--pad:14px}
+  [data-flow] .top-inner .brand{font-size:19px;gap:4px}
+  [data-flow] .top-inner .brand img{width:28px}
+  [data-flow] .profile-tools :is(#notice-open,#account-trigger),[data-flow] .profile-tools .flow-open{height:40px;min-height:40px;min-width:40px}
+  [data-flow] .profile-tools #notice-open,[data-flow] .profile-tools #account-trigger{width:40px}
+  [data-flow] .top-inner .flow-open i{display:none}
+  .flow-start #chat-page #send{font-size:.93rem;padding-inline:10px;gap:6px}
+  .flow-start:not([data-flow="5"]) #send i{display:none}
+  [data-flow] #chat-page .route #steps .box strong{font-size:11.5px}
+  [data-flow] #main-nav a{font-size:12px}
+  [data-flow] .profile-tools .flow-open{font-size:13px}
+}
+@media(max-width:355px){
+  [data-flow] .top-inner .profile-tools{gap:4px}
+  [data-flow] #main-nav{gap:6px}
+  [data-flow] #main-nav a{font-size:11.7px}
+  [data-flow] .input-shell .input-tool{min-width:40px}
+  .flow-start[data-flow="2"] #chat-page #send{width:100%}
+  .flow-start[data-flow="2"] #chat-page .input-shell #dictate .flow-label:not(.flow-stop){display:inline}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-flow] .input-shell{transition:box-shadow .16s,border-color .16s}
+  [data-flow] .starter .arrow{transition:transform .23s ease}
+  [data-flow] .starter:hover .arrow{transform:translate(2px,-2px)}
+  [data-flow] .send i{transition:transform .2s}
+  [data-flow] .send:not(:disabled):hover i{transform:translateX(3px) rotate(90deg)}
+  .flow-catalog .directory{animation:flowOpen .22s ease-out}
+  .flow-work[data-flow] .conversation{animation:flowEnter .18s ease-out}
+  @keyframes flowEnter{from{opacity:.55}}
+}
+
+/* A short masthead, a bounded conversation and two content-sized rails. */
+.flow-thread{display:contents}
+.flow-range,.link-from,.link-to{display:none}
+[data-flow] .flow-wave{position:relative;min-width:0;flex:none;isolation:isolate}
+.flow-weave{display:block;width:100%;height:100%}
+[data-flow] .flow-wave .flow-weave{touch-action:pan-y pinch-zoom}
+:root[data-flow]:not([data-flow="5"]){--body:15px;--small:13px;--radius:12px;--button:8px}
+:root[data-flow]{--edge:clamp(min(60px,17%),11.2%,128px);--ice:#98d5ff;--gold:#ffdaa4}
+[data-flow] .shell>.flow-wave{mask-image:none;background:none;opacity:1}
+@media(min-width:761px){[data-flow]:is(.flow-catalog,.flow-start[data-flow="2"]) .shell>.flow-wave{width:44%;align-self:end;margin-right:0}}
+.flow-work[data-flow] .shell>.flow-wave{width:100%;margin:1px auto 0;height:clamp(54px,8.2dvh,82px)}
+.flow-work[data-flow]:not(.flow-meta) .shell>.hero{position:absolute;width:1px;height:1px;min-height:0;clip-path:inset(50%);white-space:nowrap;overflow:hidden;padding:0;margin:0}
+.flow-work.flow-meta .shell>.hero{margin:0;min-height:0;max-width:100%;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.flow-work.flow-meta .shell>.hero h1{font-size:1.24rem}
+.flow-work.flow-meta .shell>.hero p{margin:0;font-size:.95rem}
+
+/* The three steps belong to the two endpoints and the joint between them. */
+.flow-work[data-flow] #chat-page .route #steps {
+  display:grid;grid-template-columns:var(--outer-step,clamp(min(120px,34%),22.4%,256px)) minmax(0,1fr) var(--outer-step,clamp(min(120px,34%),22.4%,256px));gap:0;align-items:center;margin:0}
+.flow-work[data-flow] #chat-page .route #steps li.box {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:30px;margin:0;
+  border:none;border-radius:6px;padding:4px 2px;background-color:transparent;color:var(--muted)}
+.flow-work[data-flow] #chat-page .route #steps li.box[aria-current=step] {
+  background-image:linear-gradient(90deg,transparent,#9bd9ff09,transparent);color:var(--ink)}
+.flow-work[data-flow] #chat-page .route #steps li.box strong{
+  font-size:.94rem;line-height:1.2;font-weight:470;margin:0;letter-spacing:-.02em;text-align:center}
+.flow-work[data-flow] #chat-page .route #steps li.box[aria-current=step] strong{font-weight:620}
+.flow-work[data-flow] #chat-page #steps .step-no{
+  display:inline-grid;flex:none;place-items:center;float:none;margin:0;width:19px;height:19px;background:#1a222e;color:#b9c9de;font-size:12px;font-weight:570}
+.flow-work[data-flow] #chat-page .route #steps .done .step-no{color:#9edbff;background:#18384a}
+.flow-work[data-flow] #chat-page #steps [aria-current=step] .step-no{background:var(--ice);color:#082338}
+.flow-work[data-flow] #chat-page #steps li:last-child[aria-current=step] .step-no{background:var(--gold);color:#382815}
+.flow-work[data-flow] #chat-page .route #steps .box::before,.flow-work[data-flow] #chat-page #steps .deal-icon{display:none}
+.flow-work[data-flow] #chat-page #steps small{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.flow-work[data-flow] .shell #chat-page{margin:1px 0 0;gap:12px;min-width:0}
+.flow-work[data-flow] .bubble{font-size:.99rem;line-height:1.48;padding:10px 14px;max-width:min(86%,70ch);font-weight:430;letter-spacing:-.011em}
+.flow-work[data-flow] #messages:not(:empty){padding:4px 1px 3px;gap:9px}
+.flow-work[data-flow] .bubble.user{color:#eaf6ff;background:#1c3e59;border:1px solid #2b5370;border-radius:13px 3px 13px 13px}
+.flow-work[data-flow] .bubble.assistant{background:#1b2431;border-radius:3px 13px 13px 13px}
+.flow-work[data-flow] .bubble.user :is(.dk-by,.dk-meta){color:#c6e2fc}
+.flow-work[data-flow] .bubble.user .dk-file-card .dk-meta{color:#334f69}
+.flow-work[data-flow] .bubble.assistant .dk-meta{color:var(--muted)}
+.flow-work[data-flow] .choices-wrap{margin:10px 0}
+.flow-work[data-flow] .choices{gap:6px}
+.flow-work[data-flow] .choice-label{font-size:.84rem;margin:0 0 6px}
+.flow-work[data-flow] .match-ready{margin-top:8px;padding:7px 10px;gap:8px}
+.flow-work[data-flow] .match-ready p{font-size:.89rem}
+.flow-work[data-flow] .match-ready button{font-size:.91rem;min-height:36px;padding:8px 13px}
+.flow-work[data-flow] .conversation #choices .choice{font-size:.92rem;padding:7px 11px;min-height:35px;font-weight:490;border-radius:8px;line-height:1.28}
+.flow-work[data-flow] .conversation .feedback{margin:6px 0;padding:7px 11px}
+.flow-work[data-flow] #chat-page .panel-head{min-height:54px;padding:9px 16px;gap:10px;border-color:#26303f}
+.flow-work[data-flow] #chat-page .panel-head #chat-title{font-size:1.02rem;letter-spacing:-.018em;font-weight:600;line-height:1.3}
+.flow-work[data-flow] .panel-head .mode{font-size:.8rem;line-height:1.35}
+.flow-work[data-flow] .agent-mark{font-size:20px}
+.flow-work[data-flow] #chat-page .composer-meta{margin-top:6px;min-height:19px;font-size:.82rem;gap:4px 10px;flex-wrap:wrap}
+.flow-work[data-flow] .history-shortcut{min-height:26px;font-size:.865rem;padding-block:2px}
+.flow-work[data-flow] .input-shell{align-items:center;background:#101721;border-color:#46556b;gap:5px;border-radius:11px;padding:7px}
+.flow-work[data-flow] .input-shell:focus-within{border-color:var(--ice)}
+.flow-work[data-flow] #chat-page #message{font-size:1rem;line-height:1.47;min-height:calc(1lh + 12px);padding:6px 4px;max-height:min(calc(7lh + 14px),30dvh)}
+.flow-work[data-flow] .input-tool{font-size:19px;min-width:37px;min-height:38px;padding:7px}
+.flow-work[data-flow] #dictate[data-language]:after{font-size:10px}
+.flow-work[data-flow] .input-shell .send{align-self:center;gap:8px;min-height:38px;font-size:.92rem;border-radius:7px;padding:9px 14px;line-height:1.3}
+.flow-work[data-flow] .input-shell .send:disabled{background:#8da1b7}
+.flow-work[data-flow] .results-head{margin:0 0 12px;padding:4px 0 0}
+.flow-work[data-flow] :is(#results,#handoff){min-width:0;overflow-wrap:anywhere}
+.flow-work[data-flow] #chat-interior #handoff .handoff{margin-top:0}
+.flow-work[data-flow] .dk-active #dk-bar{padding-top:10px;margin-top:8px}
+.flow-work[data-flow] .dk-active #dk-bar .dk-composer{padding:5px 8px;gap:7px}
+.flow-work[data-flow] .dk-active #dk-bar .dk-composer textarea{min-height:calc(1lh + 16px)}
+.flow-work[data-flow] .dk-active #dk-bar .dk-composer .primary{min-height:39px;width:39px;height:39px;padding:8px;border-radius:9px}
+.flow-work[data-flow] .dk-active #dk-bar .dk-line{gap:7px;margin-bottom:7px}
+.flow-work[data-flow] .dk-active #dk-bar .dk-line .secondary{min-height:32px;padding:6px 10px;font-size:.88rem}
+
+/* Smaller controls on a desktop keep the full input available to a short screen. */
+@media(min-width:861px){
+  :root[data-flow]{--pad:clamp(20px,4.35vw,84px)}
+  :root[data-flow].flow-work,:root[data-flow="2"]{
+    --pad:clamp(17px,3.55vw,78px);--max:1470px;
+    --orders:clamp(183px,15.75vw,222px);--brief:clamp(208px,16.9vw,238px)}
+  [data-flow] .top-inner{min-height:62px;padding-block:10px;gap:10px}
+  [data-flow] .topbar .top-inner .brand{font-size:22px;gap:7px}
+  [data-flow] .topbar .top-inner .logo-art{width:32px;height:32px}
+  [data-flow] .topbar #main-nav{order:initial;flex:0 1 auto;gap:clamp(13px,1.9vw,32px)}
+  [data-flow] .topbar #main-nav a{min-height:37px;padding:8px 0;font-size:14px;line-height:1.35;white-space:nowrap}
+  [data-flow] .topbar .profile-tools{gap:7px}
+  [data-flow] .topbar .profile-tools button{border-radius:8px;min-width:36px;min-height:36px;height:36px;padding:6px 11px;gap:7px;font-size:13px}
+  [data-flow] .topbar .profile-tools :is(#account-trigger,#notice-open){width:36px;padding:6px;font-size:17px}
+  [data-flow] .profile-tools #notice-open svg{width:18px;height:18px}
+  [data-flow] .profile-tools .association{font-size:13px}
+  [data-flow] .profile-tools #notice-count{font-size:10px;min-width:17px;height:17px;line-height:15px}
+  [data-flow] .shell footer{padding:8px 0;gap:12px;font-size:12px;border-color:#202935}
+  [data-flow] .shell footer a{min-height:23px}
+  .flow-work[data-flow] #chat-page,.flow-start[data-flow="2"] #chat-page.layout{
+    display:grid;grid-template-columns:minmax(0,1fr) var(--brief);column-gap:13px}
+  .flow-work[data-flow] #chat-page.has-projects,.flow-start[data-flow="2"] #chat-page.has-projects{
+    grid-template-columns:var(--orders) minmax(0,1fr) var(--brief)}
+  .flow-work:is([data-flow="4"],[data-flow="5"]) #chat-page.has-projects{
+    grid-template-columns:minmax(0,1fr) var(--brief);max-width:1210px;margin-inline:auto;width:100%}
+  .flow-work[data-flow] #chat-page .side,.flow-start[data-flow="2"] #chat-page .side{gap:6px;min-width:0;padding:0}
+  .flow-work[data-flow] #chat-page .side .panel,.flow-start[data-flow="2"] #chat-page .side .panel{border-radius:12px;padding:14px}
+  [data-flow] #chat-page .side #how{font-size:.865rem;line-height:1.32;min-height:32px;gap:6px;padding:4px 2px;text-align:left}
+  [data-flow] #chat-page .side #how .bi{font-size:14px}
+  [data-flow] #chat-page .side .brief-head{min-height:0;padding:0 0 10px;margin:0 0 10px;gap:5px}
+  [data-flow] #chat-page .side .brief-head h2,[data-flow] #chat-page .side #dk-order h3{
+    font-size:1rem;font-weight:595;letter-spacing:-.024em;gap:7px;line-height:1.35}
+  [data-flow] #chat-page .side .brief-head h2 i{width:16px;height:16px}
+  [data-flow] #chat-page #brief-fields{margin:0}
+  [data-flow] #chat-page #brief-fields>div{margin-top:8px;padding-top:8px}
+  [data-flow] #chat-page #brief-fields>div:first-child{margin:0;border-top:0;padding-top:0}
+  [data-flow] #chat-page #brief-fields dt{font-size:.805rem;font-weight:545;color:var(--muted)}
+  [data-flow] #chat-page #brief-fields dd{font-size:.92rem;font-weight:425;line-height:1.44;margin:3px 0 0;letter-spacing:-.01em}
+  [data-flow] #chat-page .side .brief .wide{flex:none;align-self:start;justify-content:start;max-width:100%;width:fit-content;
+    border-radius:7px;font-weight:505;font-size:.89rem;text-align:left;gap:9px;min-height:33px;padding:6px 8px;margin:0}
+  [data-flow] #chat-page .side .brief .wide i{font-size:14px;color:var(--ice)}
+  [data-flow] #chat-page .side .brief .secondary{border-color:transparent;background:none;color:#deebf8;margin-left:-7px}
+  [data-flow] #chat-page .side .brief .secondary:hover{background:#203044}
+  [data-flow] #chat-page .side .brief .primary{color:var(--hi);background:#243c51;padding:8px 10px;margin:3px 0}
+  [data-flow] #chat-page .side .brief .primary:hover{background:#335574}
+  [data-flow] #chat-page .side .brief:has(.wide:not([hidden])) #brief-fields:not(:empty){padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  [data-flow] #chat-page .side :is(.dk-insight,.dk-summary,.dk-wait){padding:10px;gap:8px}
+  [data-flow] #chat-page .side .dk-link{font-size:.89rem}
+  [data-flow] #chat-page .side .dk-link i{font-size:15px}
+  [data-flow] #chat-page .side .dk-summary .dk-line{gap:5px}
+  [data-flow] #chat-page .side .dk-summary .dk-line button{justify-content:start;text-align:left}
+  .flow-work[data-flow] #chat-page .brief{display:flex;flex-direction:column;align-items:stretch}
+  .flow-work[data-flow] #dk-rail,.flow-start[data-flow="2"] #dk-rail{padding:13px 9px 6px;top:10px}
+  [data-flow] #dk-rail h2{font-size:1rem;font-weight:595;letter-spacing:-.026em}
+  .flow-work[data-flow] #chat-page #dk-rail h2,.flow-start[data-flow="2"] #dk-rail h2{padding:0 4px;margin:0 0 8px}
+  [data-flow] #chat-page #dk-rail .project-create{font-size:.9rem;letter-spacing:-.015em;min-height:34px;
+    background:#21384d;color:#e3f2ff;gap:7px;white-space:normal;width:fit-content;max-width:100%;
+    border:1px solid #335571;padding:6px 12px;margin:0 0 0 3px}
+  [data-flow] #chat-page #dk-rail .project-create:hover{background:#2c4b65;border-color:#75aed5}
+  [data-flow] #chat-page .projects-list{gap:3px;margin:10px 0 8px}
+  [data-flow] #chat-page .projects-list .project-item{border-radius:8px}
+  [data-flow] #chat-page .projects-list .project-item.current{background:#1c3041;box-shadow:inset 0 0 0 1px #31516a}
+  [data-flow] #chat-page .projects-list .project-main{padding:9px 0 9px 8px;border-radius:8px;background:transparent}
+  [data-flow] #chat-page .projects-list .project-main strong{font-size:.91rem;font-weight:530;line-height:1.37;letter-spacing:-.016em}
+  [data-flow] #chat-page .project-main[aria-current] strong{color:var(--ice)}
+  [data-flow] #chat-page .projects-list .project-status{font-size:.81rem;line-height:1.3;letter-spacing:-.015em;gap:5px;margin-top:4px}
+  [data-flow] #chat-page .projects-list .project-status i{font-size:12px}
+  [data-flow] #chat-page .project-move{width:28px;height:33px;font-size:13px;margin:0 1px 0 0}
+  [data-flow] #chat-page .project-foot{gap:5px;margin:0;padding:4px 5px 0}
+  [data-flow] #chat-page .project-foot button{font-size:.85rem;min-height:31px}
+  [data-flow] .panel-head .locale-selector select{height:33px;font-size:.84rem;padding-block:3px;min-width:109px;max-width:125px;border-radius:7px}
+  [data-flow] .panel-head .locale-selector i{font-size:14px}
+  .flow-work[data-flow] .has-projects #dk-nav{padding:3px 14px}
+  .flow-work[data-flow] #dk-nav .dk-link{font-size:.88rem;min-height:31px}
+}
+/* Show the first match as soon as possible. The reasoning and the impact
+   calculator can each expand in place, with their original content intact. */
+[data-flow] #results>.task-analysis{padding:0 13px;border:1px solid var(--line);border-radius:10px;margin:0}
+[data-flow] #results .flow-analysis{margin:0;padding:0;border:0}
+[data-flow] #results .flow-analysis summary{display:flex;align-items:center;gap:8px;justify-content:space-between;
+  color:var(--v);cursor:pointer;min-height:42px;padding:8px 0;list-style:none}
+[data-flow] #results .flow-analysis summary::-webkit-details-marker{display:none}
+[data-flow] #results .flow-analysis summary:hover h4{color:var(--ink)}
+[data-flow] #results .flow-analysis h4{color:var(--v);display:inline-flex;align-items:center;gap:8px;margin:0;font-size:.98rem;letter-spacing:-.02em}
+[data-flow] #results .flow-analysis[open]{padding-bottom:12px}
+[data-flow] #results .flow-analysis[open] summary>.bi{transform:rotate(180deg)}
+[data-flow] #results .flow-analysis summary:focus-visible{outline:2px solid var(--v);outline-offset:1px}
+[data-flow] #results .flow-analysis p{margin:4px 0 0}
+[data-flow] #results>.decision{border-radius:10px;padding-inline:13px}
+[data-flow] #results>.decision summary{min-height:42px;padding:9px 0}
+[data-flow] #results>.decision summary b{display:inline;margin-left:6px;line-height:1.45;font-size:.95rem;font-weight:510}
+[data-flow] #results>.decision .exercise-line{padding:7px 0;gap:6px}
+[data-flow] #results>.decision .exercise-line button{font-size:.89rem;min-height:34px;padding:6px 12px}
+[data-flow] #results .compare-count,[data-flow] #results .member-heading{margin:0}
+[data-flow] #results>*+:is(.task-analysis,.decision,.compare-count,.member-heading){margin-top:10px}
+[data-flow] #results>.results-head+.task-analysis{margin-top:9px}
+[data-flow] #results>.results-head button{min-height:36px;font-size:.92rem;padding:6px 12px}
+@media(min-width:861px) and (min-height:500px){
+  :root.flow-work[data-flow] body{height:100vh;height:100dvh;min-height:0}
+  .flow-work[data-flow] .shell{flex:1 1 0;min-height:0}
+  .flow-work[data-flow] .topbar,.flow-work[data-flow] .shell footer{flex:none}
+  .flow-work[data-flow] .shell footer{padding:6px 0;border:none}
+  .flow-work[data-flow] .shell #chat-page{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-items:start}
+  .flow-work[data-flow] .shell #chat-page .route{grid-column:1/-1}
+  .flow-work[data-flow] #chat-page .conversation{
+    display:flex;flex-direction:column;min-height:0;height:100%;margin:0;overflow:hidden}
+  .flow-work[data-flow] #chat-page .conversation .panel-head{flex:none;min-height:51px;max-height:min(142px,18dvh);overflow-y:auto;scrollbar-width:thin}
+  .flow-work[data-flow] #chat-page #dk-nav{flex:none}
+  .flow-work[data-flow] #chat-page #chat-interior{
+    display:block;position:relative;min-height:0;flex:1 1 0;padding:0;overflow:auto;scrollbar-width:thin;overflow-anchor:none}
+  .flow-work[data-flow] #chat-interior .flow-thread{
+    height:100%;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;
+    padding:0 clamp(12px,1.22vw,21px) 9px}
+  .flow-work[data-flow] #chat-interior .flow-thread>*{flex:none}
+  .flow-work[data-flow] #chat-interior #log{
+    flex:1 1 0;min-height:clamp(94px,15dvh,140px);max-height:none;overflow-y:auto;overflow-x:hidden;
+    padding:9px 5px 6px 0;margin:0 -4px 0 0;scrollbar-color:#405169 transparent;scroll-padding-block:6px}
+  .flow-work[data-flow] #chat-interior :is(#results,#handoff):not(:empty){
+    display:flow-root;min-height:100%;padding:14px clamp(12px,1.22vw,21px) 20px}
+  .flow-work[data-flow] #chat-interior #results>.results-head:first-child{margin:0;padding:0}
+  .flow-work[data-flow] #chat-interior #results>.results-head h3{font-size:1.16rem;font-weight:600;letter-spacing:-.03em}
+  .flow-work[data-flow] #chat-interior #feedback:not([hidden]){max-height:18dvh;overflow:auto}
+  .flow-work[data-flow] #chat-interior .choices-wrap:not([hidden]){max-height:clamp(90px,18dvh,176px);overflow:auto;scrollbar-width:thin;padding:4px;margin:6px -4px}
+  .flow-work[data-flow] #chat-interior #dk-bar:not(:empty){max-height:36dvh;overflow:auto;scrollbar-width:thin}
+  .flow-work[data-flow] #chat-interior #dk-status:not(:empty){max-height:24dvh;overflow:auto;scrollbar-width:thin}
+  .flow-work[data-flow] #chat-page .panel-head .flow-range:not([hidden]){
+    display:inline-flex;align-items:center;justify-content:center;flex:none;gap:3px;white-space:nowrap;letter-spacing:-.01em;
+    margin-left:auto;border:1px solid #2e3b4a;border-radius:8px;padding:2px;background:#0b1017}
+  .flow-work[data-flow] #chat-page .panel-head .flow-range:not([hidden])+.locale-selector{margin-left:0}
+  .flow-work[data-flow] .flow-segment{display:inline-flex;align-items:center;gap:6px;min-height:29px;font-size:.86rem;
+    font-weight:520;line-height:1.25;letter-spacing:-.015em;border:0;border-radius:6px;background:none;color:var(--muted);padding:4px 10px}
+  .flow-work[data-flow] .flow-segment .bi{font-size:1.035em;color:#9ccceb}
+  .flow-work[data-flow] .flow-segment[aria-pressed=true]{color:white;background:#25394d}
+  .flow-work[data-flow] .flow-segment:is(:hover,:focus-visible){color:var(--v);background:var(--light);outline-offset:-1px}
+  .flow-work[data-flow] #dk-rail{align-self:start;max-height:100%;position:static;overflow:auto;scrollbar-width:thin}
+  .flow-work[data-flow]:is([data-flow="1"],[data-flow="2"],[data-flow="3"]) #dk-rail{display:flex;flex-direction:column}
+  .flow-work[data-flow] #dk-rail>:not(.projects-list){flex:none}
+  .flow-work[data-flow] #dk-rail .projects-list{min-height:63px;max-height:none;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+  .flow-work[data-flow] #chat-page .side{height:auto;max-height:100%;display:flex;flex-direction:column;align-self:start;min-height:0;overflow:auto;scrollbar-width:thin}
+  .flow-work[data-flow] #chat-page .side .brief{min-height:0;max-height:100%;flex:1 1 auto;overflow-y:auto;scrollbar-width:thin}
+  .flow-work[data-flow] .brief :is(#brief-fields,#brief-empty){min-height:0;flex:1 1 auto;overflow:auto;scrollbar-width:thin}
+  .flow-work[data-flow] .brief #brief-fields:not(:empty){min-height:69px;scrollbar-gutter:stable}
+  .flow-work[data-flow] #chat-page .side #how,.flow-work[data-flow] .brief-head{flex:none}
+  .flow-work[data-flow] :is(#chat-interior,#brief-fields,.side,#dk-rail,.projects-list){scrollbar-color:#405169 transparent}
+  .flow-work[data-flow] .panel-head .locale-selector select{height:34px}
+  .flow-work[data-flow] #dk-rail .project-create{align-self:start}
+}
+@media(min-width:861px) and (max-width:1230px) {
+  :root[data-flow].flow-work,:root[data-flow="2"]{
+    --pad:clamp(14px,1.95vw,26px);--orders:clamp(169px,17vw,194px);--brief:clamp(182px,19vw,216px)}
+  [data-flow] .topbar #main-nav{gap:14px;flex-shrink:1}
+  [data-flow] .topbar #main-nav a{font-size:13px}
+  [data-flow] .topbar .profile-tools .association{display:none}
+  [data-flow] .topbar #nav-sign span:first-child{display:none}
+  [data-flow] .topbar #nav-sign span:last-child{display:inline}
+  .flow-work[data-flow] .shell #chat-page{gap:10px}
+  .flow-work[data-flow] .shell #chat-page .panel-head{padding-inline:11px;gap:7px}
+  .flow-work[data-flow] .shell #chat-page .side .panel{padding:11px}
+  .flow-work[data-flow] #chat-page #dk-rail{padding-inline:6px}
+  .flow-work[data-flow] #chat-page .projects-list .project-main strong{font-size:.865rem}
+  .flow-work[data-flow] #chat-page .side #how{font-size:.815rem}
+  .flow-work[data-flow] #chat-page .side .brief-head h2{font-size:.94rem}
+  .flow-work[data-flow] .flow-range .flow-segment{padding-inline:7px}
+  .flow-work[data-flow] .flow-range .flow-segment i{display:none}
+  .flow-work[data-flow] #chat-page .route #steps{--outer-step:25%}
+  .flow-work[data-flow] #chat-page .route #steps li.box strong{font-size:.86rem}
+  .flow-work[data-flow] #chat-page .panel-head .locale-selector select{max-width:110px;min-width:102px;font-size:12px}
+  .flow-work[data-flow] #chat-page .input-shell .send .flow-label{display:inline}
+}
+@media(min-width:861px) and (max-width:1000px){
+  .flow-work[data-flow]:not([data-flow="4"],[data-flow="5"]) #chat-page.has-projects #dk-nav{display:none}
+  .flow-work[data-flow] #chat-page .panel-head .agent-mark{display:none}
+  .flow-work[data-flow] #chat-page .input-shell .send .flow-label{display:none}
+  .flow-work[data-flow] #chat-page .panel-head .locale-selector select{min-width:85px;max-width:99px}
+  .flow-work[data-flow] #chat-page .panel-head .mode{font-size:.745rem}
+  .flow-work[data-flow] .match-ready p{flex-basis:128px}
+  .flow-work[data-flow] #chat-page .route #steps{--outer-step:27%}
+  .flow-work[data-flow] #chat-page .route #steps li.box strong{font-size:.83rem}
+}
+@media(min-width:861px) and (max-height:720px){
+  .flow-work[data-flow] .topbar .top-inner{min-height:51px;padding-block:6px}
+  .flow-work[data-flow] .shell>.flow-wave{height:clamp(34px,6.6dvh,48px)}
+  .flow-work[data-flow] #chat-page .route #steps li.box{min-height:24px;padding:1px 2px}
+  .flow-work[data-flow] .shell #chat-page{row-gap:7px}
+  .flow-work[data-flow] .shell #chat-page .panel-head{padding-block:5px;min-height:44px}
+  .flow-work[data-flow] .shell footer{padding:2px 0}
+  .flow-work[data-flow] #chat-interior .flow-thread{padding-bottom:6px}
+  .flow-work[data-flow] #chat-interior #log{padding:5px 4px 3px 0}
+  .flow-work[data-flow] #chat-interior .choices-wrap:not([hidden]){margin-block:3px}
+  .flow-work[data-flow] #chat-page .composer-meta{margin-top:3px}
+  .flow-work[data-flow] .match-ready{margin-top:5px;padding:4px 7px}
+  .flow-work[data-flow] .match-ready button{min-height:31px}
+  .flow-work[data-flow] .conversation #choices .choice{padding:5px 9px;min-height:31px}
+  .flow-work[data-flow] .input-shell{padding:5px}
+}
+[data-flow] .topbar .profile-tools #flow-open{min-height:40px;height:40px}
+/* Place the two labels just below the endpoints of the thread. */
+.flow-start[data-flow] :is(.link-from,.link-to){display:block;position:absolute;top:calc(50% + 17px);font-size:13px;
+  font-weight:510;line-height:1.26;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+.flow-start[data-flow] .link-from{left:var(--edge);transform:translateX(-50%);color:var(--ice)}
+.flow-start[data-flow] .link-to{right:var(--edge);transform:translateX(50%);color:var(--gold)}
+.flow-start[data-flow="1"] .shell>.flow-wave{
+  width:min(100%,1170px);height:clamp(115px,20svh,223px);margin:clamp(0px,calc(5svh - 34px),32px) auto 0}
+.flow-start[data-flow="1"] .hero .flow-question{
+  font-size:clamp(38px,min(4.2vw,6.6svh),60px);font-weight:490;line-height:1.12;letter-spacing:-.058em}
+.flow-start[data-flow="1"] .hero{margin:clamp(7px,1.65svh,21px) auto 0}
+.flow-start[data-flow="1"] .hero p{
+  margin-top:clamp(8px,1.3svh,16px);font-size:1.05rem;line-height:1.48;max-width:45em}
+.flow-start[data-flow="1"] #chat-page{width:min(100%,796px);margin:clamp(14px,2.7svh,30px) auto 13px}
+.flow-start[data-flow="1"] #choices .starter{font-size:.96rem;gap:8px;min-height:36px;font-weight:485;border-radius:6px;padding:6px 1px}
+.flow-start[data-flow="1"] #choices{gap:4px 20px}
+.flow-start[data-flow="1"] .choices-wrap{margin:clamp(9px,1.9svh,20px) 0}
+.flow-start[data-flow="1"] #chat-page #send{font-size:.96rem;padding:10px 16px;min-height:43px;gap:11px}
+.flow-start[data-flow="1"] #chat-page .input-shell{padding:12px;gap:6px}
+.flow-start[data-flow="1"] #chat-page #message{min-height:2.55em;padding:3px 5px;font-size:1.07rem;line-height:1.45}
+.flow-start[data-flow="1"] .input-tool{font-size:19px;min-height:42px;min-width:40px}
+.flow-start[data-flow="1"] #dictate .flow-label{font-size:.93rem}
+.flow-start[data-flow="1"] .composer-meta{margin-top:8px}
+.flow-start[data-flow="1"] .input-shell{background:#121923;border-color:#3a4b60;box-shadow:0 12px 35px #02050833}
+.flow-start[data-flow="1"] .input-shell:focus-within{border-color:var(--ice);box-shadow:0 0 0 3px #8cd8ff12}
+.flow-start[data-flow="1"] #chat-page #dictate:hover:not([aria-pressed=true]){background:#1b2c3f}
+.flow-start[data-flow="1"] #chat-page #send:enabled{background:#b4e2ff}
+.flow-start[data-flow="1"] #chat-page #send:enabled:hover{background:#caecff}
+@media(min-width:761px){
+  .flow-start:not([data-flow="2"]) #chat-page .panel-head{min-height:44px;padding:5px 0 5px 8px;gap:13px}
+  .flow-start:not([data-flow="2"]) #chat-page #dk-nav{min-height:44px;padding:3px 0;gap:15px}
+  .flow-start:not([data-flow="2"]) #dk-nav button{min-height:34px;font-size:.885rem}
+  .flow-start:not([data-flow="2"]) #chat-page .route #steps .box{min-height:44px;gap:5px;padding:5px 0}
+  .flow-start:not([data-flow="2"]) #chat-page .route #steps .box strong{font-size:.875rem}
+  .flow-start:not([data-flow="2"]) #chat-page #steps .step-no{height:18px;width:18px;font-size:11px;margin-right:4px}
+  .flow-start:not([data-flow="2"]) #chat-page .side{padding-top:8px;gap:10px}
+  .flow-start:not([data-flow="2"]) #chat-page .side .brief{gap:3px;padding:0}
+  .flow-start:not([data-flow="2"]) #chat-page .side .brief-head{padding:0;margin:0;border:0}
+  .flow-start:not([data-flow="2"]) #chat-page .side .brief-head h2{font-size:.87rem;font-weight:530;line-height:1.3}
+  .flow-start[data-flow="1"] .hero{margin-top:clamp(9px,calc(5.5svh - 22px),40px)}
+  .flow-start[data-flow="1"] .shell>.flow-wave{margin-top:auto}
+  .flow-start[data-flow="1"] .shell footer{margin-top:auto}
+  .flow-start[data-flow="1"] #choices-wrap #choices .starter .arrow{font-size:13px}
+  .flow-start[data-flow="3"] .shell>.flow-wave{margin:0 auto;width:min(100%,990px);height:clamp(80px,13.4svh,170px)}
+  .flow-start[data-flow="3"] .hero .flow-question{font-size:clamp(33px,4.9svh,50px)}
+  .flow-start[data-flow="3"] .hero p{margin-top:9px;max-width:52em;font-size:1rem}
+  .flow-start[data-flow="3"] #chat-page{margin:clamp(14px,2.5svh,24px) auto 12px;width:min(950px,100%)}
+  .flow-start[data-flow="3"] #choices-wrap{margin:0 0 13px}
+  .flow-start[data-flow="3"] #choices{gap:9px}
+  .flow-start[data-flow="3"] #choices .starter{min-height:65px;font-size:.97rem;gap:9px;padding:11px 14px}
+  .flow-start[data-flow="3"] #choices .starter .subject-icon{font-size:18px}
+  .flow-start[data-flow="3"] #choices-label{font-size:.925rem;margin-bottom:7px}
+  .flow-start[data-flow="3"] #chat-interior .composer{margin-bottom:13px}
+  .flow-start[data-flow="3"] .input-shell{padding:9px 11px}
+  .flow-start[data-flow="3"] #message{font-size:1.03rem;min-height:2em}
+  .flow-start[data-flow="3"] #send,.flow-start[data-flow="3"] .input-tool{min-height:38px;font-size:.95rem;padding-block:8px}
+  .flow-start[data-flow="3"] .input-tool i{font-size:19px}
+  .flow-start[data-flow="3"] .composer-meta{margin-top:6px}
+  .flow-start[data-flow="2"] .shell>.flow-wave{height:clamp(90px,13svh,152px);margin-left:auto}
+  .flow-start[data-flow="2"] .shell>.hero{margin-top:clamp(-152px,-13svh,-90px);min-height:clamp(90px,13svh,152px)}
+  .flow-start[data-flow="2"] .shell>.hero #page-title{font-size:clamp(28px,2.35vw,41px)}
+  .flow-start[data-flow="2"] .hero p{margin:8px 0 0;font-size:.95rem;max-width:42em}
+  .flow-start[data-flow="2"] #chat-page{margin:11px 0;gap:13px}
+  .flow-start[data-flow="2"] #chat-page .panel-head{padding:9px 15px;gap:9px}
+  .flow-start[data-flow="2"] #chat-interior{padding:12px 15px 3px}
+  .flow-start[data-flow="2"] #chat-interior .log{padding:0}
+  .flow-start[data-flow="2"] #welcome{padding-bottom:10px}
+  .flow-start[data-flow="2"] #welcome h3{font-size:1.23rem;letter-spacing:-.028em}
+  .flow-start[data-flow="2"] #welcome p{font-size:.905rem;line-height:1.42;margin-top:5px}
+  .flow-start[data-flow="2"] .input-shell{padding:9px 10px}
+  .flow-start[data-flow="2"] .input-shell #message{min-height:2.2em}
+  .flow-start[data-flow="2"] .input-shell :is(#send,.input-tool){min-height:38px;padding-block:8px}
+  .flow-start[data-flow="2"] .composer-meta{margin-top:6px}
+  .flow-start[data-flow="2"] .choices-wrap{margin:11px 0}
+  .flow-start[data-flow="2"] #choices{gap:6px}
+  .flow-start[data-flow="2"] #choices .starter{font-size:.9rem;min-height:41px;padding:8px 9px}
+  .flow-start[data-flow="2"] #choices-label{margin-bottom:7px}
+  .flow-start[data-flow="2"] #chat-page #steps .box{min-height:54px;padding:8px 12px}
+  .flow-start[data-flow="2"] #chat-page #steps .box strong{font-size:.93rem;margin-top:4px}
+  .flow-start[data-flow="2"] #dk-rail .projects-list{max-height:max(170px,100dvh - 464px)}
+  .flow-start[data-flow="5"] .shell>.flow-wave{height:clamp(84px,12.5svh,136px);width:min(100%,960px);margin:0 auto}
+  .flow-start[data-flow="5"] .hero .flow-question{font-size:clamp(37px,5.25svh,59px)}
+  .flow-start[data-flow="5"] .hero p{margin-top:9px;max-width:45em;font-size:1rem}
+  .flow-start[data-flow="5"] #chat-page{margin:14px auto}
+  .flow-start[data-flow="5"] .choices-wrap{margin:12px 0}
+  .flow-start[data-flow="5"] #choices .starter{font-size:1.04rem;min-height:47px}
+  .flow-start[data-flow="5"] .input-shell{padding-block:10px}
+  .flow-start[data-flow="5"] #message{min-height:2.2em}
+}
+@media(min-width:901px){
+  .flow-start[data-flow="4"] .shell>.flow-wave{margin:22px 0 0;width:100%;height:clamp(119px,18svh,188px)}
+  .flow-start[data-flow="4"] .hero .flow-question{font-size:clamp(39px,4.8vw,72px);line-height:1.05}
+  .flow-start[data-flow="4"] .hero p{font-size:1.07rem;line-height:1.5;margin-top:18px}
+  .flow-start[data-flow="4"] #chat-page{margin-block:18px}
+  .flow-start[data-flow="4"] #chat-page .choices-wrap{margin:13px 0}
+  .flow-start[data-flow="4"] #chat-page #choices .starter{min-height:44px;padding-block:9px;font-size:.97rem}
+  .flow-start[data-flow="4"] #chat-page .input-shell{padding:13px}
+  .flow-start[data-flow="4"] #chat-page .input-shell #message{min-height:4.7em;font-size:1.05rem}
+  .flow-start[data-flow="4"] #chat-page :is(.send,.input-tool){min-height:41px;padding-block:9px}
+}
+@media(min-width:1001px){
+  /* A returning customer has quick access to the actual order list, including trash. */
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail{
+    display:grid;grid-template-columns:144px minmax(0,1fr);grid-template-rows:auto auto 1fr;
+    column-gap:12px;row-gap:2px;padding:8px 10px;margin:0 0 10px;align-items:center}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .projects-list{
+    grid-area:1/2/4/3;min-height:0;max-height:97px;margin:0;gap:4px;
+    grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr));align-content:start}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .projects-list{
+    max-height:72px;grid-auto-rows:72px;scroll-snap-type:y proximity;scrollbar-color:#556b83 #111927}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .projects-list .project-item{scroll-snap-align:start}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .projects-list:has(.project-item) .project-empty{display:none}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .projects-list .project-main{padding:5px 0 5px 8px}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .project-foot{grid-column:1;padding:0 3px;border:none;align-self:start}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .project-foot button{min-height:28px}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail .project-create{min-height:30px;padding:4px 7px}
+  .flow-start:not([data-flow="2"]) #chat-page.flow-history #dk-rail h2{font-size:.95rem}
+  .flow-start[data-flow="1"]:has(.flow-history) .shell>.flow-wave{height:clamp(75px,13.2svh,176px);margin-top:auto}
+  .flow-start:is([data-flow="1"],[data-flow="3"]):has(.flow-history) .hero{margin-top:0}
+  .flow-start[data-flow="1"]:has(.flow-history) .hero .flow-question{font-size:clamp(34px,5.6svh,54px)}
+  .flow-start[data-flow="1"] #chat-page.flow-history{margin-top:14px;margin-bottom:5px}
+  .flow-start[data-flow="1"] #chat-page.flow-history .choices-wrap{margin-block:7px}
+  .flow-start[data-flow="1"] #chat-page.flow-history #dk-rail{margin-bottom:6px;padding-block:6px}
+  .flow-start[data-flow="1"] #chat-page.flow-history .panel-head{min-height:38px;padding-block:3px}
+  .flow-start[data-flow="1"] #chat-page.flow-history .side{padding-top:6px}
+}
+@media(min-width:761px) and (max-height:740px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:17svh;margin-top:0}
+  .flow-start[data-flow="1"] #chat-page{margin-top:14px;margin-bottom:7px}
+  .flow-start[data-flow="1"] .choices-wrap{margin:8px 0}
+  .flow-start[data-flow="1"] #chat-page .input-shell{padding:9px}
+  .flow-start:not([data-flow="2"]) #chat-page .route #steps .box{min-height:37px}
+  .flow-start[data-flow="3"] #choices .starter{display:flex;align-items:center;min-height:44px;padding:10px;gap:8px}
+  .flow-start[data-flow="3"] #choices .starter .arrow{align-self:center}
+}
+@media(min-width:861px) and (min-height:500px){
+  .flow-work[data-flow] #chat-page #log{flex:0 1 auto;min-height:clamp(70px,12dvh,130px)}
+  .flow-work[data-flow] #chat-page #composer{margin-top:auto}
+  .flow-work[data-flow] #chat-interior .flow-thread:has(#feedback:not([hidden])) .choices-wrap:not([hidden]){
+    flex:0 1 auto;min-height:min(63px,12dvh)}
+  .flow-work[data-flow] #chat-page #dk-bar:not(:empty){margin-top:auto}
+  .flow-work[data-flow] #chat-page #dk-bar .dk-composer textarea{max-height:14dvh}
+}
+@media(min-width:861px) and (max-width:1220px){
+  .flow-work[data-flow] #chat-page .panel-head .locale-selector select{min-width:108px;padding-left:23px}
+  .flow-work[data-flow] #chat-page .panel-head .locale-selector i{left:6px}
+  .flow-work[data-flow] #chat-page .side .brief .wide{padding-inline:4px;gap:6px;font-size:.825rem}
+  .flow-work[data-flow] #chat-page .side .brief .primary{padding:7px 8px}
+}
+@media(min-width:861px) and (max-height:812px){
+  .flow-work[data-flow] #chat-page #message{max-height:clamp(72px,100dvh - 510px,18dvh)}
+}
+@media(min-width:861px) and (max-height:590px){
+  .flow-work[data-flow] #chat-page .match-ready p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .flow-work[data-flow] #chat-page .match-ready{margin-top:0;padding:2px 0;background:none;border:none}
+  .flow-work[data-flow] #chat-interior .choices-wrap:not([hidden]){margin:2px -3px;padding:3px;max-height:99px}
+  .flow-work[data-flow] #chat-page .choice-label{margin-bottom:3px}
+  .flow-work[data-flow] #chat-page #log{min-height:78px}
+  .flow-work[data-flow] #chat-page #composer .composer-meta{min-height:20px}
+  .flow-work[data-flow] #chat-page .history-shortcut{min-height:23px}
+  .flow-work[data-flow] #chat-page #message{max-height:clamp(43px,100dvh - 463px,20dvh)}
+  .flow-work[data-flow] #chat-page #choices .choice{font-size:.865rem;min-height:29px}
+  .flow-work[data-flow] #chat-page .brief .secondary{min-height:29px;padding-block:4px}
+}
+@media(max-width:860px){
+  [data-flow] .topbar .top-inner{gap:4px 8px;padding:7px 0 0}
+  [data-flow] .topbar #main-nav{border-radius:0}
+  [data-flow] .topbar #main-nav a{min-height:41px;padding:6px 0}
+  [data-flow] .shell footer{font-size:12px;padding:7px 0;gap:8px}
+  [data-flow] .shell footer a{min-height:30px}
+  .flow-work[data-flow] .shell>.flow-wave{
+    position:relative;inset:auto;align-self:center;flex:none;width:100%;height:clamp(44px,6svh,59px);margin:7px 0 0}
+  .flow-work[data-flow] #chat-page .route #steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .flow-work[data-flow] .shell #chat-page{margin:0 0 16px;gap:8px}
+  .flow-work[data-flow] #chat-page .route #steps li.box{min-height:33px;padding:2px 0}
+  .flow-work[data-flow] #chat-page .route #steps li.box strong{
+    font-size:clamp(11.5px,3.2vw,13.5px);line-height:1.28;text-align:center;text-wrap:balance;hyphens:none}
+  .flow-work[data-flow] #chat-page .route #steps li.box[aria-current=step] strong{color:var(--ice)}
+  .flow-work[data-flow] #chat-page .route #steps li.box:last-child[aria-current=step] strong{color:var(--gold)}
+  .flow-work[data-flow] #chat-page #chat-interior{padding:0 12px 9px}
+  .flow-work[data-flow] #chat-page .panel-head{padding:8px 12px;min-height:48px;gap:7px}
+  .flow-work[data-flow] #chat-page .panel-head .locale-selector select{height:36px;font-size:12px;padding-left:23px;min-width:106px;max-width:113px}
+  .flow-work[data-flow] #chat-page .locale-selector i{font-size:13px;left:6px}
+  .flow-work[data-flow] #chat-page .panel-head .mode{font-size:11.5px}
+  .flow-work[data-flow] #chat-page .panel-head #chat-title{font-size:.97rem}
+  .flow-work[data-flow] #chat-page #dk-nav{min-height:38px;gap:6px;padding:0 12px;border-color:#26303f}
+  .flow-work[data-flow] #chat-page #dk-nav button{min-height:38px;font-size:13px;padding:5px 0}
+  .flow-work[data-flow] #chat-page .bubble{max-width:94%;font-size:.96rem;line-height:1.43;padding:9px 11px}
+  .flow-work[data-flow] #chat-page .log{padding:9px 0 4px;overscroll-behavior:auto;scrollbar-color:#405169 transparent}
+  .flow-work[data-flow] #chat-page .match-ready{padding:6px 0 0;margin-top:3px;border:none;background:none;gap:8px}
+  .flow-work[data-flow] #chat-page .match-ready p{flex-basis:160px;font-size:13px}
+  .flow-work[data-flow] #chat-page .match-ready button{font-size:13.5px;min-height:39px;justify-content:center;text-align:center}
+  .flow-work[data-flow] #chat-page .choices-wrap{margin:6px -4px;padding:3px 4px}
+  .flow-work[data-flow] #chat-page #choices{gap:5px}
+  .flow-work[data-flow] #chat-page #choices .choice{font-size:13.5px;min-height:36px;padding:6px 9px}
+  .flow-work[data-flow] #chat-page .choice-label{margin-bottom:5px}
+  .flow-work[data-flow] #chat-page #message{font-size:16px;min-height:35px;padding:5px;line-height:1.4}
+  .flow-work[data-flow] #chat-page .input-shell{padding:5px;gap:2px}
+  .flow-work[data-flow] #chat-page .input-tool{min-height:40px;min-width:40px}
+  .flow-work[data-flow] #chat-page .input-shell .send{min-height:40px;padding:8px 13px}
+  .flow-work[data-flow] #chat-page .composer-meta{min-height:0;margin-top:4px}
+  .flow-work[data-flow] #chat-page .composer-meta .history-shortcut{min-height:30px;font-size:13px}
+  .flow-work[data-flow] #chat-page .side .brief,.flow-work[data-flow] #chat-page .side #dk-order{padding:13px}
+  .flow-work[data-flow] #chat-page .side .brief-head{min-height:29px;margin:0 0 8px;padding-bottom:8px}
+  .flow-work[data-flow] #chat-page .side .brief-head h2{font-size:1rem}
+  .flow-work[data-flow] #chat-page .side .brief .wide{width:fit-content;max-width:100%;margin:7px 5px 0 0;min-height:39px;padding:8px 10px;font-size:.92rem}
+  .flow-work[data-flow] #chat-page .side .brief .secondary{border-color:#314055}
+  .flow-work[data-flow] #chat-page .side #how{min-height:36px;margin-block:0;font-size:.89rem}
+  .flow-work[data-flow] #chat-page .side{gap:5px}
+  .flow-work[data-flow] #chat-page #results:not(:empty),.flow-work[data-flow] #chat-page #handoff:not(:empty){padding:12px 0}
+  .flow-work[data-flow] #chat-page .results-head{gap:9px;padding:4px 0;flex-wrap:wrap}
+  .flow-work[data-flow] #chat-page .results-head h3{font-size:1.06rem}
+  .flow-work[data-flow] #chat-page .results-head button{font-size:.91rem;min-height:37px;padding:7px 10px}
+  .flow-work[data-flow] #chat-page .dk-review{padding:12px}
+  .flow-work[data-flow] #chat-page .dk-review textarea{font-size:16px}
+}
+@media(max-width:860px) and (min-height:560px){
+  .flow-work[data-flow] #chat-page #chat-interior .flow-thread{
+    display:flex;flex-direction:column;max-height:max(252px,calc(100dvh - var(--chat-offset,280px) - 13px));min-height:0}
+  .flow-work[data-flow] .flow-thread>*{flex:none}
+  .flow-work[data-flow] #chat-page #chat-interior .flow-thread #log{flex:0 1 auto;min-height:90px;max-height:none;overflow-y:auto;overflow-x:hidden}
+  .flow-work[data-flow] #chat-page .flow-thread .choices-wrap{max-height:clamp(97px,22svh,185px);overflow:auto;scrollbar-width:thin}
+  .flow-work[data-flow] #chat-page #dk-status:not(:empty){max-height:16dvh;overflow:auto}
+  .flow-work[data-flow] #chat-page #dk-bar:not(:empty){max-height:30dvh;overflow:auto}
+  .flow-work[data-flow] #chat-page #message{max-height:min(6lh + 10px,23dvh)}
+}
+@media(max-width:650px){
+  .flow-work[data-flow] #chat-page .route #steps .step-no{display:none}
+  .flow-work[data-flow] #chat-page .match-ready p{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+  .flow-work[data-flow] #chat-page .match-ready button{width:100%}
+  .flow-work[data-flow] #chat-page .input-shell #message{flex:1 1 100%;order:-1}
+}
+@media(max-width:560px){
+  .flow-work[data-flow] #chat-page .input-shell{flex-wrap:wrap}
+  .flow-work[data-flow] #chat-page .panel-head .agent-mark{display:none}
+  .flow-work[data-flow] #chat-page #choices .choice{font-size:13px;letter-spacing:-.02em}
+  .flow-work[data-flow] #chat-page #message{font-size:16px;min-height:33px}
+  .flow-work[data-flow] #chat-page #send{margin-left:auto}
+  .flow-work[data-flow] .shell>.flow-wave{margin-top:4px;height:45px}
+  .flow-work[data-flow] #chat-page .side .brief .wide{font-size:.89rem;padding-inline:8px}
+  .flow-work[data-flow] #chat-page .feedback{max-height:96px;overflow:auto}
+}
+@media(max-width:650px) and (max-height:745px){
+  .flow-work[data-flow] #chat-page #chat-interior .flow-thread .input-shell{flex-wrap:nowrap;gap:2px;padding:4px}
+  .flow-work[data-flow] #chat-page .flow-thread .input-shell #message{flex:1 1 auto;order:0}
+  .flow-work[data-flow] #chat-page .flow-thread .input-shell #message:placeholder-shown{height:36px}
+  .flow-work[data-flow] #chat-page .flow-thread #dictate:after{display:none}
+  .flow-work[data-flow] #chat-page .flow-thread .input-shell .send{width:41px;min-width:41px;padding:5px}
+  .flow-work[data-flow] #chat-page .input-shell .send .flow-label{display:none}
+  .flow-work[data-flow] #chat-page #chat-interior .flow-thread #log{min-height:53px}
+  .flow-work[data-flow] #chat-page .flow-thread .choices-wrap{max-height:clamp(88px,calc(100dvh - 543px),116px)}
+  .flow-work[data-flow] #chat-page .flow-thread .choice-label{position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+}
+@media(max-width:760px){
+  .flow-start:is([data-flow="1"],[data-flow="2"],[data-flow="3"]) .shell>.flow-wave{height:clamp(78px,22vw,117px);width:100%;margin:3px auto 0}
+  .flow-start[data-flow] .shell>.flow-wave :is(.link-from,.link-to){font-size:11.5px;top:calc(50% + 15px)}
+  .flow-start[data-flow="1"] .hero .flow-question{font-size:clamp(25px,7.9vw,40px);font-weight:550;letter-spacing:-.052em}
+  .flow-start[data-flow="1"] .hero p{font-size:.97rem;line-height:1.42;max-width:25em;margin-top:10px}
+  .flow-start[data-flow="1"] #chat-page .input-shell{padding:8px;gap:5px}
+  .flow-start[data-flow="1"] #chat-page #message{min-height:2.4em;font-size:16px}
+  .flow-start[data-flow="1"] #chat-page #send{min-height:41px;font-size:14px;padding:9px 13px}
+  .flow-start[data-flow="1"] #chat-page .composer-meta{font-size:12px;margin-top:6px}
+  .flow-start[data-flow="1"] #chat-page{margin-top:15px}
+  .flow-start[data-flow="1"] #choices .starter{min-height:42px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap{margin:13px 0 3px}
+  .flow-start[data-flow="1"] #chat-page #dk-nav{padding:0}
+  .flow-start[data-flow="1"] #chat-page #dk-nav button{font-size:.92rem}
+  .flow-start[data-flow="1"] #chat-page .panel-head{padding:5px 0}
+  .flow-start[data-flow="1"] #chat-page .panel-head select{height:36px}
+  .flow-start[data-flow="1"] #chat-page .route #steps li.box{min-height:45px;padding:5px 1px}
+  .flow-start[data-flow="1"] #chat-page .route #steps li.box strong{font-size:12px;white-space:normal;hyphens:none}
+  .flow-start[data-flow="1"] #chat-page .side{padding-top:8px;gap:3px}
+  .flow-start[data-flow="1"] #chat-page .side .brief{gap:2px}
+  .flow-start[data-flow="1"] #chat-page .side #how{min-height:36px}
+  .flow-start[data-flow="3"] .hero .flow-question{font-size:clamp(24px,6.7vw,35px)}
+  .flow-start[data-flow="3"] .hero p{font-size:.94rem;margin-top:8px}
+  .flow-start[data-flow="3"] #chat-page{margin-top:14px}
+  .flow-start[data-flow="3"] #chat-page #choices .starter{min-height:41px;font-size:.93rem;padding:8px 10px}
+  .flow-start[data-flow="3"] #chat-page #choices-wrap{margin-bottom:12px}
+  .flow-start[data-flow="3"] #chat-page #choices-label{font-size:.92rem;margin-bottom:6px}
+  .flow-start[data-flow="4"] .shell>.flow-wave{position:absolute;top:110px;right:2%;height:87px;width:40%;margin:0}
+  .flow-start[data-flow="4"] .shell>.flow-wave span{display:none}
+  .flow-start[data-flow="4"] .hero .flow-question{font-size:clamp(28px,6.9vw,35px)}
+  .flow-start[data-flow="4"] .hero p{font-size:.97rem}
+  [data-flow].flow-catalog .shell>.flow-wave{height:65px;width:32%;top:102px;right:2%;position:absolute}
+  [data-flow].flow-catalog .shell>.hero{max-width:68%}
+}
+@media(min-width:861px) and (max-width:1000px){
+  .flow-start[data-flow="2"] #chat-page.has-projects #dk-rail{display:block}
+  .flow-start[data-flow="2"] #chat-page.has-projects #dk-nav{display:none}
+  .flow-start[data-flow="2"] #chat-page{gap:9px}
+  .flow-start[data-flow="2"] #chat-page #steps .box{padding-inline:7px}
+  .flow-start[data-flow="2"] #chat-page #steps .box small{font-size:.77rem}
+  .flow-start[data-flow="2"] #chat-page .route #steps .deal-icon{display:none}
+  .flow-start[data-flow="2"] #chat-page .agent-mark{display:none}
+  .flow-start[data-flow="2"] #chat-page .panel-head{padding-inline:10px}
+  .flow-start[data-flow="2"] #chat-page #dictate .flow-label{display:none}
+  .flow-start[data-flow="2"] .hero p{max-width:88%;font-size:.9rem}
+  .flow-start[data-flow="2"] #chat-page #chat-interior{padding-inline:10px}
+}
+@media(min-width:861px) and (max-height:740px){
+  .flow-start[data-flow="1"] .topbar .top-inner{min-height:50px;padding-block:5px}
+  .flow-start[data-flow="1"] .shell footer{padding-block:3px}
+  .flow-start[data-flow="1"] #chat-page.flow-history #dk-rail{margin-bottom:3px}
+}
+@media(min-width:861px) and (max-height:675px){
+  .flow-start[data-flow="1"] #chat-page .side{padding-top:3px}
+  .flow-start[data-flow="1"] #chat-page .side .brief{display:flex;align-items:baseline;gap:7px}
+  .flow-start[data-flow="1"] #chat-page .side .brief #brief-empty{font-size:.8rem}
+  .flow-start[data-flow="1"] #chat-page.flow-history .input-shell{align-items:center;padding:6px;flex-wrap:nowrap}
+  .flow-start[data-flow="1"] #chat-page.flow-history .input-shell #message{flex:1 1 36%;order:0}
+  .flow-start[data-flow="1"] #chat-page.flow-history .input-shell #dictate .flow-label{display:none}
+  .flow-start[data-flow="1"] #chat-page.flow-history .input-shell #send{min-height:38px}
+  .flow-start[data-flow="1"] #chat-page.flow-history .composer-meta{margin-top:5px}
+}
+@media(min-width:861px) and (max-height:499px){
+  .flow-start[data-flow="1"] #chat-page .input-shell{align-items:center;padding:6px;flex-wrap:nowrap}
+  .flow-start[data-flow="1"] #chat-page .input-shell #message{flex:1 1 36%;order:0}
+  .flow-start[data-flow="1"] #chat-page .input-shell #send{min-height:38px}
+}
+@media(min-width:861px) and (max-height:590px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:14svh}
+  .flow-start[data-flow="1"] .hero p{margin-top:6px}
+  .flow-start[data-flow="1"] #chat-page{margin-block:10px 3px}
+  .flow-start[data-flow="1"] #chat-page .choices-wrap{margin-block:4px}
+  .flow-start[data-flow="1"] #chat-page .composer-meta{margin-top:5px}
+  .flow-start[data-flow="1"] #chat-page #dk-nav,.flow-start[data-flow="1"] #chat-page .panel-head{min-height:37px;padding-block:3px}
+}
+@media(max-width:860px){
+  .flow-start[data-flow="1"] #chat-page .side .brief:has(#brief-empty:not([hidden])){display:none}
+  .flow-start[data-flow="1"] #chat-page .side{padding-top:3px}
+  .flow-start[data-flow="1"] #chat-page{margin-bottom:5px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{border-radius:0}
+}
+@media(max-width:760px){
+  .flow-start[data-flow="2"] .shell .flow-wave{margin:4px auto;inset:auto;width:100%;height:78px;position:relative}
+  .flow-start[data-flow="2"] .shell .hero{margin:7px auto 0}
+  .flow-start[data-flow="2"] .shell .hero #page-title{font-size:clamp(23px,6.35vw,32px)}
+  .flow-start[data-flow="2"] .shell .hero p{font-size:.92rem;margin-top:8px;line-height:1.35}
+  .flow-start[data-flow="2"] #chat-page{margin-top:12px;gap:9px}
+  .flow-start[data-flow="2"] #chat-page .panel-head{padding:9px}
+  .flow-start[data-flow="2"] #chat-page #dk-nav{padding:1px 9px}
+  .flow-start[data-flow="2"] #chat-page #dk-nav button{min-height:38px;font-size:.88rem}
+  .flow-start[data-flow="2"] #chat-page #chat-interior{padding:9px}
+  .flow-start[data-flow="2"] #chat-page #chat-interior .log{padding:3px 0}
+  .flow-start[data-flow="2"] #chat-page .log #welcome{padding-bottom:8px}
+  .flow-start[data-flow="2"] #chat-page #dictate .flow-label{display:none}
+  .flow-start[data-flow="2"] #chat-page .log #welcome h3{font-size:1.01rem}
+  .flow-start[data-flow="2"] #chat-page #choices .starter{min-height:41px;padding:8px 10px}
+  .flow-start[data-flow="2"] #chat-page #message{min-height:35px}
+  .flow-start[data-flow="2"] #chat-page #send{min-height:41px;font-size:13px;width:auto;padding-inline:12px}
+  .flow-start[data-flow="2"] #chat-page #choices-wrap{margin-bottom:2px}
+  .flow-start[data-flow="2"] #chat-page #steps .box{min-height:44px;padding:4px}
+  .flow-start[data-flow="1"] #chat-page .panel-head .mode{font-size:12px}
+  .flow-start[data-flow="1"] #chat-page #dk-nav{min-height:39px}
+  .flow-start[data-flow="1"] #chat-page #dk-nav button{min-height:39px}
+}
+@media(max-width:650px){
+  .flow-work[data-flow] #chat-page .flow-thread #choices:has(:nth-child(3)){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .flow-work[data-flow] #chat-page .flow-thread #choices:has(:nth-child(3)) .choice{
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 6px;min-height:37px;line-height:1.22}
+  .flow-work[data-flow] #chat-page .flow-thread #choices:has(:nth-child(3)) .choice:last-child:nth-child(odd){grid-column:1/-1}
+  .flow-work[data-flow] #chat-page .flow-thread #choices:has(:nth-child(3)) .choice span{text-wrap:pretty;overflow-wrap:anywhere;hyphens:none}
+}
+@media(max-width:650px) and (max-height:670px){
+  .flow-work[data-flow] .shell>.flow-wave{height:34px;margin-top:1px}
+  .flow-work[data-flow] .shell #chat-page{gap:5px}
+  .flow-work[data-flow] #chat-page .panel-head{min-height:41px;padding:4px 10px}
+  .flow-work[data-flow] #chat-page .panel-head .mode{font-size:11px}
+  .flow-work[data-flow] #chat-page #dk-nav{min-height:33px;padding:0 10px}
+  .flow-work[data-flow] #chat-page #dk-nav button{min-height:34px}
+  .flow-work[data-flow] #chat-page .flow-thread .choices-wrap{max-height:113px;margin-block:3px}
+  .flow-work[data-flow] #chat-page .flow-thread .composer-meta{margin-top:0}
+  .flow-work[data-flow] #chat-page .flow-thread .composer-meta .history-shortcut{font-size:12px;min-height:26px}
+  .flow-work[data-flow] #chat-page .input-shell #message{margin:0;font-size:16px}
+}
+@media(max-width:760px){
+  .flow-start[data-flow="1"] #chat-page .side #how{min-height:33px}
+  .flow-start[data-flow="1"] #chat-page .panel-head{padding-block:3px}
+  .flow-start[data-flow="1"] #chat-page{margin-bottom:2px}
+  .flow-start[data-flow="1"] .shell footer{padding-block:4px}
+}
+@media(max-width:560px) and (max-height:812px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:66px}
+  .flow-start[data-flow="1"] .hero{margin-top:7px}
+  .flow-start[data-flow="1"] .hero p{margin-top:7px;font-size:14px;line-height:1.35}
+  .flow-start[data-flow="1"] #chat-page{margin-top:12px}
+  .flow-start[data-flow="1"] #chat-page .input-shell{padding:7px;gap:3px}
+  .flow-start[data-flow="1"] #chat-page .input-shell #message{min-height:33px}
+  .flow-start[data-flow="1"] #chat-page .input-shell :is(.input-tool,#send){min-height:39px}
+  .flow-start[data-flow="1"] #chat-page .composer-meta{font-size:11.5px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px 0}
+  .flow-start[data-flow="1"] #chat-page #choices{display:contents}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{min-height:40px;padding:5px 7px;
+    background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;
+    text-align:center;justify-content:center;line-height:1.24;font-size:13px;font-weight:475}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap .starter i{display:none}
+  .flow-start[data-flow="1"] #chat-page .panel-head .mode{font-size:11.5px}
+  .flow-start[data-flow="1"] #chat-page .panel-head select{height:33px;min-width:105px;font-size:12px}
+  .flow-start[data-flow="1"] #chat-page .route #steps li.box{min-height:39px}
+  .flow-start[data-flow="1"] #chat-page .route #steps li.box strong{font-size:11.5px}
+}
+@media(max-width:650px) and (max-height:615px) {
+  .flow-work[data-flow] #chat-page .flow-thread .input-shell #message{max-height:clamp(51px,100dvh - 504px,17dvh)}
+  .flow-work[data-flow] #chat-page #dk-nav button{min-height:32px}
+  .flow-work[data-flow] #chat-page #chat-interior{padding-inline:9px}
+  .flow-work[data-flow] #chat-page .flow-thread #choices:has(:nth-child(3)) .choice{padding:4px 5px;line-height:1.17}
+  .flow-work[data-flow] #chat-page .flow-thread .match-ready{padding-top:2px;margin-top:2px}
+  .flow-work[data-flow] #chat-page .flow-thread .match-ready button{min-height:35px}
+  .flow-work[data-flow] #chat-page .flow-thread .choices-wrap{margin-block:2px}
+}
+@media(max-width:900px) and (min-width:761px){
+  .flow-start[data-flow="4"] .shell>.flow-wave{top:128px;width:39%;right:3%}
+  .flow-start[data-flow="4"] .shell>.flow-wave span{font-size:11px}
+}
+@media(max-width:560px) and (max-height:700px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:59px;margin-top:3px}
+  .flow-start[data-flow="1"] #chat-page .side #how{min-height:30px}
+  .flow-start[data-flow="1"] #chat-page .route #steps li.box{min-height:36px;padding:3px 1px}
+  .flow-start[data-flow="1"] .shell footer{padding-block:2px}
+}
+@media(min-width:861px) and (min-height:500px){
+  .flow-work[data-flow] #chat-page:not(.dk-active) .conversation:has(#results:empty):has(#handoff:empty){
+    height:auto;max-height:100%;min-height:min(100%,510px)}
+  .flow-work[data-flow] #chat-page:not(.dk-active) .conversation:has(#results:empty):has(#handoff:empty) #chat-interior{
+    flex:1 1 auto;display:flex;flex-direction:column}
+  .flow-work[data-flow] #chat-page:not(.dk-active) .conversation:has(#results:empty):has(#handoff:empty) .flow-thread{height:auto;flex:1 1 auto}
+  .flow-work[data-flow] #chat-page:not(.dk-active) #chat-interior:has(#results:not(:empty)) .flow-thread{
+    height:auto;min-height:min(100%,510px);max-height:100%}
+  .flow-work[data-flow] #chat-page #chat-interior #results:not(:empty){border-top:1px solid var(--line)}
+}
+/* Compact first screen also in browsers that recompute intrinsic text widths. */
+[data-flow] .profile-tools .association,[data-flow] footer #catalog-source-label{white-space:nowrap}
+[data-flow] .topbar #main-nav a{hyphens:none}
+.flow-start[data-flow="1"] #chat-page:lang(ru) #send .flow-label{white-space:nowrap}
+.flow-start[data-flow="1"] #chat-page #contact-hint{width:100%;justify-content:center;text-align:center}
+@media(min-width:861px){
+  .flow-start[data-flow="1"] #chat-page:lang(ru) #choices .starter{flex:none}
+  .flow-work[data-flow] #chat-page .brief-head:has(#brief-count:not([hidden])) h2{font-size:.92rem;line-height:1.28}
+  .flow-work[data-flow] #chat-page .brief-head:has(#brief-count:not([hidden])) h2 i{display:none}
+  .flow-work[data-flow] #chat-page .brief-head #brief-count{flex-shrink:0;font-size:11px;line-height:1.3;padding:3px 6px}
+  .flow-work[data-flow] #chat-page .brief #brief-next{margin-bottom:8px;line-height:1.4;flex:none}
+  .flow-work[data-flow] #chat-page .brief #brief-plan:not([hidden]){color:var(--ice);margin-top:7px}
+}
+@media(min-width:861px) and (min-height:591px) and (max-height:617px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:14svh}
+}
+@media(max-width:560px) and (max-height:655px){
+  .flow-start[data-flow="1"] .topbar .top-inner{padding-top:4px;row-gap:2px}
+  .flow-start[data-flow="1"] .shell>.flow-wave{margin-top:1px;height:53px}
+  .flow-start[data-flow="1"] .hero{margin-top:5px}
+  .flow-start[data-flow="1"] .hero p{margin-top:5px}
+  .flow-start[data-flow="1"] #chat-page{margin-top:9px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){margin:6px 0}
+}
+
+/* Leave room for the original sticky actions in the shortest phone layout,
+   including when the draft reaches its maximum height. */
+@media(max-width:390px) and (max-height:660px){
+  .flow-work[data-flow] #chat-page .flow-thread .match-ready #match-in-chat{
+    gap:6px;min-height:40px;padding:5px 7px;font-size:13px;letter-spacing:-.02em}
+}
+/* Customer-side controls in the manager conversation and demonstration
+   agreement. The document's text is rendered verbatim by the application. */
+[data-flow] #chat-page #dk-bar .dk-line>button.primary:enabled,
+[data-flow] #chat-page .dk-chat .dk-line>button.primary:enabled{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:40px;padding:8px 13px;font-size:.92rem;line-height:1.35;
+  color:#092137;letter-spacing:-.014em;font-weight:595;
+  background:linear-gradient(112deg,#c7e9ff 2%,#9bd7ff 62%,#d1efff);
+  border:1px solid #c9ecff;border-radius:9px;box-shadow:inset 0 1px 0 #fff4}
+[data-flow] #chat-page #dk-bar .dk-line>button.primary:enabled:hover,
+[data-flow] #chat-page .dk-chat .dk-line>button.primary:enabled:hover{
+  border-color:#edf9ff;box-shadow:inset 0 1px 0 #fff4,0 3px 14px #87ceff24}
+[data-flow] #chat-page .dk-chat .dk-composer .primary:enabled,
+[data-flow] #chat-page #dk-bar .dk-composer .primary:enabled{
+  color:#0a1e2d;background:linear-gradient(120deg,#cdefff,#93d7ff)}
+[data-flow] #chat-page .dk-chat .dk-composer .primary:disabled,
+[data-flow] #chat-page #dk-bar .dk-composer .primary:disabled{background:#26394c;color:#a6c3df;opacity:1}
+[data-flow] #chat-page .dk-auto-info{font-size:.9rem;gap:6px;line-height:1.45}
+[data-flow] #chat-page .dk-auto-info b{font-weight:550;letter-spacing:-.01em}
+[data-flow] #catalog-list .catalog-card button.secondary{
+  justify-self:start;align-self:start;width:auto;min-height:40px;
+  border-radius:9px;padding:9px 14px;border:1px solid #425f79;background:#1a3043;color:#b9e5ff}
+[data-flow] #catalog-list .catalog-card button.secondary:hover{background:#23445f;border-color:#76bce7;color:white}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open][data-closing]::backdrop,
+  [data-flow] dialog[open][data-closing]::backdrop{animation:flow-dialog-fade .175s ease-in forwards}
+}
+@keyframes flow-dialog-fade{to{opacity:0}}
+dialog.dk-modal.dk-agreement{
+  width:min(1230px,100% - 48px);max-width:calc(100% - 24px);max-height:calc(100dvh - 40px);
+  overscroll-behavior:contain}
+[data-flow] dialog.dk-modal.dk-agreement{
+  background:linear-gradient(155deg,#172231,#10171f 55%);padding:19px 21px;
+  border-radius:14px;scrollbar-color:#4c657e #121c29;scrollbar-width:thin}
+[data-flow] dialog.dk-agreement>.dk-between{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}
+[data-flow] dialog.dk-agreement>.dk-between h2{margin:0;line-height:1.25}
+[data-flow] dialog.dk-agreement>.dk-meta{margin-top:5px}
+[data-flow] dialog.dk-agreement .dk-agreement-text{
+  border:1px solid #3c5269;background:#0c141e;color:#e3edf8;
+  font-size:.94rem;line-height:1.57;padding:16px 18px;margin-block:13px;
+  border-radius:10px;box-shadow:inset 0 1px 8px #0001;scrollbar-color:#50667c #101923}
+[data-flow] dialog.dk-agreement .dk-agreement-footer{
+  display:grid;grid-template-columns:minmax(0,1fr) fit-content(36%);gap:10px 15px}
+[data-flow] dialog.dk-agreement .dk-agreement-footer>*{min-width:0;grid-column:1/-1}
+[data-flow] dialog.dk-agreement .dk-agreement-footer>.dk-consent{grid-column:1;align-self:center;align-items:center;font-size:.9rem}
+[data-flow] dialog.dk-agreement .dk-agreement-footer>.dk-consent input{flex:0 0 21px}
+[data-flow] dialog.dk-agreement .dk-agreement-footer>.dk-consent+button.primary{
+  grid-column:2;align-self:center;min-height:44px;min-width:0;white-space:normal;
+  border:1px solid #425971;font-size:.94rem;line-height:1.28;padding:10px 15px;border-radius:9px}
+[data-flow] dialog.dk-agreement .dk-agreement-footer>.dk-consent+button.primary:enabled{
+  color:#281a05;background-image:linear-gradient(117deg,#ffeac2,#ffd28d 68%,#ffe4b9);border-color:#ffdfaa}
+[data-flow] dialog.dk-agreement .dk-agreement-footer>.dk-consent+button.primary:disabled{
+  background:#263749;color:#acbfd1;opacity:1;cursor:not-allowed}
+[data-flow] dialog.dk-agreement .dk-checked{
+  flex-wrap:nowrap;gap:9px;line-height:1.42;font-size:.935rem;color:#a8e7d6}
+[data-flow] dialog.dk-agreement .dk-checked+.dk-line{gap:7px;align-items:stretch}
+[data-flow] dialog.dk-agreement .dk-checked+.dk-line button{
+  display:inline-flex;align-items:center;gap:7px;border-radius:8px;
+  padding:7px 10px;min-height:37px;line-height:1.3;
+  color:#c6e7ff;border:1px solid #344d65;background:#182839}
+[data-flow] dialog.dk-agreement .dk-checked+.dk-line button:hover{
+  color:white;background:#20384f;border-color:#688db0}
+[data-flow] dialog.dk-agreement .dk-hash{margin-top:0;border-color:#344457;padding:0}
+[data-flow] dialog.dk-agreement .dk-hash>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 2px;color:#b6d8f8;min-height:35px;font-weight:500;list-style:none}
+[data-flow] dialog.dk-agreement .dk-hash>summary::-webkit-details-marker{display:none}
+[data-flow] dialog.dk-agreement .dk-hash>summary::after{
+  content:"";width:7px;height:7px;flex-shrink:0;border:solid currentColor;
+  border-width:0 1.6px 1.6px 0;margin:-3px 4px 0;transform:rotate(45deg)}
+[data-flow] dialog.dk-agreement .dk-hash[open]>summary::after{transform:rotate(225deg);margin-top:3px}
+/* On wide screens the document and its controls use the full available height.
+   On phones one scroll area contains both the text and the signature form. */
+@media(min-width:1000px) and (min-height:555px){
+  dialog.dk-modal.dk-agreement[open]{
+    display:grid;height:min(94dvh,1100px);grid-template-columns:minmax(0,1fr) clamp(242px,22vw,294px);
+    grid-template-rows:auto auto auto minmax(0,1fr);column-gap:20px;overflow:hidden}
+  dialog.dk-agreement>.dk-between{grid-area:1/1/2/-1}
+  dialog.dk-agreement>.dk-warning{grid-area:2/1/3/-1}
+  dialog.dk-agreement>.dk-meta{grid-area:3/1/4/-1;padding-bottom:14px}
+  dialog.dk-modal.dk-agreement .dk-agreement-text{
+    grid-area:4/1;min-height:0;max-height:none;overflow:auto;margin:0;
+    padding:clamp(16px,1.8vw,28px);line-height:1.55;scrollbar-gutter:stable}
+  dialog.dk-modal.dk-agreement .dk-agreement-footer{
+    grid-area:4/2;min-height:0;align-content:start;grid-template-columns:minmax(0,1fr);
+    overflow:auto;overflow-wrap:anywhere;gap:14px;padding:4px 3px}
+  dialog.dk-modal.dk-agreement .dk-checked+.dk-line{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  dialog.dk-modal.dk-agreement .dk-checked+.dk-line button{justify-content:flex-start;min-height:42px}
+  dialog.dk-modal.dk-agreement .dk-agreement-footer>.dk-consent{
+    align-items:flex-start;font-size:.95rem;line-height:1.45}
+  dialog.dk-modal.dk-agreement .dk-agreement-footer>.dk-consent+button.primary{grid-column:1/-1;width:100%}
+}
+@media(max-width:999px),(max-height:554px){
+  dialog.dk-modal.dk-agreement{width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding-top:0}
+  dialog.dk-modal.dk-agreement[open]>.dk-between{
+    position:sticky;z-index:2;top:-1px;padding-block:12px;background:inherit}
+  [data-flow] dialog.dk-modal.dk-agreement[open]>.dk-between{background:#172231}
+  dialog.dk-modal.dk-agreement[open] .dk-agreement-text{max-height:none;overflow:visible}
+  [data-flow] dialog.dk-modal.dk-agreement[open]{padding-top:0}
+}
+@media(max-width:600px){
+  [data-flow] dialog.dk-modal.dk-agreement{width:calc(100% - 18px);max-height:calc(100dvh - 20px);padding:13px}
+  [data-flow] dialog.dk-agreement>.dk-between>.dk-link{padding:7px 9px;min-height:40px;font-size:13px}
+  [data-flow] dialog.dk-agreement>.dk-between h2{font-size:1.08rem}
+  [data-flow] dialog.dk-agreement .dk-agreement-text{
+    padding:12px;font-size:.92rem;margin:10px 0}
+  [data-flow] dialog.dk-agreement .dk-agreement-footer{grid-template-columns:minmax(0,1fr);gap:8px}
+  [data-flow] dialog.dk-agreement .dk-agreement-footer>.dk-consent+button.primary{grid-column:1/-1;width:100%}
+  [data-flow] dialog.dk-agreement .dk-checked+.dk-line button{
+    flex:1 1 43%;padding:7px;font-size:.85rem;justify-content:center;min-height:43px;white-space:normal}
+}
+
+
+/* The same empty conversation can be opened in any theme. A fresh visit
+   should not briefly expose the work toolbar before the session arrives. */
+[data-start] #main-nav,
+[data-start] #chat-page :is(.panel-head,.route,.side,.composer-meta),
+[data-start] #chat-page:not(.flow-history) #dk-nav,
+[data-start] #chat-page:not(.flow-history,.flow-archive) #dk-rail,
+[data-start] #chat-page :is(#dk-nav button:last-child,#dk-rail .project-create,#dk-rail .project-empty),
+#chat-page .locale-selector,
+#chat-page:not(:has(#dk-bar)) #mode{display:none!important}
+:root:not([data-start]) .flow-trash{display:none}
+[data-start] .flow-trash{margin-top:8px;min-height:36px}
+[data-start] #chat-page.flow-archive #dk-rail{
+  display:flex;order:1;position:static;justify-content:center;grid-column:1/-1;
+  margin:8px 0 0;padding:0;border:0;background:none;box-shadow:none}
+[data-start] #chat-page.flow-archive #dk-rail :is(h2,.projects-list){display:none}
+[data-start] #chat-page.flow-archive #dk-rail .project-foot{border:0;padding:0}
+.flow-start:not([data-flow="2"]) #chat-page.flow-history :is(#dk-rail,#dk-nav){margin-top:16px}
+@media(max-width:1000px){
+  [data-start] #chat-page.flow-history:has(.project-foot .bi-arrow-left) #dk-rail{
+    display:block;position:static;order:1;grid-column:1/-1;margin-top:12px}
+  [data-start] #chat-page.flow-history:has(.project-foot .bi-arrow-left) #dk-nav{display:none}
+}
+
+/* The dashboard and the light theme normally reserve columns for the order
+   list and the brief. Collapse unused tracks when starting a task. */
+:root[data-start]:is([data-flow="2"],:not([data-flow])) #chat-page.layout{
+  width:min(100%,880px);margin-inline:auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1001px){
+  :root[data-start]:is([data-flow="2"],:not([data-flow])) #chat-page.layout.flow-history{
+    width:min(100%,1160px);grid-template-columns:minmax(205px,24%) minmax(0,1fr)}
+}
+@media(min-width:861px) and (max-width:1000px){
+  :root[data-start][data-flow="2"] #chat-page.layout.flow-history{
+    width:100%;grid-template-columns:var(--orders) minmax(0,1fr)}
+}
+
+/* All six examples share the composer width in reading order. */
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){
+  margin:12px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;align-items:stretch}
+.flow-start[data-flow="1"] #chat-page #choices{display:contents;border:0}
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-width:0;min-height:44px;padding:9px 10px;border:1px solid #2d3b4b;border-radius:10px;
+  background:#101720;color:#e3edf8;font-size:.94rem;font-weight:470;line-height:1.35;
+  text-align:center;letter-spacing:-.016em;text-wrap:balance;hyphens:manual;overflow-wrap:anywhere}
+.flow-start[data-flow="1"] #chat-page #choices-wrap .starter .subject-icon{
+  display:inline-flex;flex:none;width:auto;height:auto;color:var(--ice);font-size:16px}
+.flow-start[data-flow="1"] #chat-page #choices-wrap .starter .arrow{display:none}
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter:is(:hover,:focus-visible):enabled{
+  border-color:#698eac;color:#f5fbff;background:#182736}
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter:active:enabled{background:#20374c}
+@media(prefers-reduced-motion:no-preference){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap button{transition:background-color .15s,border-color .15s,color .15s}
+}
+@media(max-width:820px){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{
+    font-size:14px;min-height:48px;line-height:1.28;padding:9px;gap:7px}
+}
+@media(max-width:760px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{margin-top:auto;height:clamp(74px,15svh,150px)}
+  .flow-start[data-flow="1"] .shell>.hero{margin-top:clamp(10px,2svh,20px)}
+  .flow-start[data-flow="1"] .shell #chat-page{margin:clamp(14px,2.4svh,23px) auto 16px}
+  .flow-start[data-flow="1"] .shell #chat-page .input-shell :is(.input-tool,#send){min-height:44px}
+}
+@media(max-width:480px){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap .starter .subject-icon{display:none}
+}
+@media(max-width:370px){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{font-size:13px;padding:8px 6px}
+}
+@media(max-height:740px) and (min-width:761px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{margin-top:auto;height:clamp(86px,18svh,132px)}
+}
+@media(max-height:655px) and (max-width:760px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:clamp(57px,12svh,76px)}
+  .flow-start[data-flow="1"] .shell>.hero{margin-top:7px}
+  .flow-start[data-flow="1"] .shell #chat-page{margin-block:10px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){gap:6px;margin-top:8px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{min-height:42px;padding:5px 6px}
+}
+
+[data-flow] .brand img.logo-art[data-classic-src]{filter:none;object-fit:contain;scale:1.13}
+[data-flow] .top-inner .brand{gap:9px}
+[data-flow].flow-work .conversation{animation:none}
+[data-flow] .flow-exit,[data-flow] .flow-flight,[data-flow] .flow-exit-title{
+  position:fixed;z-index:11;contain:layout paint;isolation:isolate;pointer-events:none;overflow:hidden}
+[data-flow] .flow-exit{background:var(--surface);border-radius:8px;user-select:none;overflow:clip}
+[data-flow] .flow-exit *{animation:none!important;transition:none!important;pointer-events:none}
+[data-flow] .flow-flight{background:linear-gradient(124deg,#131b25,#172438);border:1px solid #6fafd4;border-radius:13px;
+  box-shadow:inset 0 0 34px #5ea5ee0d;color:#e5f3ff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+[data-flow] .flow-exit-title{color:var(--ink);z-index:9;white-space:normal}
+[data-flow] .flow-intent:not([hidden]){display:block;width:fit-content;margin:6px 0 6px auto;white-space:pre-wrap;overflow-wrap:anywhere}
+[data-flow].flow-awaiting #welcome,[data-flow].flow-awaiting #choices-wrap{display:none!important}
+[data-flow].flow-awaiting #chat-interior #log{display:block;min-height:110px}
+[data-flow].flow-awaiting #chat-page #composer #message{height:36px!important;min-height:32px;color:transparent;-webkit-text-fill-color:transparent;overflow:hidden}
+[data-flow].flow-awaiting #chat-page #composer{opacity:.63;pointer-events:none}
+[data-flow].flow-awaiting #chat-page #typing:not([hidden]){display:flex;width:fit-content;align-items:center;font-size:.94rem;color:var(--muted)}
+[data-flow].flow-awaiting #chat-page #typing .typing-dots i{background:var(--ice)}
+[data-flow] .flow-weave{user-select:none;-webkit-user-select:none}
+@media(prefers-reduced-motion:no-preference){
+  [data-flow] #steps li .step-no,[data-flow] #steps li strong{transition:color .35s ease,background-color .42s ease}
+  [data-flow] .flow-segment{transition:background-color .2s ease,color .2s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-flow] .typing-dots i,[data-flow] .conversation{animation:none}
+}
+@media(max-width:860px) and (min-height:480px){
+  .flow-work[data-flow] .shell>.flow-wave{
+    position:sticky;top:0;z-index:12;isolation:isolate;opacity:1;mask-image:none;
+    height:clamp(34px,5svh,42px);background:#090c11;box-shadow:0 6px 6px -6px #0007}
+  .flow-work[data-flow] .shell>.flow-wave::before{content:"";position:absolute;inset:0 -1px;z-index:-1;background:#090c11}
+  :root.flow-work[data-flow]{scroll-padding-top:calc(clamp(34px,5svh,42px) + 3px)}
+  .flow-work[data-flow] #chat-page :is(#results,#handoff){scroll-margin-top:0}
+}
+
+
+/* Keep the form controls native and labelled, including validity, undo, focus,
+   keyboard and forced colours. No surrogate input and no mirrored form state. */
+[data-flow] :is(.dk-consent,.auth-check,.approval,.contact-form label:has(input[type=checkbox])){
+  cursor:pointer;align-items:center;gap:11px;min-height:44px;line-height:1.45;overflow-wrap:anywhere}
+[data-flow] :is(.dk-consent,.auth-check,.approval,.contact-form label:has(input[type=checkbox])):not([hidden]){
+  display:flex}
+[data-flow] :is(.dk-consent,.auth-check,.approval,.contact-form label:has(input[type=checkbox])):has(:disabled){
+  cursor:not-allowed;color:#95a7bb}
+[data-flow] body input:is([type=checkbox],[type=radio]){
+  -webkit-appearance:none;appearance:none;box-sizing:border-box;cursor:pointer;position:relative;
+  display:inline-grid;place-content:center;flex:none;vertical-align:middle;align-self:center;
+  width:21px;height:21px;min-width:21px;min-height:21px;margin:0;padding:0;
+  background:#0b141f;border:1.5px solid #7691ac;border-radius:6px;color:#0b243c;
+  box-shadow:inset 0 2px 4px #0002;accent-color:#92d8ff}
+[data-flow] body input[type=radio]{border-radius:50%}
+[data-flow] body input:is([type=checkbox],[type=radio])::after{
+  content:"";width:13px;height:10px;background:currentColor;opacity:0;
+  clip-path:polygon(0 48%,13% 31%,39% 61%,87% 1%,100% 17%,40% 97%);transform:scale(.6)}
+[data-flow] body input[type=radio]::after{border-radius:50%;width:9px;height:9px;clip-path:none}
+[data-flow] body input[type=checkbox]:indeterminate::after{width:11px;height:2px;clip-path:none}
+[data-flow] body input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate){
+  background:linear-gradient(155deg,#d9f4ff,#79c7ff);border-color:#a6e2ff;
+  box-shadow:inset 0 1px 0 #fff6,0 1px 10px #62bcff1a}
+[data-flow] body input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate)::after{opacity:1;transform:none}
+[data-flow] body input:is([type=checkbox],[type=radio]):user-invalid{border-color:#ffa791;box-shadow:0 0 0 3px #ff916b24}
+[data-flow] body input:is([type=checkbox],[type=radio]):disabled{opacity:.52;cursor:not-allowed}
+[data-flow] body input:is([type=checkbox],[type=radio]):focus-visible{outline:2px solid #b1e6ff;outline-offset:3px}
+[data-flow="5"] body input:is([type=checkbox],[type=radio]){width:25px;height:25px}
+@media(hover:hover){
+  [data-flow] body label:hover input:is([type=checkbox],[type=radio]):enabled{
+    box-shadow:0 0 0 4px #6ecbff18;border-color:#abdeff}
+}
+@media(forced-colors:active){
+  [data-flow] body input:is([type=checkbox],[type=radio]){-webkit-appearance:auto;appearance:auto;outline-offset:3px}
+  [data-flow] body input:is([type=checkbox],[type=radio])::after{content:none}
+}
+
+/* A single family of controls for the results, review, dialogs and editor. */
+[data-flow] :is(dialog,.dk-fields,.account-form,.contact-form,.result .actions,.dk-offer,.match-ready,.dk-stack,.reading,.impact-form)
+  :is(button.primary,.primary[role=button]):not(:disabled,[hidden]){
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 17px;
+  color:#092137;line-height:1.32;font-weight:595;letter-spacing:-.014em;
+  background:linear-gradient(112deg,#c7e9ff 2%,#9bd7ff 62%,#d1efff);
+  background-size:150% 100%;border:1px solid #c9ecff;border-radius:9px;
+  box-shadow:inset 0 1px 0 #fff4,0 3px 9px #0002;transform:none}
+[data-flow] :is(dialog,.dk-fields,.account-form,.contact-form,.result .actions,.dk-offer,.match-ready,.dk-stack,.reading,.impact-form)
+  :is(button.primary,.primary[role=button]):enabled:hover{
+  background-position:100% 0;border-color:#e4f6ff;box-shadow:inset 0 1px 0 #fff6,0 4px 16px #71c1ff22;transform:none}
+[data-flow] :is(dialog,.dk-fields,.result,.dk-offer,.dk-stack,.reading,.impact-form) .primary:disabled{
+  color:#a0b7cd;background:#25394f;border-color:#354f67;box-shadow:none;opacity:1}
+[data-flow] :is(dialog,.dk-fields,.result,.dk-stack,.reading,.impact-form) button.primary .bi{line-height:1;display:inline-flex;font-size:1.02em;color:inherit}
+[data-flow] :is(.dk-review,.results,.dk-modal,dialog,.handoff,.contact-form,.dk-stack,#account-dialog) :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select):focus{
+  outline:none;border-color:#8ecfff;box-shadow:0 0 0 3px #5cabec19;background:#0f1823}
+[data-flow] :is(.dk-fields,.dk-review,.dk-modal,dialog,.handoff,.contact-form,.dk-stack,#account-dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea):user-invalid{
+  border-color:#ffa791}
+[data-flow] :is(.dk-modal,dialog,.dk-fields,.handoff,.result) button:is(.secondary,.choice):not(:disabled){
+  border-radius:9px;background:#172333;border-color:#41556c;color:#d4eaff;box-shadow:inset 0 1px 0 #ffffff05}
+[data-flow] :is(.dk-modal,dialog,.dk-fields,.handoff,.result) button:is(.secondary,.choice):enabled:hover{
+  background:#203246;border-color:#7497bb;color:white}
+[data-flow] :is(.dk-fields,.dk-modal,.handoff,dialog) input[type=file]::file-selector-button{
+  margin:0 11px 0 0;border-radius:7px;padding:7px 10px;color:#c5e7ff;font:inherit;cursor:pointer;border:1px solid #425f7b;background:#1a3043}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details:not(.flow-analysis)>summary:not(:has(.bi-chevron-down)){
+  display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;line-height:1.4;min-height:38px}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details:not(.flow-analysis)>summary::-webkit-details-marker{display:none}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details:not(.flow-analysis)>summary:not(:has(.bi-chevron-down))::after{
+  content:"";width:7px;height:7px;flex-shrink:0;border:solid currentColor;border-width:0 1.65px 1.65px 0;
+  margin:-3px 5px 0 3px;transform:rotate(45deg);opacity:.88}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details[open]:not(.flow-analysis)>summary:not(:has(.bi-chevron-down))::after{
+  transform:rotate(225deg);margin-top:3px}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details summary:hover{color:#d7efff}
+[data-flow] dialog[open]{border-color:#394c62;box-shadow:0 24px 70px -12px #0009,inset 0 1px 0 #ffffff05}
+[data-flow] dialog[open]::backdrop{background:#010810b8}
+[data-flow] dialog :is(.icon-button.close-dialog,.flow-close,.dk-close):not(:disabled){background:#1b2837;color:#c8dff5;border:1px solid #384b61;border-radius:9px;line-height:1}
+[data-flow] dialog :is(.icon-button.close-dialog,.flow-close,.dk-close):enabled:hover{background:#2b4157;border-color:#6789a9;color:#fff}
+[data-flow] #flow-menu .flow-pick[aria-pressed=true]{border-color:#527594;background:linear-gradient(109deg,#1d374d,#182937)}
+[data-flow] #flow-menu .flow-pick[aria-pressed=true] .bi-check2{color:#a7e1ff}
+[data-flow] dialog#notifications .close-dialog,
+[data-flow] dialog .icon-button.close-dialog,
+[data-flow] #account-dialog .icon-button.close-dialog,
+[data-flow] #flow-menu .flow-close{
+  color:#d5eaff;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:40px;height:40px;min-height:40px;min-width:40px;padding:0;line-height:1;
+  background:#1b2837;border:1px solid #394d64;border-radius:9px}
+[data-flow] dialog#notifications .close-dialog{font-weight:300;font-size:23px}
+[data-flow] dialog#notifications .close-dialog:hover,
+[data-flow] #account-dialog .icon-button.close-dialog:hover,
+[data-flow] #flow-menu .flow-close:hover{color:white;background:#2c425b;border-color:#7293b5}
+[data-flow] dialog.dk-modal>.dk-between>.dk-link,
+[data-flow] dialog.dk-modal .project-create{
+  background:#1a3043;color:#bce4ff;border:1px solid #3e5a74;gap:7px;
+  min-height:40px;border-radius:9px;padding:8px 13px;line-height:1.28}
+[data-flow] dialog.dk-modal>.dk-between>.dk-link{background:#1b2837;color:#d5eaff;border-color:#394d64}
+[data-flow] dialog.dk-modal .project-create{width:fit-content;max-width:100%;margin-bottom:13px;font-weight:555}
+[data-flow] dialog.dk-modal .project-create:hover,
+[data-flow] dialog.dk-modal>.dk-between>.dk-link:hover{
+  background:#28465f;border-color:#7293b5;color:white}
+[data-flow] dialog.dk-modal .project-item{border-radius:10px}
+[data-flow] dialog.dk-modal .project-item[aria-current]{background:#192e40;border-color:#395976}
+[data-flow] dialog.dk-modal .project-item:not([aria-current]):hover{background:#192735}
+[data-flow] dialog.dk-modal button.project-move{border-radius:7px}
+[data-flow] #account-dialog .auth-check:not([hidden]){
+  display:flex;gap:11px;cursor:pointer;line-height:1.45;align-items:center}
+[data-flow] #account-dialog .auth-check input[type=checkbox]{flex:none;width:21px;height:21px;margin:0;padding:0;align-self:center}
+[data-flow] #account-dialog .auth-check:has(input:checked)>span{color:#d5ecff}
+[data-flow] #account-dialog #show-password{border-radius:7px}
+[data-flow] #account-dialog #show-password:hover{background:#273d51}
+@media(any-pointer:coarse){
+  [data-flow] :is(#notifications,#account-dialog,#flow-menu,dialog) :is(.icon-button.close-dialog,.close-dialog[aria-label],.flow-close){
+    width:44px;height:44px;min-width:44px;min-height:44px}
+  [data-flow] dialog.dk-modal>.dk-between>.dk-link,[data-flow] dialog.dk-modal .project-create{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-flow] body input:is([type=checkbox],[type=radio]){transition:border-color .15s,background-color .17s,box-shadow .16s,opacity .18s}
+  [data-flow] body input:is([type=checkbox],[type=radio])::after{
+    transition:transform .21s cubic-bezier(.15,.83,.3,1.42),opacity .13s ease}
+  [data-flow] :is(dialog,.dk-fields,.result,.dk-stack,.handoff,.account-form,.impact-form,.dk-review,.contact-form,.match-ready,.reading)
+    :is(button:not(.input-tool),textarea,input:not([type=checkbox],[type=radio]),select){
+    transition:background-color .17s,border-color .17s,color .15s,box-shadow .2s,background-position .36s ease}
+  [data-flow] :is(.dk-review,.decision,.result,.practice,.catalog-services,.handoff) details summary::after,
+  [data-flow] :is(.primary,.dk-link) .bi{transition:transform .26s cubic-bezier(.2,.82,.16,1)}
+  [data-flow] button.primary:enabled:hover .bi-send{transform:translate(1.5px,-1.5px)}
+  [data-flow] button.primary:enabled:hover .bi-arrow-right{transform:translateX(2px)}
+  [data-flow] :is(dialog,.dk-fields,.result .actions,.handoff,.contact-form,.match-ready) button:enabled:active{translate:0 1px}
+  [data-flow] .dk-modal[open], [data-flow] dialog[open]{animation:flow-dialog-in .27s cubic-bezier(.17,.79,.22,1)}
+  [data-flow] dialog[open]::backdrop{animation:flow-dialog-shade .22s ease-out}
+}
+@keyframes flow-dialog-in{from{opacity:0;transform:translateY(12px) scale(.983)}to{opacity:1;transform:none}}
+@keyframes flow-dialog-shade{from{opacity:0}to{opacity:1}}
+
+
+/* Keep both consent and submit actions in the original DOM order. The row
+   collapses according to the real width of the form, including side panels. */
+[data-flow] #handoff:not(:empty){container:review / inline-size}
+[data-flow] #chat-page #handoff .dk-review{
+  background:linear-gradient(137deg,#1b2634 0%,#151f2c 46%,#141e29 100%);
+  border:1px solid #334357;border-radius:13px;padding:15px 18px 17px}
+[data-flow] #handoff .dk-review>.dk-link{
+  display:inline-flex;align-items:center;gap:8px;min-height:34px;
+  padding:4px 10px 4px 7px;margin:-2px 0 7px -6px;border-radius:7px;color:#b1dfff}
+[data-flow] #handoff .dk-review>.dk-link:hover{background:#273a50;color:white}
+[data-flow] #handoff .dk-review>h3{margin:0 0 11px;font-size:1.28rem;letter-spacing:-.03em;line-height:1.28}
+[data-flow] #handoff .dk-review>.dk-note{
+  align-items:flex-start;color:#cee1ef;gap:10px;font-size:.88rem;
+  background:#13202e;border:1px solid #32475c;border-radius:9px;padding:10px 12px;margin:0 0 14px;line-height:1.46}
+[data-flow] #handoff .dk-review>.dk-note .bi{color:#92d2ff;font-size:1.04rem;line-height:1.25}
+[data-flow] #handoff .dk-review .dk-prompts{padding:0 12px;border-radius:9px;background:#142332;border-color:#374e63}
+[data-flow] #handoff .dk-review .dk-prompts[open]{padding-bottom:14px}
+[data-flow] #handoff .dk-review .dk-prompts summary{padding:9px 0;min-height:41px;font-size:.94rem;font-weight:535}
+[data-flow] #handoff .dk-review .dk-answer .dk-link{padding:7px 10px;justify-content:center;min-height:40px;border-radius:8px;border:1px solid #415d76;background:#203449}
+[data-flow] #handoff .dk-review .dk-answer .dk-link:hover{color:white;background:#2c4760}
+[data-flow] #handoff .dk-review form.dk-fields{
+  display:grid;grid-template-columns:minmax(0,1fr) fit-content(40%);gap:12px 16px}
+[data-flow] #handoff .dk-review form.dk-fields>*{grid-column:1/-1;min-width:0}
+[data-flow] #handoff .dk-review form.dk-fields>small{font-size:.865rem;line-height:1.45}
+[data-flow] #handoff .dk-review form.dk-fields>small+small{margin-top:-5px}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent{
+  grid-column:1;align-self:stretch;line-height:1.45;color:#dce7f3;font-weight:455;
+  border-radius:8px;min-height:46px;font-size:.915rem;padding:4px 0}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent:has(:checked){color:#eaf6ff}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent+button.primary{
+  grid-column:2;align-self:center;justify-self:end;min-height:44px;
+  padding:10px 19px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
+  background-image:linear-gradient(117deg,#ffeac2,#ffd28d 68%,#ffe4b9);
+  border:1px solid #ffdfaa;color:#301f07;box-shadow:inset 0 1px 0 #fff6,0 3px 12px #100f0e2e}
+[data-flow] #handoff .dk-review .dk-consent+button.primary:enabled:hover{
+  box-shadow:inset 0 1px 0 #fffa,0 3px 16px #f2c27e24}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent+button.primary:disabled{
+  color:#b8c5d5;background:#2a3b4e;border-color:#45617a;box-shadow:none}
+[data-flow] #handoff .dk-review :is(textarea,input[type=text]){border-radius:8px}
+[data-flow] #handoff .dk-review textarea[name=brief]{scrollbar-color:#466481 #101924}
+@container review (max-width:570px){
+  [data-flow] #chat-page #handoff .dk-review{padding:12px}
+  [data-flow] #handoff .dk-review form.dk-fields{grid-template-columns:minmax(0,1fr);gap:11px}
+  [data-flow] #handoff .dk-review form.dk-fields>.dk-consent+button.primary{
+    grid-column:1/-1;width:100%;min-height:46px}
+  [data-flow] #handoff .dk-review .dk-prompts{padding-inline:10px}
+  [data-flow] #handoff .dk-review .dk-answer .dk-link{min-height:44px}
+}
+@media(max-width:600px){
+  [data-flow] #handoff .dk-review>.dk-link{min-height:42px}
+  [data-flow] :is(.dk-review,.handoff,.dk-fields,.result,.contact-form) details summary{min-height:44px}
+  [data-flow] :is(.dk-consent,.auth-check,.approval){min-height:48px}
+}
+

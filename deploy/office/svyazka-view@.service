@@ -1,0 +1,37 @@
+[Unit]
+Description=Single-use office document renderer
+
+[Service]
+RootDirectory=/opt/acrkk-navigator/runtime/office-1
+WorkingDirectory=/tmp
+ExecStart=/usr/bin/python3 -I -B /convert.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+DynamicUser=yes
+UMask=0077
+PrivateDevices=yes
+PrivateNetwork=yes
+MountAPIVFS=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProcSubset=pid
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=220M,mode=1777
+TemporaryFileSystem=/var/tmp:rw,nosuid,nodev,noexec,size=8M,mode=1777
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+LockPersonality=yes
+LimitFSIZE=64M
+MemoryMax=380M
+TasksMax=32
+CPUQuota=100%
+RuntimeMaxSec=32s
+TimeoutStopSec=2s

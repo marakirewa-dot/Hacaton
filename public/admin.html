@@ -208,6 +208,15 @@
     #mail-list strong, #mail-list small { display: block; font-size: 14px; line-height: 1.4; }
     #mail-list small { font-size: 12px; color: var(--muted); margin: 4px 0; }
     .mail-text { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin-bottom: 16px; max-height: 54vh; overflow-y: auto; }
+    #pilot-desk { margin-top:20px; padding-top:16px; border-top:1px solid var(--border); max-width:860px; }
+    #pilot-desk summary { cursor:pointer; font-weight:600; color:var(--primary); }
+    #pilot-brief { padding:14px; background:var(--bg); border-radius:12px; }
+    #pilot-log { display:grid; gap:12px; margin:14px 0; max-height:50vh; overflow:auto; }
+    #pilot-log section { background:var(--bg); padding:14px; border-radius:12px; width:fit-content; max-width:94%; }
+    #pilot-log section.own { margin-left:auto; background:#ece8ff; }
+    #pilot-log p { white-space:pre-wrap; margin:6px 0; line-height:1.55; }
+    #pilot-log small { color:var(--muted); }
+    #pilot-compose textarea { resize:vertical; width:100%; line-height:1.5; }
     .mail-preview { background: var(--bg); padding: 14px; border-radius: 10px; }
     #mail-result h3 { font-size: 14px; color: var(--primary); }
     @media (max-width: 800px) {
@@ -300,7 +309,7 @@
     <section class="tab-pane" id="pane-partners" hidden>
       <form class="card" id="partner-form">
         <h2>Подключение компании</h2>
-        <p class="card-desc">После подключения новые заявки этой компании будут поступать её менеджеру. В письме будут имя клиента, согласованное ТЗ и персональная ссылка в кабинет. История с ИИ остаётся у клиента.</p>
+        <p class="card-desc" id="partner-desc">После подключения новые заявки этой компании будут поступать её менеджеру. В письме будут имя клиента, согласованное ТЗ и персональная ссылка в кабинет. История с ИИ остаётся у клиента.</p>
         <div class="field"><label for="partner-company">Компания из каталога</label><select required id="partner-company"></select></div>
         <div class="field"><label for="partner-address">Почта менеджера</label><input id="partner-address" type="email" placeholder="name@company.ru" maxlength="254" required autocomplete="off"></div>
         <p class="card-desc" id="partner-mode"></p>
@@ -310,9 +319,32 @@
       </form>
     </section>
     <section class="tab-pane" id="pane-element" hidden>
+      <article class="card" id="element-receipt" hidden>
+        <h2>Приглашение «Пятому Элементу»</h2>
+        <p id="element-receipt-title" class="card-desc"></p>
+        <p id="element-receipt-state" class="card-desc"></p>
+        <p id="element-receipt-access" class="card-desc"></p>
+        <div class="actions-row"><button type="button" class="btn btn-primary" id="element-open" hidden>Открыть свой диалог</button>
+          <button type="button" class="btn btn-primary" id="pilot-toggle" aria-controls="pilot-desk" aria-expanded="false" hidden>Диалог проекта</button>
+          <button type="button" class="btn btn-outline" id="element-refresh">Обновить статус</button></div>
+        <div id="pilot-desk" hidden>
+          <h2>Заказчик · команда «Связки»</h2>
+          <p class="card-desc">Только отправленное ТЗ и общий диалог с представителем. Ответы идут в чат на сайте. Новое письмо не отправляется.</p>
+          <details><summary>Отправленное ТЗ</summary><p class="mail-text" id="pilot-brief"></p></details>
+          <p class="card-desc" id="pilot-state" role="status"></p>
+          <div id="pilot-log" role="log" aria-label="Общий диалог с представителем"></div>
+          <form id="pilot-compose" hidden>
+            <label class="field">Ответ представителю в чате
+              <textarea name="text" rows="3" maxlength="1800" required placeholder="Уточните детали ТЗ или предложите время"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Ответить в чате</button>
+          </form>
+          <p class="alert" role="status" hidden id="pilot-alert"></p>
+        </div>
+      </article>
       <form class="card" id="element-form">
         <h2>Пилот с компанией «Пятый Элемент»</h2>
-        <p class="card-desc">Одна заявка для согласованного представителя. Сервис подберёт исполнителя по готовому брифу и откроет ТЗ для проверки. Ваши предыдущие диалоги останутся в истории.</p>
+        <p class="card-desc">Одна заявка для согласованного представителя. После отправки общий диалог будет доступен вашей команде в этом разделе. Переписка с ассистентом останется в исходном браузере.</p>
         <div class="field">
           <label for="element-email">Рабочая почта представителя</label>
           <input id="element-email" type="email" placeholder="name@company.ru" maxlength="254" required autocomplete="off">
@@ -430,6 +462,10 @@
       </div>
       <div id="mail-workspace" hidden>
         <div class="card">
+          <div class="tabs" id="mail-boxes" hidden>
+            <button type="button" class="tab-btn active" id="mail-info">info</button>
+            <button type="button" class="tab-btn" id="mail-sales">sales</button>
+          </div>
           <div class="tabs">
             <button type="button" class="tab-btn active" id="mail-inbox">Входящие</button>
             <button type="button" class="tab-btn" id="mail-sent">Отправленные</button>
@@ -598,7 +634,7 @@
     </section>
   </div>
 
-  <script src="/admin-mail.js?v=16"></script>
-  <script src="/admin.js?v=orders1"></script>
+  <script src="/admin-mail.js?v=17"></script>
+  <script src="/admin.js?v=manager2"></script>
 </body>
 </html>

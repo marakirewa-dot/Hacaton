@@ -3,6 +3,11 @@
 !package-lock.json
 !server.mjs
 !agent-instructions.md
+!ai-studio/
+!ai-studio/manager/
+!ai-studio/manager/**
+!ai-studio/mediator/
+!ai-studio/mediator/SKILL.md
 !lib/
 !lib/**
 !public/
@@ -12,3 +17,4 @@ data/*
 !data/contractors.json
 !data/services-knowledge.json
 !data/semantic-dictionary.json
+!data/service-prices.json

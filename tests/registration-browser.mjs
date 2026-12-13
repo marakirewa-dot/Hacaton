@@ -20,7 +20,8 @@ try {
     await page.waitForSelector('#notice-open:enabled');
     assert.match(await page.title(),/Связка/);
     assert.equal(await page.locator('#rail:visible,#sign-brief:visible,.trash-chat:visible').count(),0);
-    assert.ok(await page.isVisible('#nav-sign'));
+    assert.equal(await page.isVisible('#nav-sign'),false);
+    assert.equal(await page.getAttribute('#nav-sign','href'),'/sign');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     console.log(width,'overflow',overflow);
     await page.click('#notice-open');

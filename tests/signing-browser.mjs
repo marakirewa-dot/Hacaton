@@ -27,13 +27,15 @@ try{
   await ctx.route('**/*',r=>new URL(r.request().url()).origin===root?r.continue():r.abort());
   const chat=await ctx.newPage();
   await chat.goto(root);
-  await chat.waitForSelector('#nav-sign:visible');
+  await chat.waitForSelector('#account-trigger:enabled');
+  assert.equal(await chat.isVisible('#nav-sign'),false);
   await chat.click('#account-trigger');
-  await chat.waitForSelector('#account-dialog[open]');
-  assert.equal(await chat.locator('#account-dialog a[href="/sign"]').count(),0);
+  await chat.waitForSelector('.sign-link:visible');
   await chat.keyboard.press('Escape');
   await chat.getByText('Пропускаем звонки',{exact:true}).first().click();
+  await chat.waitForSelector('#nav-sign:visible');
   await chat.getByText('Записывать клиентов',{exact:true}).first().click();
+  for(const answer of ['В программе записи','Пока не знаю','Пока без суммы и даты'])await chat.locator('#choices').getByText(answer,{exact:true}).click();
   await chat.waitForSelector('#sign-brief:visible');
   const opened=ctx.waitForEvent('page');
   await chat.click('#sign-brief');

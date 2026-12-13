@@ -317,15 +317,21 @@ test('Очистка отказа при уточнении сохраняет �
 test('Главная запрашивает каждый статический ассет с его версией',()=>{
   const markup=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const versioned=[...markup.matchAll(/(["'])([^"'\s]+\?v=[^"'\s]+)\1/gu)].map(match=>match[2]);
+  // The flow theme publishes a shared content version for app.js and decision.css.
+  const flow=markup.match(/"\/app\.js\?v=(flow-[0-9a-f]{10})"/)?.[1];
   assert.deepEqual(versioned.sort(),[
-    '/brand.css?v=4','/style.css?v=18','/account.css?v=deal-tabs1','/account.js?v=deals1','/dictation.js?v=11','/app.js?v=nav4',
-    '/deals.css?v=files1','/deals.js?v=files1','/decision.css?v=1',
+    '/brand.css?v=2','/style.css?v=interview5','/account.css?v=42','/account.js?v=deals1','/dictation.js?v=11','/app.js?v='+(flow||'manager1'),
+    '/deals.css?v=conversation2','/deals.js?v=med1','/decision.css?v='+(flow||'1'),
+    '/mediator.js?v=med1','/mediator.css?v=med1',
   ].sort());
+  const application=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+  assert.ok(application.includes("turn('company','',{companyId:c.id})"));
 });
 
 test('Админка запрашивает актуальные версии скриптов',()=>{
   const markup=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');
-  assert.ok(markup.includes('"/admin.js?v=orders1"'));
-  assert.ok(markup.includes('"/admin-mail.js?v=16"'));
-  assert.doesNotMatch(markup,/\?v=(?!16"|orders1")[^"]+/);
+  assert.ok(markup.includes('"/admin.js?v=manager2"'));
+  assert.ok(markup.includes('"/admin-mail.js?v=17"'));
+  assert.ok(markup.includes('"/brand.css?v=16"'));
+  assert.doesNotMatch(markup,/<script\b[^>]*\?v=(?!17"|manager2")[^"]+/);
 });

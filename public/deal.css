@@ -63,3 +63,371 @@ button{padding:10px}
   .switch{width:100%}
   .tag{font-size:11px;max-width:48%;text-align:center}
 }
+
+/* Связка · Поток */
+/* Scoped to the client. The light client only adds a header switch. */
+@font-face{font-family:FlowInter;src:url('/fonts/cyrillic.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:FlowInter;src:url('/fonts/latin.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+.flow-wave,.flow-question,.flow-label,.flow-more{display:none}
+.flow-open,.flow-close{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px;font-weight:555;color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.flow-open i{font-size:17px}
+.flow-open:hover{border-color:var(--v)}
+#flow-menu{--pop-bg:#11171f;--pop-ink:#f6f9ff;--pop-line:#2c3542;--pop-sub:#b5c3d6;--pop-mark:#bde7ff;--pop-fill:#1f2936;
+  position:fixed;inset:calc(12px + env(safe-area-inset-top)) 12px auto auto;margin:0;
+  background:var(--pop-bg);color:var(--pop-ink);box-shadow:0 12px 63px #0005;
+  border:1px solid var(--pop-line);border-radius:18px;padding:12px;width:min(380px,100% - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow:auto;
+  font:16px/1.35 FlowInter,'Segoe UI',sans-serif;letter-spacing:-.02em;overscroll-behavior:contain}
+:root:not([data-flow]) #flow-menu{--pop-bg:white;--pop-ink:#191824;--pop-line:#dfdfe9;--pop-sub:#5d5a70;--pop-mark:#5730cf;--pop-fill:#f2effe}
+#flow-menu::backdrop{background:#01071080}
+.flow-menu-top,.flow-pick{display:flex;align-items:center;width:100%;gap:13px}
+.flow-menu-top{justify-content:space-between;padding:1px 3px 11px 11px}
+.flow-menu-top h2{font-size:21px;letter-spacing:-.04em;padding:0;font-weight:590}
+.flow-close{background:none;color:inherit;width:44px;height:44px;padding:0;border-color:transparent;font-size:18px}
+.flow-pick{color:inherit;min-height:68px;border:1px solid transparent;border-radius:10px;text-align:left;background:none;padding:11px 10px}
+.flow-pick[data-choice=classic]{margin-top:8px;border-color:var(--pop-line)}
+.flow-pick[aria-pressed=true],.flow-close:hover,.flow-pick:hover{background:var(--pop-fill)}
+.flow-pick[aria-pressed=true]{border-color:var(--pop-line)}
+.flow-pick>i{margin-left:auto;color:var(--pop-mark);font-size:22px}
+.flow-pick[aria-pressed=false]>i{visibility:hidden}
+.flow-thumb{font-size:22px;color:var(--pop-mark);width:32px;display:grid;place-items:center;flex:none}
+.flow-name{display:grid;gap:3px}
+.flow-name b{font-weight:580;font-size:16px}
+.flow-name small{font-size:13px;color:var(--pop-sub);letter-spacing:-.01em}
+#flow-menu button:focus-visible{outline:2px solid var(--pop-mark);outline-offset:-1px}
+@media(max-width:1360px){:root:not([data-flow]) .top-inner .association{display:none}}
+@media(max-width:1190px){:root:not([data-flow]) .top-inner{gap:8px}:root:not([data-flow]) #main-nav a{padding-inline:9px}}
+@media(max-width:1070px){:root:not([data-flow]) #main-nav{order:3;flex:1 0 100%}:root:not([data-flow]) #main-nav a{flex-grow:1}}
+@media(max-width:500px){
+  .profile-tools .flow-open{padding:7px 10px;gap:6px;min-height:40px}
+  .flow-open i{font-size:15px}
+}
+@media(max-width:370px){.flow-open i{display:none}.profile-tools .flow-open{font-size:13px;padding:6px 9px}.top-inner .brand{font-size:19px;gap:4px}.brand .logo-art{width:32px;height:34px}}
+@media(prefers-reduced-motion:no-preference){
+  #flow-menu[open]{animation:flowOpen .17s ease-out}
+  @keyframes flowOpen{from{transform:translateY(-5px);opacity:0}}
+}
+
+/* The five arrangements share these surfaces and type sizes. */
+:root[data-flow]{
+  color-scheme:dark;--paper:#080b10;--ink:#f4f8ff;--muted:#b3c0d0;--v:#a6ddff;--violet:#c3e6ff;
+  --line:#2c3541;--l:var(--line);--light:#192330;--lilac:#1e3041;--night:#141b25;--surface:#10151d;
+  --radius:14px;--button:9px;--hi:#ebf6ff;--ink-dark:#091726;--max:1440px;--pad:clamp(28px,5.25vw,104px);
+  --font:FlowInter,'Segoe UI',Arial,sans-serif;--body:16px;--small:14px;
+  color:var(--ink);background:var(--paper);font:var(--body)/1.48 var(--font);letter-spacing:-.016em;
+}
+
+/* Public customer pages share the switch. No changes inside document previews. */
+.flow-accessible{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);margin:0}
+#flow-menu .flow-menu-top h2{margin:0;line-height:1.32}
+#flow-menu button{font-family:inherit;box-shadow:none;text-decoration:none}
+#flow-menu small{display:block;margin:0;font-weight:420}
+#flow-menu .flow-pick{background:transparent}
+#flow-menu .flow-pick:is(:hover,[aria-pressed=true]){background:var(--pop-fill)}
+#flow-menu .flow-pick:not([data-choice=classic],[aria-pressed=true]){border-color:transparent}
+#flow-menu .flow-close{background:none;color:inherit;border:none}
+#flow-menu .flow-close:hover{background:var(--pop-fill)}
+#flow-menu .flow-name b{line-height:1.35}
+#flow-open{font-family:inherit;min-height:44px;white-space:nowrap;box-shadow:none}
+header .bar{gap:14px;flex-wrap:wrap}
+header .bar .brand{margin-right:auto}
+[data-flow] #flow-open{background:none;color:inherit;border:1px solid #354050;font-size:14px}
+[data-flow] #flow-open:hover{background:var(--light);border-color:#51637c}
+[data-flow] header .brand{font-size:26px;letter-spacing:-.055em;font-weight:670;gap:9px}
+[data-flow] .brand .logo-art{width:40px;height:38px;filter:grayscale(1) brightness(1.65) sepia(.6) hue-rotate(155deg) saturate(1.8)}
+[data-flow] a:hover{color:white}
+[data-flow] h1{font-size:clamp(34px,3.8vw,60px);font-weight:480;line-height:1.08;letter-spacing:-.06em;margin:28px 0 12px;text-wrap:balance}
+[data-flow] h2,[data-flow] h3{font-weight:570;letter-spacing:-.033em}
+[data-flow] p,[data-flow] small,[data-flow] footer{color:var(--muted)}
+[data-flow] :is(button,input,select,textarea):focus-visible,[data-flow] :is(a,summary):focus-visible{outline:2px solid var(--v);outline-offset:3px}
+[data-flow] button,[data-flow] input,[data-flow] select,[data-flow] textarea{font-family:var(--font);letter-spacing:-.02em}
+[data-flow] .primary:not(:disabled),[data-flow] .reading button{color:var(--ink-dark);background:var(--hi);border-color:var(--hi)}
+[data-flow] .primary:not(:disabled):hover,[data-flow] .reading button:hover{background:var(--v);color:var(--ink-dark)}
+[data-flow] .flow-wave{display:block;float:right;pointer-events:none;width:40%;height:clamp(64px,6.6vw,92px);margin:-4px 0 0 12px;opacity:.9}
+[data-flow] h1,[data-flow] h1+p{position:relative}
+[data-flow] .flow-reading{font-size:19px}
+[data-flow] .flow-reading :is(input,textarea,select,button,.lead,.grid,p){font-size:18px}
+[data-flow] .flow-reading :is(small,.hint,.tag){font-size:16px}
+[data-flow] .flow-reading button:not(.flow-close){min-height:50px}
+[data-flow] .flow-reading :is(h2,h3){font-size:24px}
+[data-flow] :is(.panel,.help,.sheet,.outline,article,.filters,.file-line,.drop){border-color:#344252;background:var(--surface);border-radius:var(--radius)}
+[data-flow] :is(select,input,textarea,.drop,.file-line,.outline){background:var(--light);border-color:#405770;color:var(--ink)}
+[data-flow] :is(.outline,.drop):hover:not(:disabled){background:var(--lilac);border-color:#6287af}
+[data-flow] .drop{border-color:#618097}
+[data-flow] .guide{background:linear-gradient(137deg,#213c57,#162735);border:1px solid #34516a;border-radius:var(--radius)}
+[data-flow] .guide p{color:#e4f1ff}
+[data-flow] .guide .art{filter:grayscale(1) sepia(.3) hue-rotate(155deg)}
+[data-flow] #failure{background:#402322;color:#ffd9c6}
+[data-flow] #failure a{color:var(--v)}
+[data-flow] :is(.tag,em,.grid i){background:var(--lilac);color:var(--v);font-family:var(--font)}
+[data-flow] .tag{font-weight:535}
+[data-flow] nav,[data-flow] .switch{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+[data-flow] nav button,[data-flow] .switch button{min-height:44px;color:var(--muted);background:none;border:0;border-radius:8px;box-shadow:none}
+[data-flow] nav [aria-pressed=true],[data-flow] :is(nav,.switch) button:is(.on,:hover){background:var(--lilac);color:var(--v)}
+[data-flow] [data-section=deal] :is(.note,.tag,.doc,.history,footer,small){font-size:.92em}
+[data-flow] [data-section=deal] details{background:var(--surface);border-radius:var(--radius)}
+[data-flow] .flow .box{color:var(--ink);background:var(--surface);border-color:var(--line);border-radius:var(--radius)}
+[data-flow] .flow .bank{color:var(--ink);background:linear-gradient(112deg,#244869,#172f45);border:1px solid #45698b}
+[data-flow] .flow .bank small{color:#d5eeff}
+[data-flow] .flow .bank.refund{background:#3e2d22;border-color:#795541}
+[data-flow] .flow .box strong{font-weight:620;font-size:1.26em}
+[data-flow] .flow .box .deal-icon{width:26px;height:26px;color:var(--v)}
+[data-flow] .sheet .grid .head{color:var(--ink);background:#253141}
+[data-flow] .sheet .grid .head:nth-child(3){background:#2b4662}
+[data-flow] .sheet .grid>:nth-child(4n+3):not(.head,.last){background:#15202e}
+[data-flow] .sheet .grid .last{color:#a7edd4;background:#12332c}
+[data-flow] .sheet .alt .last,[data-flow] .alt .grid .last{color:#ffdbaf;background:#463220}
+[data-flow] .note{color:var(--muted)}
+[data-flow] .note b,[data-flow] .grid div::before{color:var(--v)}
+[data-flow] .actions button:not(.primary),[data-flow] [data-section=deal] button:not(.primary,.on,.flow-open,.flow-pick,.flow-close,nav button,.switch button){background:var(--lilac);color:var(--v);box-shadow:none}
+[data-flow] [data-section=ai-market] #cards :is(a[href^="tel:"],a[href^="mailto:"]){display:inline-block;min-height:36px;padding:7px 0}
+[data-flow] [data-section=ai-market] .links a{display:inline-block;min-height:32px;padding:4px 0}
+[data-flow] input::placeholder{color:#99abc1;opacity:1}
+[data-flow] .pills span+span{background:var(--light)}
+[data-flow] [data-section=ai-market] #back{font-size:14px;color:var(--v);background:transparent}
+[data-flow] .reading textarea{color:var(--ink);background:var(--light)}
+@media(min-width:851px){[data-flow] [data-section=ai-market] .flow-wave{width:37%;margin-top:7px}}
+@media(max-width:1000px){
+  [data-section=deal] header nav{order:4;flex:1 0 100%;width:100%}
+  [data-section=deal] header nav button{flex:1}
+}
+@media(max-width:850px){
+  [data-flow] .sheet .grid b{background:#23364b}
+  [data-flow] .flow-wave{height:59px;width:33%}
+  [data-flow] h1{font-size:clamp(30px,5.25vw,42px)}
+}
+@media(max-width:650px){
+  [data-section] .bar,[data-section=deal] header{gap:8px}
+  [data-section] .bar .back,[data-section] .bar #back{order:3;flex:1 0 100%;width:fit-content;margin:6px 0;min-height:34px;padding:4px 0;background:none;font-size:14px}
+  [data-section] .bar .brand,[data-section=deal] header .brand{font-size:21px}
+  [data-section] .brand .logo-art{width:32px;height:34px}
+  [data-section=deal] header .tag{order:3;flex:1 0 100%;max-width:100%;font-size:13px;text-align:center}
+  [data-flow] .flow-wave{float:none;width:100%;height:62px;margin:5px 0 10px}
+  [data-flow] h1{font-size:clamp(29px,8.35vw,42px);margin-top:0}
+  [data-flow] .flow-reading :is(.modes button,nav button){font-size:15px}
+  [data-flow] .flow-reading .modes{padding-inline:6px;gap:8px}
+  [data-flow] .flow-reading .modes .bi{display:none}
+  [data-flow] .flow-reading .guide .art{float:none;margin:0 auto 12px}
+  [data-flow] .flow-reading .sheet .grid{overflow-wrap:anywhere}
+  [data-flow] [data-section=deal] header{margin-bottom:20px}
+}
+
+[data-flow] .brand img.logo-art[data-classic-src]{filter:none;object-fit:contain;scale:1.13}
+[data-flow] .top-inner .brand{gap:9px}
+[data-flow].flow-work .conversation{animation:none}
+[data-flow] .flow-exit,[data-flow] .flow-flight,[data-flow] .flow-exit-title{
+  position:fixed;z-index:11;contain:layout paint;isolation:isolate;pointer-events:none;overflow:hidden}
+[data-flow] .flow-exit{background:var(--surface);border-radius:8px;user-select:none;overflow:clip}
+[data-flow] .flow-exit *{animation:none!important;transition:none!important;pointer-events:none}
+[data-flow] .flow-flight{background:linear-gradient(124deg,#131b25,#172438);border:1px solid #6fafd4;border-radius:13px;
+  box-shadow:inset 0 0 34px #5ea5ee0d;color:#e5f3ff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+[data-flow] .flow-exit-title{color:var(--ink);z-index:9;white-space:normal}
+[data-flow] .flow-intent:not([hidden]){display:block;width:fit-content;margin:6px 0 6px auto;white-space:pre-wrap;overflow-wrap:anywhere}
+[data-flow].flow-awaiting #welcome,[data-flow].flow-awaiting #choices-wrap{display:none!important}
+[data-flow].flow-awaiting #chat-interior #log{display:block;min-height:110px}
+[data-flow].flow-awaiting #chat-page #composer #message{height:36px!important;min-height:32px;color:transparent;-webkit-text-fill-color:transparent;overflow:hidden}
+[data-flow].flow-awaiting #chat-page #composer{opacity:.63;pointer-events:none}
+[data-flow].flow-awaiting #chat-page #typing:not([hidden]){display:flex;width:fit-content;align-items:center;font-size:.94rem;color:var(--muted)}
+[data-flow].flow-awaiting #chat-page #typing .typing-dots i{background:var(--ice)}
+[data-flow] .flow-weave{user-select:none;-webkit-user-select:none}
+@media(prefers-reduced-motion:no-preference){
+  [data-flow] #steps li .step-no,[data-flow] #steps li strong{transition:color .35s ease,background-color .42s ease}
+  [data-flow] .flow-segment{transition:background-color .2s ease,color .2s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-flow] .typing-dots i,[data-flow] .conversation{animation:none}
+}
+@media(max-width:860px) and (min-height:480px){
+  .flow-work[data-flow] .shell>.flow-wave{
+    position:sticky;top:0;z-index:12;isolation:isolate;opacity:1;mask-image:none;
+    height:clamp(34px,5svh,42px);background:#090c11;box-shadow:0 6px 6px -6px #0007}
+  .flow-work[data-flow] .shell>.flow-wave::before{content:"";position:absolute;inset:0 -1px;z-index:-1;background:#090c11}
+  :root.flow-work[data-flow]{scroll-padding-top:calc(clamp(34px,5svh,42px) + 3px)}
+  .flow-work[data-flow] #chat-page :is(#results,#handoff){scroll-margin-top:0}
+}
+
+
+/* Keep the form controls native and labelled, including validity, undo, focus,
+   keyboard and forced colours. No surrogate input and no mirrored form state. */
+[data-flow] :is(.dk-consent,.auth-check,.approval,.contact-form label:has(input[type=checkbox])){
+  cursor:pointer;align-items:center;gap:11px;min-height:44px;line-height:1.45;overflow-wrap:anywhere}
+[data-flow] :is(.dk-consent,.auth-check,.approval,.contact-form label:has(input[type=checkbox])):not([hidden]){
+  display:flex}
+[data-flow] :is(.dk-consent,.auth-check,.approval,.contact-form label:has(input[type=checkbox])):has(:disabled){
+  cursor:not-allowed;color:#95a7bb}
+[data-flow] body input:is([type=checkbox],[type=radio]){
+  -webkit-appearance:none;appearance:none;box-sizing:border-box;cursor:pointer;position:relative;
+  display:inline-grid;place-content:center;flex:none;vertical-align:middle;align-self:center;
+  width:21px;height:21px;min-width:21px;min-height:21px;margin:0;padding:0;
+  background:#0b141f;border:1.5px solid #7691ac;border-radius:6px;color:#0b243c;
+  box-shadow:inset 0 2px 4px #0002;accent-color:#92d8ff}
+[data-flow] body input[type=radio]{border-radius:50%}
+[data-flow] body input:is([type=checkbox],[type=radio])::after{
+  content:"";width:13px;height:10px;background:currentColor;opacity:0;
+  clip-path:polygon(0 48%,13% 31%,39% 61%,87% 1%,100% 17%,40% 97%);transform:scale(.6)}
+[data-flow] body input[type=radio]::after{border-radius:50%;width:9px;height:9px;clip-path:none}
+[data-flow] body input[type=checkbox]:indeterminate::after{width:11px;height:2px;clip-path:none}
+[data-flow] body input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate){
+  background:linear-gradient(155deg,#d9f4ff,#79c7ff);border-color:#a6e2ff;
+  box-shadow:inset 0 1px 0 #fff6,0 1px 10px #62bcff1a}
+[data-flow] body input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate)::after{opacity:1;transform:none}
+[data-flow] body input:is([type=checkbox],[type=radio]):user-invalid{border-color:#ffa791;box-shadow:0 0 0 3px #ff916b24}
+[data-flow] body input:is([type=checkbox],[type=radio]):disabled{opacity:.52;cursor:not-allowed}
+[data-flow] body input:is([type=checkbox],[type=radio]):focus-visible{outline:2px solid #b1e6ff;outline-offset:3px}
+[data-flow="5"] body input:is([type=checkbox],[type=radio]){width:25px;height:25px}
+@media(hover:hover){
+  [data-flow] body label:hover input:is([type=checkbox],[type=radio]):enabled{
+    box-shadow:0 0 0 4px #6ecbff18;border-color:#abdeff}
+}
+@media(forced-colors:active){
+  [data-flow] body input:is([type=checkbox],[type=radio]){-webkit-appearance:auto;appearance:auto;outline-offset:3px}
+  [data-flow] body input:is([type=checkbox],[type=radio])::after{content:none}
+}
+
+/* A single family of controls for the results, review, dialogs and editor. */
+[data-flow] :is(dialog,.dk-fields,.account-form,.contact-form,.result .actions,.dk-offer,.match-ready,.dk-stack,.reading,.impact-form)
+  :is(button.primary,.primary[role=button]):not(:disabled,[hidden]){
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 17px;
+  color:#092137;line-height:1.32;font-weight:595;letter-spacing:-.014em;
+  background:linear-gradient(112deg,#c7e9ff 2%,#9bd7ff 62%,#d1efff);
+  background-size:150% 100%;border:1px solid #c9ecff;border-radius:9px;
+  box-shadow:inset 0 1px 0 #fff4,0 3px 9px #0002;transform:none}
+[data-flow] :is(dialog,.dk-fields,.account-form,.contact-form,.result .actions,.dk-offer,.match-ready,.dk-stack,.reading,.impact-form)
+  :is(button.primary,.primary[role=button]):enabled:hover{
+  background-position:100% 0;border-color:#e4f6ff;box-shadow:inset 0 1px 0 #fff6,0 4px 16px #71c1ff22;transform:none}
+[data-flow] :is(dialog,.dk-fields,.result,.dk-offer,.dk-stack,.reading,.impact-form) .primary:disabled{
+  color:#a0b7cd;background:#25394f;border-color:#354f67;box-shadow:none;opacity:1}
+[data-flow] :is(dialog,.dk-fields,.result,.dk-stack,.reading,.impact-form) button.primary .bi{line-height:1;display:inline-flex;font-size:1.02em;color:inherit}
+[data-flow] :is(.dk-review,.results,.dk-modal,dialog,.handoff,.contact-form,.dk-stack,#account-dialog) :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select):focus{
+  outline:none;border-color:#8ecfff;box-shadow:0 0 0 3px #5cabec19;background:#0f1823}
+[data-flow] :is(.dk-fields,.dk-review,.dk-modal,dialog,.handoff,.contact-form,.dk-stack,#account-dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea):user-invalid{
+  border-color:#ffa791}
+[data-flow] :is(.dk-modal,dialog,.dk-fields,.handoff,.result) button:is(.secondary,.choice):not(:disabled){
+  border-radius:9px;background:#172333;border-color:#41556c;color:#d4eaff;box-shadow:inset 0 1px 0 #ffffff05}
+[data-flow] :is(.dk-modal,dialog,.dk-fields,.handoff,.result) button:is(.secondary,.choice):enabled:hover{
+  background:#203246;border-color:#7497bb;color:white}
+[data-flow] :is(.dk-fields,.dk-modal,.handoff,dialog) input[type=file]::file-selector-button{
+  margin:0 11px 0 0;border-radius:7px;padding:7px 10px;color:#c5e7ff;font:inherit;cursor:pointer;border:1px solid #425f7b;background:#1a3043}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details:not(.flow-analysis)>summary:not(:has(.bi-chevron-down)){
+  display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;line-height:1.4;min-height:38px}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details:not(.flow-analysis)>summary::-webkit-details-marker{display:none}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details:not(.flow-analysis)>summary:not(:has(.bi-chevron-down))::after{
+  content:"";width:7px;height:7px;flex-shrink:0;border:solid currentColor;border-width:0 1.65px 1.65px 0;
+  margin:-3px 5px 0 3px;transform:rotate(45deg);opacity:.88}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details[open]:not(.flow-analysis)>summary:not(:has(.bi-chevron-down))::after{
+  transform:rotate(225deg);margin-top:3px}
+[data-flow] :is(.dk-review,.result,.decision,.practice,.catalog-services,.handoff) details summary:hover{color:#d7efff}
+[data-flow] dialog[open]{border-color:#394c62;box-shadow:0 24px 70px -12px #0009,inset 0 1px 0 #ffffff05}
+[data-flow] dialog[open]::backdrop{background:#010810b8}
+[data-flow] dialog :is(.icon-button.close-dialog,.flow-close,.dk-close):not(:disabled){background:#1b2837;color:#c8dff5;border:1px solid #384b61;border-radius:9px;line-height:1}
+[data-flow] dialog :is(.icon-button.close-dialog,.flow-close,.dk-close):enabled:hover{background:#2b4157;border-color:#6789a9;color:#fff}
+[data-flow] #flow-menu .flow-pick[aria-pressed=true]{border-color:#527594;background:linear-gradient(109deg,#1d374d,#182937)}
+[data-flow] #flow-menu .flow-pick[aria-pressed=true] .bi-check2{color:#a7e1ff}
+[data-flow] dialog#notifications .close-dialog,
+[data-flow] dialog .icon-button.close-dialog,
+[data-flow] #account-dialog .icon-button.close-dialog,
+[data-flow] #flow-menu .flow-close{
+  color:#d5eaff;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:40px;height:40px;min-height:40px;min-width:40px;padding:0;line-height:1;
+  background:#1b2837;border:1px solid #394d64;border-radius:9px}
+[data-flow] dialog#notifications .close-dialog{font-weight:300;font-size:23px}
+[data-flow] dialog#notifications .close-dialog:hover,
+[data-flow] #account-dialog .icon-button.close-dialog:hover,
+[data-flow] #flow-menu .flow-close:hover{color:white;background:#2c425b;border-color:#7293b5}
+[data-flow] dialog.dk-modal>.dk-between>.dk-link,
+[data-flow] dialog.dk-modal .project-create{
+  background:#1a3043;color:#bce4ff;border:1px solid #3e5a74;gap:7px;
+  min-height:40px;border-radius:9px;padding:8px 13px;line-height:1.28}
+[data-flow] dialog.dk-modal>.dk-between>.dk-link{background:#1b2837;color:#d5eaff;border-color:#394d64}
+[data-flow] dialog.dk-modal .project-create{width:fit-content;max-width:100%;margin-bottom:13px;font-weight:555}
+[data-flow] dialog.dk-modal .project-create:hover,
+[data-flow] dialog.dk-modal>.dk-between>.dk-link:hover{
+  background:#28465f;border-color:#7293b5;color:white}
+[data-flow] dialog.dk-modal .project-item{border-radius:10px}
+[data-flow] dialog.dk-modal .project-item[aria-current]{background:#192e40;border-color:#395976}
+[data-flow] dialog.dk-modal .project-item:not([aria-current]):hover{background:#192735}
+[data-flow] dialog.dk-modal button.project-move{border-radius:7px}
+[data-flow] #account-dialog .auth-check:not([hidden]){
+  display:flex;gap:11px;cursor:pointer;line-height:1.45;align-items:center}
+[data-flow] #account-dialog .auth-check input[type=checkbox]{flex:none;width:21px;height:21px;margin:0;padding:0;align-self:center}
+[data-flow] #account-dialog .auth-check:has(input:checked)>span{color:#d5ecff}
+[data-flow] #account-dialog #show-password{border-radius:7px}
+[data-flow] #account-dialog #show-password:hover{background:#273d51}
+@media(any-pointer:coarse){
+  [data-flow] :is(#notifications,#account-dialog,#flow-menu,dialog) :is(.icon-button.close-dialog,.close-dialog[aria-label],.flow-close){
+    width:44px;height:44px;min-width:44px;min-height:44px}
+  [data-flow] dialog.dk-modal>.dk-between>.dk-link,[data-flow] dialog.dk-modal .project-create{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-flow] body input:is([type=checkbox],[type=radio]){transition:border-color .15s,background-color .17s,box-shadow .16s,opacity .18s}
+  [data-flow] body input:is([type=checkbox],[type=radio])::after{
+    transition:transform .21s cubic-bezier(.15,.83,.3,1.42),opacity .13s ease}
+  [data-flow] :is(dialog,.dk-fields,.result,.dk-stack,.handoff,.account-form,.impact-form,.dk-review,.contact-form,.match-ready,.reading)
+    :is(button:not(.input-tool),textarea,input:not([type=checkbox],[type=radio]),select){
+    transition:background-color .17s,border-color .17s,color .15s,box-shadow .2s,background-position .36s ease}
+  [data-flow] :is(.dk-review,.decision,.result,.practice,.catalog-services,.handoff) details summary::after,
+  [data-flow] :is(.primary,.dk-link) .bi{transition:transform .26s cubic-bezier(.2,.82,.16,1)}
+  [data-flow] button.primary:enabled:hover .bi-send{transform:translate(1.5px,-1.5px)}
+  [data-flow] button.primary:enabled:hover .bi-arrow-right{transform:translateX(2px)}
+  [data-flow] :is(dialog,.dk-fields,.result .actions,.handoff,.contact-form,.match-ready) button:enabled:active{translate:0 1px}
+  [data-flow] .dk-modal[open], [data-flow] dialog[open]{animation:flow-dialog-in .27s cubic-bezier(.17,.79,.22,1)}
+  [data-flow] dialog[open]::backdrop{animation:flow-dialog-shade .22s ease-out}
+}
+@keyframes flow-dialog-in{from{opacity:0;transform:translateY(12px) scale(.983)}to{opacity:1;transform:none}}
+@keyframes flow-dialog-shade{from{opacity:0}to{opacity:1}}
+
+
+/* Keep both consent and submit actions in the original DOM order. The row
+   collapses according to the real width of the form, including side panels. */
+[data-flow] #handoff:not(:empty){container:review / inline-size}
+[data-flow] #chat-page #handoff .dk-review{
+  background:linear-gradient(137deg,#1b2634 0%,#151f2c 46%,#141e29 100%);
+  border:1px solid #334357;border-radius:13px;padding:15px 18px 17px}
+[data-flow] #handoff .dk-review>.dk-link{
+  display:inline-flex;align-items:center;gap:8px;min-height:34px;
+  padding:4px 10px 4px 7px;margin:-2px 0 7px -6px;border-radius:7px;color:#b1dfff}
+[data-flow] #handoff .dk-review>.dk-link:hover{background:#273a50;color:white}
+[data-flow] #handoff .dk-review>h3{margin:0 0 11px;font-size:1.28rem;letter-spacing:-.03em;line-height:1.28}
+[data-flow] #handoff .dk-review>.dk-note{
+  align-items:flex-start;color:#cee1ef;gap:10px;font-size:.88rem;
+  background:#13202e;border:1px solid #32475c;border-radius:9px;padding:10px 12px;margin:0 0 14px;line-height:1.46}
+[data-flow] #handoff .dk-review>.dk-note .bi{color:#92d2ff;font-size:1.04rem;line-height:1.25}
+[data-flow] #handoff .dk-review .dk-prompts{padding:0 12px;border-radius:9px;background:#142332;border-color:#374e63}
+[data-flow] #handoff .dk-review .dk-prompts[open]{padding-bottom:14px}
+[data-flow] #handoff .dk-review .dk-prompts summary{padding:9px 0;min-height:41px;font-size:.94rem;font-weight:535}
+[data-flow] #handoff .dk-review .dk-answer .dk-link{padding:7px 10px;justify-content:center;min-height:40px;border-radius:8px;border:1px solid #415d76;background:#203449}
+[data-flow] #handoff .dk-review .dk-answer .dk-link:hover{color:white;background:#2c4760}
+[data-flow] #handoff .dk-review form.dk-fields{
+  display:grid;grid-template-columns:minmax(0,1fr) fit-content(40%);gap:12px 16px}
+[data-flow] #handoff .dk-review form.dk-fields>*{grid-column:1/-1;min-width:0}
+[data-flow] #handoff .dk-review form.dk-fields>small{font-size:.865rem;line-height:1.45}
+[data-flow] #handoff .dk-review form.dk-fields>small+small{margin-top:-5px}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent{
+  grid-column:1;align-self:stretch;line-height:1.45;color:#dce7f3;font-weight:455;
+  border-radius:8px;min-height:46px;font-size:.915rem;padding:4px 0}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent:has(:checked){color:#eaf6ff}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent+button.primary{
+  grid-column:2;align-self:center;justify-self:end;min-height:44px;
+  padding:10px 19px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
+  background-image:linear-gradient(117deg,#ffeac2,#ffd28d 68%,#ffe4b9);
+  border:1px solid #ffdfaa;color:#301f07;box-shadow:inset 0 1px 0 #fff6,0 3px 12px #100f0e2e}
+[data-flow] #handoff .dk-review .dk-consent+button.primary:enabled:hover{
+  box-shadow:inset 0 1px 0 #fffa,0 3px 16px #f2c27e24}
+[data-flow] #handoff .dk-review form.dk-fields>.dk-consent+button.primary:disabled{
+  color:#b8c5d5;background:#2a3b4e;border-color:#45617a;box-shadow:none}
+[data-flow] #handoff .dk-review :is(textarea,input[type=text]){border-radius:8px}
+[data-flow] #handoff .dk-review textarea[name=brief]{scrollbar-color:#466481 #101924}
+@container review (max-width:570px){
+  [data-flow] #chat-page #handoff .dk-review{padding:12px}
+  [data-flow] #handoff .dk-review form.dk-fields{grid-template-columns:minmax(0,1fr);gap:11px}
+  [data-flow] #handoff .dk-review form.dk-fields>.dk-consent+button.primary{
+    grid-column:1/-1;width:100%;min-height:46px}
+  [data-flow] #handoff .dk-review .dk-prompts{padding-inline:10px}
+  [data-flow] #handoff .dk-review .dk-answer .dk-link{min-height:44px}
+}
+@media(max-width:600px){
+  [data-flow] #handoff .dk-review>.dk-link{min-height:42px}
+  [data-flow] :is(.dk-review,.handoff,.dk-fields,.result,.contact-form) details summary{min-height:44px}
+  [data-flow] :is(.dk-consent,.auth-check,.approval){min-height:48px}
+}
+

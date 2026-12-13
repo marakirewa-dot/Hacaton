@@ -94,6 +94,7 @@ async function run(engine,width){
     await p.waitForSelector('#send:enabled');
     await p.click('#send');
     await p.getByText('Скопировать ТЗ',{exact:true}).first().waitFor();
+    await p.locator('#brief-fields').evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(a=>a.finished)));
     assert.match(await p.locator('#brief-fields').innerText(),/18 из 20/);
     assert.ok(await overflow(p)<=1);
     assert.deepEqual(errors,[]);

@@ -109,10 +109,13 @@ test('Причина не угадывается по 1С. Смена цели �
   await intakeTurn({},s,'Новая задача, нужно принимать входящие звонки');
   assert.equal(s.inquiry,undefined);
   showMatches(s);
+  assert.equal(s.stage,'intake');
+  for(const answer of ['Записывать клиентов','В программе записи','Звоним в ответ позже','Клиника','Пока не знаю','Пока без суммы и даты'])await intakeTurn({},s,answer);
+  showMatches(s);
   assert.equal(publicInterview(s).matches[0].id,'m3');
 });
 
-test('Модель обсуждает суть на нескольких ходах и предлагает специалиста без вопросов о сроке и бюджете',async()=>{
+test('Ранняя подсказка модели не пропускает обсуждение реального процесса и результата',async()=>{
   const s=session(),log=[];
   const message='В магазине сообщения от покупателей остаются без ответа в чате';
   const first=output({needs:[{id:'messages',quote:'сообщения от покупателей остаются без ответа в чате'}],
@@ -131,9 +134,11 @@ test('Модель обсуждает суть на нескольких ход�
   assert.deepEqual(log[1].recentMessages,history);
   assert.equal(log[1].pendingQuestion,first.question);
   assert.equal(log[1].conversation,'guided');
-  assert.equal(s.decision,true);
-  await intakeTurn(cloud,s,'Да',mock(second,log));
+  assert.equal(s.decision,false);
+  assert.equal(publicInterview(s).canMatch,false);
+  assert.doesNotMatch(s.pendingQuestion,/подходящих исполнителей/);
   assert.equal(log.length,2);
+  for(const answer of ['На сайте','Вручную отвечаем в начале следующей смены','Пока не знаю','Получать ответ по прайсу после закрытия','Пока без суммы и даты','Показать варианты'])await intakeTurn({},s,answer);
   assert.equal(s.stage,'results');
   assert.equal(publicInterview(s).matches[0].id,'m11');
   assert.equal(s.brief.budget,undefined);

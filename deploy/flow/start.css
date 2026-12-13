@@ -1,0 +1,83 @@
+/* The same empty conversation can be opened in any theme. A fresh visit
+   should not briefly expose the work toolbar before the session arrives. */
+[data-start] #main-nav,
+[data-start] #chat-page :is(.panel-head,.route,.side,.composer-meta),
+[data-start] #chat-page:not(.flow-history) #dk-nav,
+[data-start] #chat-page:not(.flow-history,.flow-archive) #dk-rail,
+[data-start] #chat-page :is(#dk-nav button:last-child,#dk-rail .project-create,#dk-rail .project-empty),
+#chat-page .locale-selector,
+#chat-page:not(:has(#dk-bar)) #mode{display:none!important}
+:root:not([data-start]) .flow-trash{display:none}
+[data-start] .flow-trash{margin-top:8px;min-height:36px}
+[data-start] #chat-page.flow-archive #dk-rail{
+  display:flex;order:1;position:static;justify-content:center;grid-column:1/-1;
+  margin:8px 0 0;padding:0;border:0;background:none;box-shadow:none}
+[data-start] #chat-page.flow-archive #dk-rail :is(h2,.projects-list){display:none}
+[data-start] #chat-page.flow-archive #dk-rail .project-foot{border:0;padding:0}
+.flow-start:not([data-flow="2"]) #chat-page.flow-history :is(#dk-rail,#dk-nav){margin-top:16px}
+@media(max-width:1000px){
+  [data-start] #chat-page.flow-history:has(.project-foot .bi-arrow-left) #dk-rail{
+    display:block;position:static;order:1;grid-column:1/-1;margin-top:12px}
+  [data-start] #chat-page.flow-history:has(.project-foot .bi-arrow-left) #dk-nav{display:none}
+}
+
+/* The dashboard and the light theme normally reserve columns for the order
+   list and the brief. Collapse unused tracks when starting a task. */
+:root[data-start]:is([data-flow="2"],:not([data-flow])) #chat-page.layout{
+  width:min(100%,880px);margin-inline:auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1001px){
+  :root[data-start]:is([data-flow="2"],:not([data-flow])) #chat-page.layout.flow-history{
+    width:min(100%,1160px);grid-template-columns:minmax(205px,24%) minmax(0,1fr)}
+}
+@media(min-width:861px) and (max-width:1000px){
+  :root[data-start][data-flow="2"] #chat-page.layout.flow-history{
+    width:100%;grid-template-columns:var(--orders) minmax(0,1fr)}
+}
+
+/* All six examples share the composer width in reading order. */
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){
+  margin:12px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;align-items:stretch}
+.flow-start[data-flow="1"] #chat-page #choices{display:contents;border:0}
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-width:0;min-height:44px;padding:9px 10px;border:1px solid #2d3b4b;border-radius:10px;
+  background:#101720;color:#e3edf8;font-size:.94rem;font-weight:470;line-height:1.35;
+  text-align:center;letter-spacing:-.016em;text-wrap:balance;hyphens:manual;overflow-wrap:anywhere}
+.flow-start[data-flow="1"] #chat-page #choices-wrap .starter .subject-icon{
+  display:inline-flex;flex:none;width:auto;height:auto;color:var(--ice);font-size:16px}
+.flow-start[data-flow="1"] #chat-page #choices-wrap .starter .arrow{display:none}
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter:is(:hover,:focus-visible):enabled{
+  border-color:#698eac;color:#f5fbff;background:#182736}
+.flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter:active:enabled{background:#20374c}
+@media(prefers-reduced-motion:no-preference){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap button{transition:background-color .15s,border-color .15s,color .15s}
+}
+@media(max-width:820px){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{
+    font-size:14px;min-height:48px;line-height:1.28;padding:9px;gap:7px}
+}
+@media(max-width:760px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{margin-top:auto;height:clamp(74px,15svh,150px)}
+  .flow-start[data-flow="1"] .shell>.hero{margin-top:clamp(10px,2svh,20px)}
+  .flow-start[data-flow="1"] .shell #chat-page{margin:clamp(14px,2.4svh,23px) auto 16px}
+  .flow-start[data-flow="1"] .shell #chat-page .input-shell :is(.input-tool,#send){min-height:44px}
+}
+@media(max-width:480px){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap .starter .subject-icon{display:none}
+}
+@media(max-width:370px){
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{font-size:13px;padding:8px 6px}
+}
+@media(max-height:740px) and (min-width:761px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{margin-top:auto;height:clamp(86px,18svh,132px)}
+}
+@media(max-height:655px) and (max-width:760px){
+  .flow-start[data-flow="1"] .shell>.flow-wave{height:clamp(57px,12svh,76px)}
+  .flow-start[data-flow="1"] .shell>.hero{margin-top:7px}
+  .flow-start[data-flow="1"] .shell #chat-page{margin-block:10px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]){gap:6px;margin-top:8px}
+  .flow-start[data-flow="1"] #chat-page #choices-wrap:not([hidden]) .starter{min-height:42px;padding:5px 6px}
+}

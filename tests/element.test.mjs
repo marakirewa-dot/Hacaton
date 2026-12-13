@@ -5,11 +5,11 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {once} from 'node:events';
 import {template} from '../lib/deal-mail.mjs';
 
-async function fixture(t){
+async function fixture(t,convertOffice){
   const sent=[];
   const env={AI_OFFLINE:'1',DEAL_DEMO:'1',ADMIN_PASSWORD:randomUUID(),
     MAILBOX_ADDRESS:'info@rtyujbvb.ru',MAILBOX_KEY:randomBytes(32).toString('hex')};
-  const srv=createApp({env,dbPath:':memory:',mailboxTransport:()=>({
+  const srv=createApp({env,convertOffice,dbPath:':memory:',mailboxTransport:()=>({
     verify:async()=>{},send:async m=>{sent.push(m);return {accepted:true,saved:false}}
   })});
   srv.listen(0,'127.0.0.1');await once(srv,'listening');
@@ -21,6 +21,10 @@ async function fixture(t){
       const r=await fetch(origin+'/api/'+path,{method:body?'POST':'GET',headers:{
         origin,'content-type':'application/json',cookie:[...jar.values()].join('; ')},body:JSON.stringify(body)});
       for(const value of r.headers.getSetCookie())jar.set(value.split('=')[0],value.split(';')[0]);
+      if(r.ok&&r.headers.get('content-type')==='application/pdf'){
+        assert.equal(r.status,expected);assert.match(r.headers.get('cache-control'),/no-store/);
+        return Buffer.from(await r.arrayBuffer());
+      }
       if(body?.action==='download'&&r.ok){assert.equal(r.status,expected);return Buffer.from(await r.arrayBuffer())}
       const data=await r.json();assert.equal(r.status,expected,path+' '+(data.error||''));return data;
     };
@@ -109,6 +113,38 @@ test('Вложения партнёра — первый ответ, прове�
   const read=(await m('deals',{id,actor:'manager',action:'read'})).deal;
   assert.equal(read.events[1].text,reply.text);
   assert.equal(read.files.at(-1).name,'Смета.xlsx');
+  assert.equal(sent.length,1);
+});
+
+test('Открытие Word не изменяет вложение, черновик или переписку и требует доступа к файлу',async t=>{
+  const doc=Buffer.from('PK\x03\x04договор');
+  const pdf=Buffer.from('%PDF-1.7\nTest preview');
+  let calls=0;
+  const {a,m,g,sent,prepare}=await fixture(t,async(ext,bytes)=>{
+    assert.equal(ext,'docx');assert.deepEqual(Buffer.from(bytes),doc);
+    calls++;return pdf;
+  });
+  const data=await prepare('reader@example.invalid');
+  await a('admin/element/send',data);
+  const {deal:{id},chatId}=await a('session');
+  const client={id,chatId,actor:'client'},manager={id,actor:'manager'};
+  const draft={...manager,name:'Договор.docx',data:doc.toString('base64'),action:'previewDraft'};
+  await g('deals/upload',draft,403);
+  await m('deals',{...manager,action:'enter',access:sent[0].text.match(/#access=([\w-]+)/)[1]});
+  await m('deals/upload',{...draft,data:'bm8='},422);
+  assert.deepEqual(await m('deals/upload',draft),pdf);
+  assert.equal((await a('session')).deal.files.length,1);
+  assert.equal((await a('session')).deal.events.length,0);
+  const {deal}=await m('deals/upload',{...manager,action:'join',version:0,manager:'Анна',attachments:[draft]});
+  const preview={action:'preview',file:deal.files[1].id};
+  await g('deals',{...client,...preview},409);
+  await a('deals',{...client,...preview,file:randomUUID()},404);
+  await a('deals',{...client,...preview,file:deal.files[0].id},422);
+  assert.deepEqual(await a('deals',{...client,...preview}),pdf);
+  assert.deepEqual(await m('deals',{...manager,...preview}),pdf);
+  assert.equal(calls,3);
+  assert.deepEqual(await a('deals',{...client,...preview,action:'download'}),doc);
+  assert.equal((await a('session')).deal.events.length,1);
   assert.equal(sent.length,1);
 });
 

@@ -2,6 +2,24 @@
 window.DealDesk=(()=>{
   const by=id=>document.getElementById(id);
   const sales=!!by('sales-page');
+  // Browsers without native field-sizing still need the same behaviour on
+  // typing, pasting, dictation and restoring an unsent draft.
+  const nativeSizing=CSS.supports('field-sizing','content');
+  function sizeInput(field){
+    if(nativeSizing||!field?.clientWidth)return;
+    const scroll=field.scrollTop;
+    field.style.height='auto';
+    const css=getComputedStyle(field);
+    field.style.height=(field.scrollHeight+parseFloat(css.borderTopWidth)+parseFloat(css.borderBottomWidth))+'px';
+    field.scrollTop=field.selectionEnd===field.value.length?field.scrollHeight:scroll;
+  }
+  if(!nativeSizing){
+    const selector='#message,.dk-composer textarea,.dk-review textarea[name=brief]';
+    const all=()=>document.querySelectorAll(selector).forEach(sizeInput);
+    document.addEventListener('input',e=>{if(e.target.matches(selector))sizeInput(e.target);},true);
+    window.addEventListener('resize',all);
+    document.fonts.ready.then(all);
+  }
   const actor=sales?'manager':'client';
   const date=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const el=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
@@ -40,9 +58,9 @@ window.DealDesk=(()=>{
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,5500);
   }
   async function api(data){
-    const path='/api/deals'+(data.attachments||['sign','upload'].includes(data.action)?'/upload':'');
+    const path='/api/deals'+(data.attachments||['sign','upload','previewDraft'].includes(data.action)?'/upload':'');
     const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data)});
-    if(data.action==='download'&&r.ok)return r.arrayBuffer();
+    if(['download','preview','previewDraft'].includes(data.action)&&r.ok)return r.arrayBuffer();
     let result;
     try{result=await r.json()}catch{throw Error('Сервер не ответил. Проверьте подключение и размер файла.')}
     if(!r.ok)throw Object.assign(Error(result.error||'Обновите страницу.'),{status:r.status});
@@ -107,28 +125,102 @@ window.DealDesk=(()=>{
     }finally{pending=false}
   }
   const task=fn=>async()=>{try{await fn()}catch(e){toast(e.message,true)}};
-  function activePreview(match){
-    const d=state.deal;
+  function syncMediation(d){
+    const dialog=document.querySelector('dialog.md-dialog[open]');
+    if(!dialog)return;
+    if(dialog.dataset.deal!==d?.id||!d?.mediation||role==='director'||d.autoManaged&&role==='manager'||
+      !d.mediation.active&&dialog.dataset.active==='true'){dialog.close();return}
+    if(dialog.dataset.screen==='board'&&dialog.dataset.serial!==String(d.mediation.serial)){
+      const current=mediation(d);
+      if(current){
+        const scroll=dialog.scrollTop;
+        dialog.querySelector('.md-stack')?.replaceWith(current.board(dialog));
+        dialog.dataset.serial=String(d.mediation.serial);
+        dialog.dataset.active=String(d.mediation.active);
+        dialog.scrollTop=scroll;
+      }
+    }
+  }
+  function mediation(d){
+    if(!d?.mediation||role==='director'||d.autoManaged&&role==='manager'||!window.SvyazkaMediator)return;
+    const key=binding(),ctx=base();
+    return window.SvyazkaMediator({deal:d,side:role,
+      alive:()=>binding()===key&&!!deal()?.mediation&&(!d.mediation.active||deal().mediation.active),
+      run:params=>params.op==='private'?api({...ctx,action:'mediate',...params}):send('mediate',params,ctx),
+      insert:value=>{
+        const field=document.querySelector('.dk-composer textarea');
+        if(!field||field.readOnly||binding()!==key)return false;
+        const next=[field.value,value].filter(Boolean).join('\n');
+        if(next.length>field.maxLength)return false;
+        field.value=next;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();return true;
+      }});
+  }
+  function activePreview(){
+    if(state.specification)return state.specification.text;
     const brief=state.dealBrief||state.brief;
-    const current=Object.entries(state.labels).filter(([k])=>brief[k]&&brief[k]!==tr('unknown')&&brief[k]!=='Уточним с исполнителем')
+    return Object.entries(state.labels).filter(([k])=>brief[k]&&brief[k]!==tr('unknown')&&brief[k]!=='Уточним с исполнителем')
       .map(([k,label])=>label+' — '+brief[k]).join('\n');
-    const plan=state.analysis;
-    const suggestion=plan?.gap?(state.trial?'':'Предлагаемая проверка. '+plan.check):
-      match.solution?.title?'Обсудить с исполнителем — '+match.solution.step:'';
-    const draft=[current,suggestion,decision?.trialText(state)].filter(Boolean).join('\n');
-    return draft||(d?.closed&&d.brief)||state.messages.filter(m=>m.role==='user').at(-1)?.text||'';
+  }
+  function reviewTask(f,questions,consent){
+    const area=f.elements.brief;
+    const count=sm('');
+    area.after(count);
+    const update=()=>{
+      if(!nativeSizing)requestAnimationFrame(()=>sizeInput(area));
+      const length=area.value.length;
+      const tooLong=length>area.maxLength;
+      count.textContent=(tooLong?'Сократите ТЗ на '+(length-area.maxLength)+' симв. · ':'')+length+' / '+area.maxLength;
+      count.classList.toggle('dk-error',tooLong);
+      area.setCustomValidity(tooLong?'Сократите текст до '+area.maxLength+' символов.':'');
+      consent.checked=false;
+    };
+    area.addEventListener('input',update);
+    update();
+    if(!questions.length)return;
+    const hints=el('details','dk-prompts');
+    hints.append(el('summary','','Добавить подробности для оценки'));
+    for(const [fieldName,question] of questions){
+      const label=el('label','dk-field',question);
+      const answer=el('input');
+      answer.placeholder='Если знаете ответ';
+      answer.maxLength=220;
+      const add=btn('Добавить в ТЗ',()=>{
+        const reply=answer.value.trim();
+        if(!reply)return;
+        const entry=fieldName+' — '+reply;
+        const at=area.value.indexOf('\n\n');
+        const position=at<0?area.value.length:at;
+        area.setRangeText((position?'\n':'')+entry,position,position,'select');
+        update();
+        label.remove();
+        if(!hints.querySelector('input')){hints.remove();area.focus()}
+      },'plus','dk-link');
+      answer.oninput=()=>{
+        consent.checked=false;
+        answer.setCustomValidity(answer.value.trim()?'Добавьте ответ в ТЗ или очистите поле.':'');
+      };
+      answer.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add.click()}};
+      label.append(div('dk-answer',answer,add));
+      hints.append(label);
+    }
+    f.elements.name.closest('label').after(hints);
   }
   function preview(match){
     const pilot=match.id==='m11'&&state.elementDraft;
     const direct=pilot||match.partnerVersion;
+    const managed=state.aiManager&&!direct;
     const box=el('section','handoff dk-review');
     box.append(link('К подбору',()=>match.test?turn('leaveTest'):selectCompany(null),'arrow-left'),
-      el('h3','','Заявка в «'+match.name+'»'));
+      el('h3','',(managed?'Учебная заявка · «':'Заявка в «')+match.name+'»'));
     if(match.unavailable){
       box.append(sm('Настройки тестовой компании изменились. Вернитесь к подбору и введите код ещё раз.'));
       by('handoff').append(box);return;
     }
-    const note=match.test
+    const note=managed&&state.localRehearsal
+      ? 'Локальная репетиция. Менеджер работает по каталогу на этом компьютере. Письма и данные за пределы компьютера не отправляются.'
+      : managed
+      ? 'Демо по профилю «'+match.name+'». ТЗ получит команда «Связки» на sales@rtyujbvb.ru. ИИ-менеджер уточнит задачу, предложит встречу и подготовит учебный договор. Компания не получит письмо.'
+      : match.test
       ? 'Тестовая компания. После подтверждения на тестовую почту придёт настоящее письмо с вашим именем, ТЗ и ссылкой для входа менеджера. Компании из каталога ничего не получат.'
       : direct?'Менеджер «'+match.name+'» получит по почте ваше имя, ТЗ и персональную ссылку. Когда он подключится, вы продолжите общение здесь без ИИ.':'Демонстрация. Заявка поступит вашему менеджеру на sales@rtyujbvb.ru. Участники каталога её не получат.';
     box.append(div('dk-note',ic('info-circle'),el('span','',note)));
@@ -136,12 +228,14 @@ window.DealDesk=(()=>{
     if(pilot?.expired){box.append(sm('Срок подготовки истёк. Создайте новый показ в панели.'));by('handoff').append(box);return}
     const f=el('form','dk-fields');
     f.append(input('Как к вам обращаться','name',90,pilot?'Представитель интернет-магазина':state.account.name||'Заказчик'),
-      input('Проверьте ТЗ перед отправкой','brief',3000,pilot?.text||activePreview(match).slice(0,3000),'area'),
+      input('Проверьте ТЗ перед отправкой','brief',3000,pilot?.text||activePreview(),'area'),
       sm('Менеджер увидит только это ТЗ и имя. История с помощником останется у вас. Не указывайте конфиденциальные данные.'));
     if(!state.deal?.closed&&state.dealBrief?.problem!==state.brief.problem)f.append(sm('В ТЗ учтено последнее уточнение. Проверьте, все ли важные детали остались.'));
-    if(state.account.guest)f.append(sm('Гостевой чат доступен в этом браузере до 7 дней. Чтобы вернуться с другого устройства, сохраните его в аккаунте.'));
+    if(state.localRehearsal)f.append(sm('Заказы исчезнут после остановки локальной демонстрации.'));
+    else if(state.account.guest)f.append(sm('Гостевой чат доступен в этом браузере до 7 дней. Чтобы вернуться с другого устройства, сохраните его в аккаунте.'));
     const check=el('input');check.type='checkbox';check.required=true;
-    const consent=el('label','dk-consent');consent.append(check,direct?'Разрешаю отправить это ТЗ и имя менеджеру «'+match.name+'».':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
+    reviewTask(f,pilot?[]:state.specification?.questions||[],check);
+    const consent=el('label','dk-consent');consent.append(check,state.localRehearsal?'Подтверждаю ТЗ для локальной репетиции.':direct?'Разрешаю отправить это ТЗ и имя менеджеру «'+match.name+'».':managed?'Разрешаю передать ТЗ и имя команде «Связки», а текст ТЗ и сообщения менеджеру обработать в Yandex AI Studio.':'Разрешаю передать ТЗ и имя в демонстрационный кабинет.');
     const submit=el('button','primary',direct?'Отправить в «'+match.name+'»':'Отправить ТЗ');submit.type='submit';submit.append(ic('send'));
     f.append(consent,submit);box.append(f);by('handoff').append(box);
     f.onsubmit=ev=>{
@@ -170,7 +264,7 @@ window.DealDesk=(()=>{
       sm(d.partner?'Заявка '+d.id+' · '+d.name:'Демо · '+d.id+' · уведомления клиента приходят на info@rtyujbvb.ru'));
     const controls=line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),
       link('Отозвать заявку',()=>confirmAction('Отозвать заявку?','Старая ссылка перестанет работать. Можно выбрать другую компанию с тем же ТЗ.','Отозвать',()=>send('cancel')),'arrow-counterclockwise'));
-    if(!['queued','sending'].includes(d.delivery))controls.append(link('Повторить письмо',()=>confirmAction('Повторить письмо?','Новая ссылка поступит в ящик менеджера. Повтор доступен через минуту после отправки.','Отправить ещё раз',()=>send('resend')),'envelope'));
+    if(!d.noResend&&!['queued','sending'].includes(d.delivery))controls.append(link('Повторить письмо',()=>confirmAction('Повторить письмо?','Новая ссылка поступит в ящик менеджера. Повтор доступен через минуту после отправки.','Отправить ещё раз',()=>send('resend')),'envelope'));
     box.append(controls);return box;
   }
   function startNew(){
@@ -193,8 +287,10 @@ window.DealDesk=(()=>{
       card('provider','Исполнитель',d.name));
   }
   function client(poll=false){
+    if(by('md-example'))by('md-example').hidden=!state?.mediatorDemo;
     if(!state?.demoSales)return;
     const d=deal(), human=live(), active=d&&!d.closed;
+    syncMediation(d);
     const page=by('chat-page');
     const prev=lastView;
     lastView={human,chat:state.chatId};
@@ -226,7 +322,7 @@ window.DealDesk=(()=>{
     }
     loadChats(!poll);
     const third=by('steps').lastElementChild;
-    third.querySelector('small').textContent=human?'Менеджер в чате':active?'Ждём ответа менеджера':'Ответ менеджера в этом чате';
+    third.querySelector('small').textContent=d?.autoManaged?d.label:human?'Менеджер в чате':active?'Ждём ответа менеджера':'Ответ менеджера в этом чате';
     const aside=side.querySelector('.brief');
     aside.hidden=!!active;by('how').hidden=!!active;
     page.classList.toggle('dk-active',!!active);
@@ -237,9 +333,11 @@ window.DealDesk=(()=>{
     if(active){
       order.append(el('h3','',d.name),sm('Заявка '+d.id));
       if(human){
+        const med=mediation(d);
+        if(med)order.append(med.compact());
         order.append(summary(d));
         const event=d.events.findLast(e=>e.type==='offer');
-        if(event&&['offer','agreed'].includes(d.stage))
+        if(event&&['offer','agreed','signing','signed'].includes(d.stage))
           order.append(div('dk-slot',ic('calendar3'),div('dk-stack',el('b','',date(event.offer.when)+' мск'),sm(event.offer.place))));
       }else order.append(delivery(d));
       if(state.analysis){
@@ -283,14 +381,15 @@ window.DealDesk=(()=>{
       const draft=el('details','dk-draft');draft.id='dk-private';
       draft.append(el('summary','','Личный черновик не отправлен'),el('p','dk-pre',privateDraft));status.append(draft);
     }
-    by('chat-title').textContent=d.manager+' · '+d.name;
-    by('mode').textContent='Прямой диалог · ИИ отключён';
+    by('chat-title').textContent=d.autoManaged?'ИИ-менеджер · '+d.name:d.manager+' · '+d.name;
+    by('mode').textContent=d.autoManaged?'Демо · '+(d.thinking?'Готовит ответ…':d.replyMode==='local'?'По каталогу':d.label):
+      d.mediation?.active?'Прямой диалог · медиатор включён':'Прямой диалог · ИИ отключён';
     by('mode').classList.add('live');
     header.querySelector('.agent-mark')?.replaceChildren(ic('person'));
     if(!messages.querySelector('.dk-connected')){
-      const joined=div('dk-connected',ic('person-check-fill'),div('dk-stack',
-        el('strong','','К диалогу подключился менеджер · '+d.manager),
-        sm('История выше видна только вам. Дальше вы общаетесь напрямую.')));
+      const joined=div('dk-connected',ic(d.autoDemo?'stars':'person-check-fill'),div('dk-stack',
+        el('strong','',d.autoDemo?'Демонстрация по профилю «'+d.name+'»':'К диалогу подключился менеджер · '+d.manager),
+        sm(d.autoDemo?'Заявку ведёт «Связка». Компания не участвует. История выше видна только вам.':'История выше видна только вам. Дальше вы общаетесь напрямую.')));
       joined.setAttribute('role','status');
       messages.append(joined);
     }
@@ -459,12 +558,23 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function summary(d){
     const left=div('dk-stack',el('b','',d.label));
+    if(d.autoManaged){
+      const sent={accepted:'Письмо принято сервером проекта',sending:'Отправляем письмо в «Связку»',queued:'Письмо проекту в очереди',verify:'Доставка не подтверждена',rejected:'Письмо не отправлено'};
+      const info=div('dk-stack dk-auto-info',sm(d.serviceKind),el('b','',d.serviceTitle),
+        sm(d.fit==='outside'?'Запрос вне подтверждённых услуг':d.fit==='check'?'Применимость нужно уточнить':'Есть совпадение с каталогом'));
+      const links=line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),link('Документы · '+d.files.length,documents,'folder2-open'));
+      if(['signing','signed'].includes(d.stage))links.append(link('В календарь',calendar,'calendar-plus'));
+      if(['chat','offer'].includes(d.stage))links.append(link('Сменить компанию',cancelDemo,'arrow-counterclockwise'));
+      if(['rejected','verify'].includes(d.delivery))links.append(link('Повторить письмо проекту',()=>confirmAction('Повторить письмо?','Письмо уйдёт только на sales@rtyujbvb.ru. Сначала проверьте, не поступало ли оно ранее.','Повторить',()=>send('resend')),'envelope'));
+      return div('dk-summary dk-stack',left,info,links,sm(!sales&&state.localRehearsal?'Локальная репетиция · без отправки писем':sent[d.delivery]||'Демо · заявка зарегистрирована'));
+    }
     if(d.partner)return div('dk-between dk-summary',left,line(link('Ваше ТЗ',()=>fileView(d.files[0]),'file-earmark-text'),link('Документы · '+d.files.length,documents,'folder2-open'),link('Встреча',terms,'calendar2-check')));
     return div('dk-between dk-summary',left,line(wallet(d),btn('Документы · '+d.files.length,documents,'folder2-open'),
       link('Условия',terms,'calendar2-check')));
   }
   function offerSummary(o){
     const a=div('dk-quote',el('strong','',o.scope),el('p','',o.result));
+    if(o.changes)a.append(el('p','dk-pre','Уточнения — '+o.changes));
     if(o.kpi)a.append(el('b','','Порог последнего этапа · '+o.kpi.minimum+' из '+o.kpi.sample+' проверок'));
     if(o.price!=='После обсуждения')a.append(div('dk-price',o.price));
     if(o.duration!=='После обсуждения')a.append(sm(o.duration));
@@ -476,27 +586,35 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
   }
   function agreementControls(n){
     const ctx=base();
+    if(deal().autoManaged&&deal().thinking)return sm('Условия можно согласовать после ответа менеджера.');
+    if(deal().autoManaged)return line(
+      action('Согласовать',()=>confirmAction('Согласовать встречу и условия?','Встреча сохранится в этом чате. «Связка» подготовит договор с учебной подписью исполнителя. Вы сможете прочитать текст и подписать его отдельно.','Согласовать',()=>send('confirm',{offer:n},ctx)),'check2'),
+      link('Изменить условия',editDemo,'pencil'));
     return line(action('Согласовать',()=>confirmAction('Согласовать условия?','Время встречи и условия появятся в обоих чатах. Договор подписывается отдельно.','Согласовать',()=>send('confirm',{offer:n},ctx)),'check2'),
       link('Запросить правки',task(async()=>{await send('revise',{offer:n},ctx);modal?.close()}),'pencil'));
   }
   function terms(){
     const d=deal(),m=dialog('Условия сделки');
-    if(role==='client'&&d.partner)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?','ТЗ и новая ссылка поступят тому же представителю компании.','Отправить',()=>send('resend')),'envelope'));
-    if(role==='client'&&!d.partner)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?', 'Она поступит на sales@rtyujbvb.ru. Старые неиспользованные ссылки перестанут работать.', 'Отправить',()=>send('resend')),'envelope'));
+    if(role==='client'&&d.partner&&!d.noResend)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?','ТЗ и новая ссылка поступят тому же представителю компании.','Отправить',()=>send('resend')),'envelope'));
+    if(role==='client'&&!d.partner&&!d.autoManaged)m.append(link('Повторить приглашение менеджеру',()=>confirmAction('Отправить новую ссылку?', 'Она поступит на sales@rtyujbvb.ru. Старые неиспользованные ссылки перестанут работать.', 'Отправить',()=>send('resend')),'envelope'));
     const n=d.events.findLastIndex(e=>e.type==='offer');
     if(n>=0)m.append(offerSummary(d.events[n].offer));
     else m.append(el('p','','Менеджер сможет предложить стоимость, сроки и время встречи прямо в этом чате.'));
     if(role==='client'&&d.stage==='offer')m.append(agreementControls(n));
-    if(role==='manager'&&['chat','offer'].includes(d.stage))m.append(action('Назначить сделку',prepareOffer,'calendar-plus'));
+    if(role==='manager'&&!d.autoManaged&&['chat','offer'].includes(d.stage))m.append(action('Назначить сделку',prepareOffer,'calendar-plus'));
     if(['agreed','signing','signed','done','files'].includes(d.stage))m.append(div('dk-note',ic('check-circle'),'Условия согласованы'));
   }
   function drawEvents(node,d){
+    const med=mediation(d);
     const n=d.events.findLastIndex(e=>e.type==='offer');
     const records=[];
     for(const [i,e] of d.events.entries()){
-      const own=e.role===role;
+      const start=records.length;
+      const own=e.role===role&&!e.agent;
+      const author=e.agent?'ИИ-менеджер':own?'Вы':who(e.role,d);
       if(e.note)records.push(div('dk-event',ic('shield-check'),'Демо · '+date(e.at)+' · '+e.note));
-      if(e.type==='join'&&sales)records.push(div('dk-event',ic('person-check'),'Вы подключились к диалогу · '+date(e.at)));
+      if(e.type==='join'&&sales)records.push(div('dk-event',ic('person-check'),(e.agent?'Диалог начал ИИ-менеджер':'Вы подключились к диалогу')+' · '+date(e.at)));
+      if(e.type==='takeover')records.push(div('dk-event',ic('person-check'),e.name+' принял диалог. ИИ отключён.'));
       if(e.attachments?.length){
         const group=div('dk-stack dk-file-message '+(own?'dk-own':''),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)));
         for(const id of e.attachments){
@@ -506,21 +624,33 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
         if(e.text)group.append(div('bubble '+(own?'user':'assistant'),el('span','',e.text)));
         records.push(group);
       }else if(e.text){
-        records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',(own?'Вы':who(e.role,d))+' · '+date(e.at)),el('span','',e.text)));
+        records.push(div('bubble '+(own?'user':'assistant'),el('span','dk-by',author+' · '+date(e.at)),el('span','',e.text)));
       }else if(e.type==='offer'){
-        const block=div('dk-offer',sm((d.partner?'Предложение о встрече':'Условия сделки')+' · '+date(e.at)),offerSummary(e.offer));
+        const block=div('dk-offer',sm((e.agent?'Учебная встреча и условия':d.partner?'Предложение о встрече':'Условия сделки')+' · '+date(e.at)),offerSummary(e.offer));
+        if(e.agent&&i!==n)block.append(sm('Старая версия условий'));
         if(i===n&&d.stage==='offer'&&role==='client')block.append(agreementControls(i));
         records.push(block);
       }else if(e.file){
         const f=d.files.find(f=>f.id===e.file);
         if(!f)continue;
         if(e.type==='sign'||e.type==='delegate'){
-          const message=e.type==='delegate'?'Документ направлен подписанту':who(e.role,d)+(e.method==='demo'?' · учебная подпись':' · подпись КриптоПро');
+          const message=e.type==='delegate'?'Документ направлен подписанту':(e.agent?'Учебный исполнитель':who(e.role,d))+(e.method==='demo'?' · учебная подпись':' · подпись КриптоПро');
           records.push(div('dk-event',ic('pen'),message+' · '+f.name+' · версия '+f.version));
         }else records.push(fileTile(f));
       }else if(['revise','confirm'].includes(e.type)){
         records.push(div('dk-event',ic('calendar-check'),e.type==='confirm'?'Условия и встреча согласованы · '+date(d.events[e.offerIndex].offer.when)+' мск':'Клиент запросил правки условий'));
       }
+      med?.decorate(records,records.length>start?records.at(-1):null,i,e);
+    }
+    if(med&&d.mediation.pending)records.push(div('md-root md-loading',ic('stars'),'Медиатор обновляет протокол…'));
+    if(d.thinking){
+      const typing=div('dk-event dk-thinking',ic('stars'),'ИИ-менеджер сверяет задачу с профилем…');
+      typing.setAttribute('role','status');records.push(typing);
+    }
+    if(d.autoDemo&&d.stage==='signed'){
+      const success=div('dk-offer dk-complete',line(ic('check-circle-fill'),el('strong','','Договор подписан в демо')),
+        sm('Обе подписи проверены. У компании и заказчика нет обязательств по этому учебному примеру.'));
+      success.setAttribute('role','status');records.push(success);
     }
     node.replaceChildren(...records);
   }
@@ -533,15 +663,6 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     b.title=f.name;
     b.append(badge,div('dk-stack',el('b','',f.name),sm(size)),ic('chevron-right'));
     return b;
-  }
-  function textPreview(m,f,read){
-    if(!/\.(txt|md|csv|tsv|json|xml)$/i.test(f.name))return;
-    const pre=el('pre','dk-pre','Загружаем текст…');m.append(pre);
-    read().then(bytes=>{
-      const text=new TextDecoder().decode(bytes);
-      pre.textContent=text.slice(0,120000);
-      if(text.length>120000)m.append(sm('Показано начало текста. В файле сохранён весь текст.'));
-    }).catch(e=>{pre.textContent=e.message});
   }
   function attachments(d,t,submit,bar){
     const key=binding(),node=div('dk-tray');
@@ -562,13 +683,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       const files=list();
       node.replaceChildren();node.hidden=!files.length;
       for(const f of files){
-        const card=fileCard(f,()=>{
-          const m=dialog('Вложение');
-          m.append(el('p','dk-name',f.name),sm('Файл будет доступен собеседнику после отправки.'));
-          textPreview(m,f,()=>f.arrayBuffer());
-          const a=el('a','dk-link','Скачать копию');a.download=f.name;a.href=URL.createObjectURL(f);
-          m.addEventListener('close',()=>URL.revokeObjectURL(a.href),{once:true});m.append(a);
-        });
+        const card=fileCard(f,()=>fileView(f,true));
         const remove=btn('',()=>{
           if(pending||key!==binding())return;
           const rest=list().filter(v=>v!==f);
@@ -638,20 +753,71 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     if(modal?.open)return toast('Закройте окно и перетащите документ в чат.',true);
     picker.dispatchEvent(new CustomEvent('desk-files',{detail:[...e.dataTransfer.files]}));
   });
+  function cancelDemo(){
+    confirmAction('Сменить компанию?','Закроем этот демодиалог и доступ по его ссылке. Подбор останется в чате. Новая компания получит отдельное ТЗ только в демонстрации.','К подбору',()=>send('cancel'));
+  }
+  function editDemo(){
+    const ctx=base(),d=deal(),m=dialog('Изменить условия');
+    const o=d.events.findLast(e=>e.type==='offer')?.offer;
+    if(!o)return m.close();
+    const dateField=input('Встреча по Москве','slot',16,o.slot,'datetime-local');
+    dateField.lastChild.min=new Date(Date.now()+10860000).toISOString().slice(0,16);
+    const price=input('Учебная сумма, ₽','amount',8,String(o.amount??0),'number');
+    price.lastChild.min='0';price.lastChild.max='99999999';
+    const days=input('Срок в рабочих днях','days',3,String(o.days??5),'number');
+    days.lastChild.min='1';days.lastChild.max='365';
+    m.append(el('p','', 'Условия действуют только для учебного договора. Компания не получает приглашение, оплата не требуется.'));
+    form(m,'Обновить предложение',[dateField,price,days,input('Что ещё учесть в договоре','changes',450,o.changes||'','area',false)],
+      fields=>send('proposal',fields,ctx));
+  }
+  function calendar(){
+    const d=deal(),confirm=d.events.findLast(e=>e.type==='confirm');
+    const slot=confirm&&d.events[confirm.offerIndex].offer;
+    if(!slot?.simulated)return;
+    const time=t=>new Date(t).toISOString().replace(/[-:]|\.\d{3}/g,'');
+    const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Svyazka//Demo//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+      'BEGIN:VEVENT','UID:demo-'+d.id.slice(3)+'@rtyujbvb.ru','DTSTAMP:'+time(Date.now()),'DTSTART:'+time(slot.when),
+      'DTEND:'+time(slot.when+1800000),'SUMMARY:Связка · учебная встреча '+d.id,
+      'LOCATION:Чат заявки на rtyujbvb.ru','DESCRIPTION:Демо. Без приглашения компании.',
+      'TRANSP:TRANSPARENT','STATUS:CONFIRMED','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+    const a=el('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'}));
+    a.download='Встреча '+d.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  function takeDialog(){
+    const ctx=base(),m=dialog('Взять диалог');
+    m.append(el('p','','После первого ответа ИИ отключится для этой заявки. Переписка и документы останутся на месте.'));
+    form(m,'Взять и ответить',[input('Имя менеджера','manager',70),input('Первое сообщение','text',1800,'','area')],
+      fields=>send('takeover',fields,ctx));
+  }
   function composer(host,d){
     const key=binding(), manager=role==='manager';
     const bar=line();
+    if(manager&&d.autoManaged){
+      host.append(div('dk-note',ic('stars'),'Заявку ведёт ИИ-менеджер «Связки». Вы видите только общую часть переписки.'),line(action('Взять диалог',takeDialog,'person-check')));
+      return;
+    }
+    const med=mediation(d);
+    if(med)bar.append(med.shortcut());
+    if(role==='client'&&d.autoManaged&&d.stage==='chat'&&!d.thinking){
+      const request=action('Получить условия',task(()=>send('proposal')),'calendar-plus');
+      bar.append(request,link('Сменить компанию',cancelDemo,'arrow-counterclockwise'));
+    }
+    if(role==='client'&&d.autoDemo&&['signing','signed'].includes(d.stage)){
+      const doc=d.files.find(f=>f.simulated&&!f.archived);
+      if(doc)bar.append(action(d.stage==='signed'?'Договор и подписи':'Открыть договор',()=>fileView(doc),'file-earmark-text'),link('В календарь',calendar,'calendar-plus'));
+    }
     if(manager&&['chat','offer'].includes(d.stage))bar.append(action(d.stage==='chat'?(d.partner?'Предложить встречу':'Назначить сделку'):'Изменить условия',prepareOffer,'calendar-plus'));
     if(!d.partner&&manager&&['agreed','signing'].includes(d.stage))bar.append(action(d.stage==='agreed'?'Составить договор':'Новая версия договора',prepareContract,'file-earmark-text'));
     if(role==='client'&&d.stage==='offer')bar.append(action('Посмотреть условия',terms,'calendar-check'));
-    if(['signed','files'].includes(d.stage))bar.append(link('Добавить акт',()=>pickFile('act'),'file-earmark-check'));
+    if(!d.autoManaged&&['signed','files'].includes(d.stage))bar.append(link('Добавить акт',()=>pickFile('act'),'file-earmark-check'));
     const form=el('form','dk-composer'),t=el('textarea');
-    t.rows=2;t.maxLength=1800;t.placeholder='Сообщение для '+(manager?'клиента':'менеджера')+'…';
+    t.rows=2;t.maxLength=1800;t.placeholder=d.autoManaged?'Сообщение ИИ-менеджеру…':'Сообщение для '+(manager?'клиента':'менеджера')+'…';
     t.setAttribute('aria-label',t.placeholder);
     t.value=drafts.get(key)||'';
     const submit=el('button','primary');submit.type='submit';submit.append(ic('send-fill'));submit.setAttribute('aria-label','Отправить сообщение');
     const tray=attachments(d,t,submit,bar);
     t.oninput=()=>{drafts.set(key,t.value);tray.refresh()};t.oninput();
+    if(!nativeSizing)requestAnimationFrame(()=>sizeInput(t));
     t.onkeydown=e=>{
       if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();form.requestSubmit()}
     };
@@ -675,10 +841,11 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     const d=deal(),m=dialog(d.partner?'Предложить встречу':'Назначить сделку'),ctx=base();
     const o=d.events.findLast(e=>e.type==='offer')?.offer||{};
     const suggested=!o.scope&&d.brief.match(/(?:приёмка при|принять) (\d{1,5}) из (\d{1,5})(?!\d)/iu);
-    const protocol=d.brief.split('Предлагаемая проверка. ')[1]?.slice(0,600);
+    const protocol=(d.brief.split('Предлагаемая проверка. ')[1]||d.brief.match(/^Как проверить — (.+)$/mu)?.[1])?.slice(0,600);
+    const scope=d.brief.match(/^Что сделать(?: — |\n)([^\n]+(?:\n\d+\. [^\n]+)*)/mu)?.[1]?.slice(0,800);
     const date=new Date(Date.now()+86400000+10800000).toISOString().slice(0,10)+'T12:00';
     if(d.partner)return form(m,'Предложить клиенту',[
-      input('Что проверим','scope',800,o.scope||d.brief.split('\n')[0].replace(/^Задача — /,'').slice(0,800),'area'),
+      input('Что проверим','scope',800,o.scope||scope||d.brief.split('\n')[0].replace(/^Задача — /,'').slice(0,800),'area'),
       input('Критерий успеха','result',600,o.result||protocol||'','area'),
       input('Дата и время встречи по Москве','slot',16,o.slot||date,'datetime-local'),
       input('Где встретимся','place',300,o.place||'В чате заявки'),
@@ -686,7 +853,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
       input('Срок, если известен','duration',160,o.duration==='После обсуждения'?'':o.duration||'','text',false)
     ],fields=>send('offer',fields,ctx));
     form(m,'Предложить клиенту',[
-      input('Что сделаем','scope',800,o.scope||d.brief.split('Предлагаемая проверка. ')[0].trim().slice(0,800)||d.brief.slice(0,800),'area'),
+      input('Что сделаем','scope',800,o.scope||scope||d.brief.split('Предлагаемая проверка. ')[0].trim().slice(0,800)||d.brief.slice(0,800),'area'),
       input('Как клиент проверит результат','result',600,o.result||protocol||'Проверим на контрольном примере заказчика.','area'),
       input('Всего проверок на последнем этапе · необязательно','sample',5,o.kpi?.sample||suggested?.[2]||'','text',false),
       input('Минимум успешных проверок · если указан объём','minimum',5,o.kpi?.minimum||suggested?.[1]||'','text',false),
@@ -722,7 +889,7 @@ const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
     m.append(list);
     if(live()&&role!=='director'){
       const actions=line(btn('Прикрепить в чат',()=>{m.close();document.querySelector('.dk-picker')?.click()},'paperclip'));
-      if(!d.partner)actions.append(link('Документ на подпись',pickFile,'file-earmark-text'));
+      if(!d.partner&&!d.autoManaged)actions.append(link('Документ на подпись',pickFile,'file-earmark-text'));
       m.append(actions);
     }
   }
@@ -792,13 +959,100 @@ async function demoProof(f,ctx){
     };
     window.open('/deal-sign#deal='+id,'_blank','noopener,noreferrer');
   }
-  function fileView(f){
-    const d=deal(),m=dialog(titles[f.kind]),ctx=base();
+  async function demoContract(f){
+    const d=deal(),ctx=base(),m=dialog(d.stage==='signed'?'Договор и подписи':'Учебный договор');
+    m.classList.add('dk-agreement');
+    const stage=el('div','dk-agreement-text','Проверяем содержимое и подписи…');
+    stage.tabIndex=0;
+    const footer=div('dk-stack dk-agreement-footer');
+    m.append(sm(d.id+' · '+d.name+' · версия '+f.version),stage,footer);
+    const read=async file=>new TextDecoder().decode(await fetchFile(file,ctx));
+    try{
+      const text=await read(f);
+      if(!m.open)return;
+      stage.textContent=text;
+      const raw=value=>Uint8Array.from(atob(value),v=>v.charCodeAt(0));
+      const sides=new Set();
+      for(const sig of f.signatures){
+        const proof=JSON.parse(await read(sig));
+        const expected=JSON.stringify(['KV-DEMO-1',d.id,f.id,f.sha,sig.by]);
+        const pub=await crypto.subtle.importKey('spki',raw(proof.key),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+        if(proof.statement!==expected||sig.method!=='demo'||sides.has(sig.by)||
+            !await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,raw(proof.signature),new TextEncoder().encode(expected)))
+          throw Error('Не удалось проверить учебную подпись.');
+        sides.add(sig.by);
+      }
+      if(!sides.has('manager')||d.stage==='signed'&&!sides.has('client'))throw Error('Комплект подписей неполный.');
+      if(!m.open)return;
+      const checked=line(ic('check-circle-fill'),el('b','',sides.size===2?'Обе учебные подписи проверены':'Учебная подпись исполнителя проверена'));
+      checked.classList.add('dk-checked');
+      const files=line();
+      for(const file of [f,...f.signatures]){
+        const label=file===f?'Скачать договор':file.by==='client'?'Подпись заказчика':'Подпись исполнителя';
+        const b=download(file);b.replaceChildren(ic('download'),label);files.append(b);
+      }
+      const more=el('details','dk-hash');
+      more.append(el('summary','','SHA-256 · ECDSA P-256'),sm(f.sha));
+      footer.append(checked,files,more);
+      if(role==='client'&&!sides.has('client')&&!f.archived&&d.stage==='signing'){
+        const confirm=el('label','dk-consent'),check=el('input');check.type='checkbox';
+        confirm.append(check,'Я прочитал договор и хочу поставить учебную подпись. Это демо без оплаты и обязательств.');
+        const sign=action('Подписать в демо',task(async()=>{
+          if(!check.checked||sign.disabled)return;
+          check.disabled=sign.disabled=true;
+          try{await demoProof(f,ctx);m.close()}finally{check.disabled=false;sign.disabled=!check.checked}
+        }),'pen');
+        sign.disabled=true;check.onchange=()=>sign.disabled=!check.checked;
+        footer.append(confirm,sign);
+      }
+    }catch(e){if(m.open)toast(e.message||'Проверка файла не удалась.',true)}
+  }
+  function fileView(f,draft=false){
+    if(!draft&&f.simulated&&f.kind==='contract')return demoContract(f);
+    const d=deal(),m=dialog(f.name),ctx=base();
+    const signable=!draft&&!d.partner&&!d.autoManaged&&!f.inline;
+    m.classList.add('reader');
+    const head=m.firstElementChild,heading=head.querySelector('h2'),close=head.lastElementChild;
+    heading.title=f.name;
+    const tag=el('span','dk-format',f.name.split('.').pop().toUpperCase());
+    tag.dataset.ext=tag.textContent;
+    head.prepend(tag);
+    const info=div('reader-info');info.hidden=true;
+    info.append(el('b','dk-name',f.name),sm((draft?'Черновик':'Версия '+f.version+' · '+date(f.at)+' мск')+' · '+Math.ceil(f.size/1024)+' КБ'));
+    if(f.sha)info.append(sm('SHA-256 · '+f.sha));
+    if(draft)info.append(sm('Собеседник получит этот файл только после отправки сообщения.'));
+    const details=btn(signable?'Подписи':'Сведения',()=>{
+      info.hidden=!info.hidden;
+      details.setAttribute('aria-expanded',String(!info.hidden));
+    },signable?'pen':'info-circle','reader-btn');
+    details.setAttribute('aria-expanded','false');
+    const save=draft?el('a','dk-link','Скачать'):download(f);
+    if(draft){
+      save.prepend(ic('download'));save.download=f.name;save.href=URL.createObjectURL(f);
+      m.addEventListener('close',()=>URL.revokeObjectURL(save.href),{once:true});
+    }
+    for(const control of [details,save,close]){
+      const label=control.textContent.trim();
+      control.title=label;control.setAttribute('aria-label',label);
+      control.lastChild.replaceWith(el('span','reader-label',label));
+    }
+    head.insertBefore(details,close);head.insertBefore(save,close);
+    const tools=div('reader-tools'),stage=div('reader-stage');
+    stage.tabIndex=0;stage.setAttribute('aria-label','Содержимое файла');
+    stage.append(el('p','reader-status','Открываем файл…'));
+    m.append(tools,div('reader-body',stage,info));
+    if(signable)signatureControls(info,f,ctx,m);
+    const read=()=>draft?f.arrayBuffer():fetchFile(f,ctx);
+    const convert=async()=>draft?
+      api({...ctx,action:'previewDraft',name:f.name,data:bytesTo64(await f.arrayBuffer())}):
+      api({...ctx,action:'preview',file:f.id});
+    import('/file-viewer.js?v=2').then(({openViewer})=>{
+      if(m.open)return openViewer({m,tools,stage,read,convert,name:f.name,draft});
+    }).catch(()=>{stage.replaceChildren(el('p','reader-status','Не удалось открыть просмотр. Скачайте оригинал или обновите страницу.'))});
+  }
+  function signatureControls(panel,f,ctx,m){
+    const d=deal();
     const side=role==='client'?'client':'manager';
-    m.append(el('p','dk-name',f.name),sm('Версия '+f.version+' · '+date(f.at)+' мск · '+Math.ceil(f.size/1024)+' КБ'),
-      line(download(f)),sm('SHA-256 · '+f.sha));
-    textPreview(m,f,()=>fetchFile(f,ctx));
-    if(d.partner||f.inline)return;
     const checks=div('dk-list');
     for(const party of ['client','manager']){
       const sig=f.signatures.find(x=>x.by===party);
@@ -811,22 +1065,22 @@ async function demoProof(f,ctx){
       }
       checks.append(b);
     }
-    m.append(checks);
-    if(f.archived){m.append(el('p','','Документ в архиве. Подписывать можно только последнюю версию.'));return}
+    panel.append(checks);
+    if(f.archived){panel.append(el('p','','Документ в архиве. Подписывать можно только последнюю версию.'));return}
     if(!live()||f.signatures.some(s=>s.by===side))return;
     if(role==='manager'&&f.delegated){
       const sent={accepted:'Письмо отправлено',sending:'Идёт отправка',queued:'Письмо в очереди',verify:'Доставка не подтверждена',rejected:'Ошибка отправки'};
-      m.append(el('p','', 'Передано подписанту · '+(sent[f.delivery]||'ожидаем отправку')),
+      panel.append(el('p','', 'Передано подписанту · '+(sent[f.delivery]||'ожидаем отправку')),
       link('Отправить повторно',task(async()=>{await send('delegate',{file:f.id},ctx);m.close()}),'envelope'));return;
     }
     const method=f.signatures[0]?.method;
-    m.append(el('p','dk-small','Перед подписанием проверьте файл и его версию. У обеих сторон должен совпадать способ подписания.'));
+    panel.append(el('p','dk-small','Перед подписанием проверьте файл и его версию. У обеих сторон должен совпадать способ подписания.'));
     const actions=line();
     if(method!=='cades')actions.append(action('Подписать в демо',()=>confirmAction('Подписать в демо?',f.name+' · версия '+f.version+'. Будет создана учебная подпись. Личность не удостоверяется, юридических обязательств нет.','Подписать в демо',()=>demoProof(f,ctx)),'pen'));
     if(method!=='demo')actions.append(btn('УКЭП · КриптоПро',()=>cades(f,ctx),'shield-lock'));
-    m.append(actions);
-    if(role==='manager')m.append(link('Передать директору на подпись',()=>confirmAction('Передать документ?', 'В демонстрации ссылка с доступом только к этой версии документа придёт на sales@rtyujbvb.ru. Подпись компании поставит получатель.','Отправить ссылку',()=>send('delegate',{file:f.id},ctx)),'forward'));
-    m.append(sm('Сервер проверяет соответствие подписи документу. Полномочия и квалификацию сертификата проверяйте отдельно.'));
+    panel.append(actions);
+    if(role==='manager')panel.append(link('Передать директору на подпись',()=>confirmAction('Передать документ?', 'В демонстрации ссылка с доступом только к этой версии документа придёт на sales@rtyujbvb.ru. Подпись компании поставит получатель.','Отправить ссылку',()=>send('delegate',{file:f.id},ctx)),'forward'));
+    panel.append(sm('Сервер проверяет соответствие подписи документу. Полномочия и квалификацию сертификата проверяйте отдельно.'));
   }
   function makeAccess(){
     const id=desk.id,company=desk.name;
@@ -844,6 +1098,7 @@ async function demoProof(f,ctx){
   }
   function showSales(){
     const d=desk;
+    syncMediation(d);
     by('sales-exit').hidden=false;
     by('sales-info').hidden=true;by('sales-room').hidden=false;
     by('sales-role').textContent=role==='director'?'Кабинет подписанта':'Кабинет менеджера';
@@ -862,7 +1117,16 @@ async function demoProof(f,ctx){
     if(role==='manager'&&!d.closed&&d.stage!=='waiting')room.prepend(dealFlow(d));
     const b=by('sales-brief'),h=by('sales-title'),messages=by('sales-messages'),bar=by('sales-bar');
     b.hidden=role==='director';
-    b.replaceChildren(el('h2','','ТЗ клиента'),el('p','dk-pre',d.brief||''),sm('Отправлено '+date(d.created)+' мск'));
+    const content=el('p','dk-pre');
+    for(const part of (d.brief||'').split(/(^(?:Предлагаемый план работ и приёмки|[^\n—]{1,34} — ))/gmu)){
+      content.append(part.endsWith(' — ')||part==='Предлагаемый план работ и приёмки'?el('strong','',part):part);
+    }
+    const expand=link('Читать целиком',()=>{
+      const m=dialog('ТЗ клиента');
+      m.classList.add('dk-document');
+      m.append(sm(d.id+' · '+d.client),content.cloneNode(true));
+    },'arrows-fullscreen');
+    b.replaceChildren(div('dk-between',el('h2','','ТЗ клиента'),expand),content,sm('Отправлено '+date(d.created)+' мск'));
     messages.replaceChildren();bar.replaceChildren();
     h.replaceChildren(div('dk-between',div('dk-stack',el('h2','',role==='director'?'Подпись документа':d.client||'Заказчик'),sm(d.name+' · '+d.id)),el('span','dk-pill',d.label)));
     if(role==='director'){
@@ -896,6 +1160,7 @@ async function demoProof(f,ctx){
     requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight);
   }
   function restricted(text){
+    document.querySelector('dialog.md-dialog[open]')?.close();
     desk=null;items=[];modal?.close();drafts.clear();pendingFiles.clear();
     by('sales-access').hidden=true;
     by('sales-room').hidden=true;
@@ -912,6 +1177,15 @@ async function demoProof(f,ctx){
       finally{f.reset();enter.disabled=false}
     };
     by('sales-info').append(f);
+    const byKey=el('details','desk-login'),access=input('Ссылка или ключ из письма','access',200,'','password');
+    access.lastChild.autocomplete='off';
+    byKey.append(el('summary','','Есть ссылка из письма?'));
+    const submit=btn('Открыть по ключу',async()=>{
+      const code=access.lastChild.value.trim().match(/^(?:https:\/\/rtyujbvb\.ru\/manager#access=)?([\w-]{43})$/)?.[1];
+      if(!code)return toast('Вставьте персональную ссылку целиком или ключ после #access=.',true);
+      access.lastChild.value='';await openSales({action:'enter',access:code});
+    },'key');
+    byKey.append(access,submit);by('sales-info').append(byKey);
   }
   async function openSales(data){
     if(pending)return;
@@ -945,7 +1219,8 @@ async function demoProof(f,ctx){
         const caret=document.activeElement===box&&box?[box.selectionStart,box.selectionEnd]:null;
         if(sales&&d.stage==='waiting'&&r.deal.stage==='waiting')desk=r.deal;
         else{
-          if(modal?.open&&r.deal.events.slice(d.events.length).some(e=>e.type!=='message')){modal.close();toast('Есть изменения в сделке. Проверьте последние сообщения.')}
+          const reading=modal?.classList.contains('reader')&&(d.partner||modal.querySelector('.reader-info .dk-list')===null);
+          if(modal?.open&&(!reading||r.deal.closed)&&r.deal.events.slice(d.events.length).some(e=>e.type!=='message')){modal.close();toast('Есть изменения в сделке. Проверьте последние сообщения.')}
           update(r);
           if(caret){
             const next=document.querySelector('.dk-composer textarea');
@@ -971,7 +1246,8 @@ async function demoProof(f,ctx){
     const start=()=>openSales(access?{action:'enter',access}:{action:'read',id:query.get('request'),doc:query.get('doc')||''});
     if(!document.hidden)start();else document.addEventListener('visibilitychange',function visible(){if(!document.hidden){document.removeEventListener('visibilitychange',visible);start()}});
   }
-  setInterval(poll,2300);
+  setInterval(()=>{if(!deal()?.thinking)poll()},2300);
+  setInterval(()=>{if(deal()?.thinking)poll()},850);
   document.addEventListener('visibilitychange',poll);
-  return {client,live,preview};
+  return {client,live,preview,sizeInput};
 })();

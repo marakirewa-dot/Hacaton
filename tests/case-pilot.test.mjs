@@ -135,7 +135,8 @@ test('Гостиница. Две внешние альтернативы отм�
   await chat(hotel[0]);
   const s=await chat(hotel[1]);
   assert.equal(s.assessment.plan,'hotel');
-  assert.match(s.brief.problem,/Анапе/);
+  assert.match(s.brief.business,/60 номеров в Анапе/);
+  assert.match(s.specification.text,/60 номеров в Анапе/);
   assert.match(s.brief.goal,/только из наших правил/);
   assert.doesNotMatch(s.brief.goal,/Предложите/);
   assert.equal(s.matches.length,1);
@@ -144,13 +145,23 @@ test('Гостиница. Две внешние альтернативы отм�
   assert.ok(s.alternatives.every(c=>c.source.startsWith('https://')));
 });
 
-test('Фитнес. Два нажатия, без подстановки придуманных цифр',async t=>{
+test('Фитнес. Ранний подбор запрашивает детали, отказ от цифр сохраняется',async t=>{
   const {browser}=await setup(t),{start,chat,act}=await journey(browser());
   await chat(start.choices.find(c=>c.label.includes('звонки')).text);
+  const early=await act('match');
+  assert.equal(early.stage,'intake');
+  assert.deepEqual(early.matches,[]);
+  for(const text of ['Записывать клиентов','В программе записи','Пока не знаю','Пока без суммы и даты'])await chat(text);
   const s=await act('match');
   assert.equal(s.stage,'results');
   assert.deepEqual(s.assessment.inputs,{});
-  assert.equal(s.matches[0].earned,s.matches[0].total);
+  const top=s.matches[0];
+  assert.equal(top.id,'m3');
+  assert.equal(top.solution.serviceId,'m3-voice');
+  assert.ok(top.criteria.some(c=>c.id==='voice'&&c.met&&c.label==='Входящие звонки'));
+  // Neither published review mentions the call direction. Do not claim a case.
+  assert.equal(top.criteria.find(c=>c.feature==='publishedProject').met,false);
+  assert.equal(top.earned,top.total-2);
 });
 
 test('Протокол. Чужая запись, ложное подтверждение и дубли считаются провалами',()=>{

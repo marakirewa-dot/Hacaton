@@ -6,6 +6,8 @@ const siteMail = (() => {
   const date = value => value && Number.isFinite(Date.parse(value))
     ? new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}) : '';
   let folder = 'inbox', offset = 0, selected, status, replyId, busy = false, epoch = 0;
+  let sales = false;
+  const remoteFolder = (name,secondary=sales) => secondary ? (name==='sent'?'salesSent':'salesInbox') : name;
   let attempt;
   function notice(ok, message) {
     const node = el('notice');
@@ -79,13 +81,14 @@ const siteMail = (() => {
     el('setup').hidden = el('workspace').hidden = el('controls').hidden = true;
     for (const key of ['list','count','state','address']) put(key,'');
     notice(true,'');
+    sales = false;
     folder = 'inbox';
     offset = 0;
     status = null;
     showCheck(null);
   }
   async function openLetter(item, btn) {
-    const result = await request('read',{folder,id:item.id});
+    const result = await request('read',{folder:remoteFolder(folder),id:item.id});
     clearLetter();
     selected = {...result, id:item.id};
     const m = selected.message;
@@ -100,6 +103,7 @@ const siteMail = (() => {
       m.shortened ? 'Показано начало письма.' : '',
       !result.preview ? 'Для этого письма разбор отключён.' : '',
       !status.ai ? 'Для разбора подключите Yandex AI Studio.' : ''].filter(Boolean).join(' · '));
+    el('reply').hidden = sales;
     el('reply').textContent = folder === 'sent' ? 'Написать ещё' : 'Ответить';
     el('review').hidden = !status.ai || !result.preview;
     el('assist').hidden = false;
@@ -109,8 +113,14 @@ const siteMail = (() => {
     }
     if (window.innerWidth <= 800) el('letter').scrollIntoView({block:'start'});
   }
-  async function list(nextFolder = folder, start = 0) {
-    const data = await request('list',{folder:nextFolder,offset:start});
+  async function list(nextFolder = folder, start = 0, secondary = sales) {
+    const data = await request('list',{folder:remoteFolder(nextFolder,secondary),offset:start});
+    sales = secondary;
+    el('info').classList.toggle('active',!sales);
+    el('sales').classList.toggle('active',sales);
+    put('address',sales?'sales@rtyujbvb.ru':status.simulated?'Почта · локальное демо':status.address);
+    el('compose').hidden = sales || !!status.simulated;
+    el('setup').hidden = sales || !status.enabled || status.simulated;
     folder = nextFolder;
     offset = start;
     clearLetter();
@@ -122,7 +132,7 @@ const siteMail = (() => {
       const title = document.createElement('strong');
       const detail = document.createElement('small');
       title.textContent = item.subject || 'Без темы';
-      detail.textContent = [item.peer,date(item.date)].filter(Boolean).join(' · ');
+      detail.textContent = [item.peer,date(item.date),item.receipt?'Журнал отправки':''].filter(Boolean).join(' · ');
       btn.type = 'button';
       btn.append(title,detail);
       btn.addEventListener('click',() => task('Открываю письмо…',() => openLetter(item,btn)));
@@ -134,6 +144,7 @@ const siteMail = (() => {
   async function load() {
     status = await request('status');
     put('address',status.simulated?'Почта · локальное демо':status.address || 'Почта сайта');
+    el('boxes').hidden = !status.sales;
     showCheck(status.check);
     el('compose').hidden=!!status.simulated;
     put('state',status.simulated ? 'Учебный ящик. Проверка IMAP и SMTP имитируется, письма не отправляются.' :
@@ -185,6 +196,10 @@ const siteMail = (() => {
     });
   });
   for (const key of ['inbox','sent']) button(key,() => task('Загружаю письма…',() => list(key)));
+  for (const box of ['info','sales']) button(box,() => task('Загружаю письма…',async () => {
+    if (!el('form').hidden) { notice(false,'Закройте черновик перед сменой ящика.'); return; }
+    await list('inbox',0,box==='sales');
+  }));
   button('refresh',() => task('Обновляю список…',() => list()));
   button('older',() => task('Загружаю письма…',() => list(folder,offset+20)));
   button('newer',() => task('Загружаю письма…',() => list(folder,Math.max(0,offset-20))));

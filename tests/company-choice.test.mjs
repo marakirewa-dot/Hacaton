@@ -25,7 +25,13 @@ async function shop(t){
     state=await api('turn',{action:stage==='results'?'consult':'say',text,language:'auto',dialogue:'guided',chatId,revision,requestId:randomUUID()});
     return state;
   };
-  return {api,send,sent,admin,first:await send(task)};
+  const start=await send(task);
+  assert.equal(start.canMatch,false);
+  for(const answer of ['В программе больше, чем на полке','В 1С','При пересчёте','150 позиций в день','Да, так подойдёт'])await send(answer);
+  const first=await send('Пока без суммы и даты');
+  assert.equal(first.canMatch,true);
+  assert.equal(first.stage,'intake');
+  return {api,send,sent,admin,first};
 }
 
 test('Выбор по названию для всех участников, в том числе с разными пробелами и тире',()=>{

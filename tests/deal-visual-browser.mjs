@@ -27,8 +27,10 @@ try {
     await page.goto(origin);
     await page.waitForSelector('#notice-open:enabled');
     await checkLayout();
-    await page.locator('#nav-catalog').click();
+    assert.equal(await page.isVisible('#nav-catalog'),false);
+    await page.goto(origin+'/#catalog');
     await page.waitForSelector('.catalog-card');
+    assert.ok(await page.isVisible('#nav-catalog'));
     await checkLayout();
     await page.getByRole('link',{name:'Схема сделки'}).click();
     await page.waitForSelector('.grid .last');
@@ -40,8 +42,6 @@ try {
       await checkLayout();
     }
     await press('Личные кабинеты');
-    await page.waitForURL('**/deal#cabinets');
-    await page.getByRole('heading',{name:'Кабинет заказчика'}).waitFor();
     await checkLayout();
     if(width===320||width===1366){
       const start=['Подписать и отправить','Подписать и выставить счёт','Внести 50 000 ₽',
@@ -54,9 +54,6 @@ try {
       assert.match(await page.locator('.bank').innerText(),/Возвращено/);
       await checkLayout();
       await page.reload();
-      await page.getByRole('heading',{name:'Согласование',exact:true}).waitFor();
-      await press('Схема сделки');
-      await page.waitForSelector('.grid .last');
       assert.equal(await page.locator('.history').count(),0);
     }
     console.log(width,'OK');

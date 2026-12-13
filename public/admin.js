@@ -49,6 +49,7 @@ async function loadAdminState() {
   const r = await fetch('/api/admin/state',{cache:'no-store'}).catch(()=>null);
   if (!r?.ok) {
     state.data = null;
+    closePilot();
     siteMail.reset();
     $('#leads-msg').hidden = true;
     $('#leads-list').replaceChildren();
@@ -70,8 +71,14 @@ async function loadAdminState() {
   $('#partners-tab').hidden=!data.demoFinance;
   if(data.demoFinance){
     const company=$('#partner-company'),prev=company.value;
-    company.replaceChildren(...data.companies.map(p=>new Option(p.name,p.id)));
-    if(prev)company.value=prev;
+    company.replaceChildren(...data.companies.filter(p=>!data.aiManager||p.id==='m11').map(p=>new Option(p.name,p.id)));
+    if(prev&&!data.aiManager)company.value=prev;
+    if(data.aiManager){
+      $('#partner-desc').textContent='Все заявки с сайта идут на sales@rtyujbvb.ru. ИИ-менеджер «Связки» отвечает в чате. Адрес «Пятого Элемента» используется только для отдельного приглашения из панели.';
+      $('#partner-form button[type=submit]').textContent='Сохранить адрес';
+      $('#partner-off').textContent='Убрать адрес';
+    }
+    showElement(data);
     partnerForm();
     if(location.hash==='#partners')$('#partners-tab').click();
   }
@@ -249,24 +256,150 @@ document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
   });
 });
 
+function showElement(data){
+  const saved=data.partners?.find(v=>v.company==='m11')?.address||'';
+  const invite=data.elementInvite;
+  const field=$('#element-email');
+  field.value=saved;
+  field.readOnly=!!data.aiManager;
+  $('#element-receipt').hidden=!invite;
+  $('#pilot-toggle').hidden=!(data.aiManager&&invite?.projectPilot);
+  if($('#pilot-toggle').hidden||pilotOrder&&pilotOrder.id!==invite?.id)closePilot();
+  $('#element-form').hidden=!!(data.aiManager&&invite&&!invite.closed&&!['skipped','rejected'].includes(invite.delivery));
+  $('#element-form button').disabled=data.aiManager&&!saved;
+  if(data.aiManager)field.nextElementSibling.textContent=saved?'Письмо уйдёт только после проверки ТЗ и отдельного подтверждения в чате.':'Сначала сохраните согласованную почту в разделе «Партнёры».';
+  if(!invite)return;
+  const at=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' мск';
+  const receipt={accepted:'Почтовый сервер принял письмо',sending:'Идёт отправка',queued:'Письмо в очереди',verify:'Доставка не подтверждена',rejected:'Письмо отклонено',skipped:'Отправка отменена'};
+  $('#element-receipt-title').textContent=invite.id+' · '+at(invite.created);
+  $('#element-receipt-state').textContent=(receipt[invite.delivery]||'Проверяем доставку')+'. '+(invite.closed?'Заявка закрыта.':invite.stage!=='waiting'?'Представитель подключился к диалогу.':invite.opened?'Вход по ссылке состоялся. Ждём первое сообщение.':'По ссылке ещё не входили.');
+  $('#element-receipt-access').textContent=invite.expires&&invite.expires>Date.now()?
+    (invite.opened?'Сеанс менеджера':'Ссылка в письме')+' действует до '+at(invite.expires)+'. Ключ в панели не отображается.':
+    'Здесь нет активной ссылки. Проверьте историю отправки перед новым приглашением.';
+  $('#element-open').hidden=!invite.chat;
+}
+$('#element-refresh').onclick=loadAdminState;
+let pilotOrder,pilotBusy=false,pilotEpoch=0;
+const desk=$('#pilot-desk'),pilotCompose=$('#pilot-compose');
+function closePilot(){
+  ++pilotEpoch;pilotOrder=null;
+  desk.hidden=true;
+  $('#pilot-toggle').setAttribute('aria-expanded','false');
+  $('#pilot-brief').textContent=$('#pilot-state').textContent='';
+  $('#pilot-log').replaceChildren();
+  $('#pilot-alert').hidden=true;
+  pilotCompose.reset();pilotCompose.hidden=true;
+}
+function renderPilot(d){
+  pilotOrder=d;
+  const log=$('#pilot-log'),events=d.events;
+  const follow=log.scrollHeight-log.scrollTop-log.clientHeight<70;
+  const date=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' мск';
+  const node=(type,text)=>{const el=document.createElement(type);el.textContent=text;return el};
+  const action=(name,fn)=>{
+    const b=node('button',name);b.type='button';b.className='btn btn-outline btn-sm';b.onclick=fn;return b;
+  };
+  $('#pilot-brief').textContent=d.brief;
+  $('#pilot-state').textContent=d.stage==='waiting'?'Ожидаем первое сообщение представителя.':d.label;
+  if(!d.closed&&d.stage!=='waiting')$('#element-receipt-state').textContent='Представитель подключился к диалогу.';
+  pilotCompose.hidden=d.stage==='waiting'||d.closed;
+  const records=[],latest=events.findLastIndex(e=>e.type==='offer');
+  for(const [i,e] of events.entries()){
+    const own=e.role==='client',who=own?'Команда проекта':d.manager||'Представитель';
+    const item=document.createElement('section');
+    if(own)item.className='own';
+    item.append(node('small',who+' · '+date(e.at)));
+    if(e.text)item.append(node('p',e.text));
+    for(const id of e.attachments||(e.file?[e.file]:[])){
+      const file=d.files.find(f=>f.id===id);
+      if(file)item.append(action('Скачать · '+file.name,()=>pilotRequest('download',{file:file.id},file)));
+    }
+    if(e.type==='offer'){
+      const o=e.offer;
+      item.append(node('p',[o.scope,o.result,o.price!=='После обсуждения'&&o.price,o.duration!=='После обсуждения'&&o.duration,date(o.when),o.place].filter(Boolean).join('\n')));
+      if(i===latest&&d.stage==='offer'&&!d.closed){
+        const row=document.createElement('div');row.className='actions-row';
+        row.append(action('Согласовать встречу',()=>{
+          if(confirm('Согласовать показанные условия встречи с представителем на '+date(o.when)+'?'))pilotRequest('confirm',{offer:i});
+        }),action('Запросить изменения',()=>pilotRequest('revise',{offer:i})));
+        item.append(row);
+      }
+    }else if(e.type==='confirm')item.append(node('p','Встреча согласована · '+date(events[e.offerIndex].offer.when)));
+    else if(e.type==='revise')item.append(node('p','Запрошены изменения условий.'));
+    else if(e.type==='decline'||e.type==='cancel')item.append(node('p','Заявка закрыта.'));
+    if(item.childElementCount>1)records.push(item);
+  }
+  log.replaceChildren(...records);
+  if(follow)log.scrollTop=log.scrollHeight;
+}
+async function pilotRequest(action='read',extra={},download){
+  const id=state.data?.elementInvite?.id,epoch=pilotEpoch;
+  if(!id||desk.hidden||pilotBusy)return;
+  pilotBusy=true;
+  const submit=pilotCompose.querySelector('button');
+  const textarea=pilotCompose.elements.text;
+  try{
+    if(action!=='read')$('#pilot-alert').hidden=true;
+    if(action==='message'){submit.disabled=true;textarea.readOnly=true}
+    const r=await fetch('/api/admin/element/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id,actor:'client',action,version:pilotOrder?.events.length,stamp:pilotOrder?.stamp,...extra})});
+    if(epoch!==pilotEpoch||id!==state.data?.elementInvite?.id)return;
+    if(r.status===401){closePilot();await loadAdminState();return}
+    if(!r.ok)throw Error((await r.json()).error||'Обновите сведения о пилоте.');
+    if(download){
+      const bytes=await r.blob();if(epoch!==pilotEpoch)return;
+      const a=document.createElement('a');a.href=URL.createObjectURL(bytes);a.download=download.name;
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return;
+    }
+    const data=await r.json();
+    if(epoch!==pilotEpoch)return;
+    if(!data.same)renderPilot(data.deal);
+    if(action==='message')textarea.value='';
+  }catch(e){if(epoch===pilotEpoch)showAlert($('#pilot-alert'),false,e.message)}
+  finally{pilotBusy=false;submit.disabled=false;textarea.readOnly=false}
+}
+$('#pilot-toggle').onclick=()=>{
+  if(!desk.hidden)return closePilot();
+  desk.hidden=false;$('#pilot-toggle').setAttribute('aria-expanded','true');
+  $('#pilot-state').textContent='Загружаем общий диалог…';
+  pilotRequest();
+};
+pilotCompose.onsubmit=e=>{
+  e.preventDefault();
+  const text=pilotCompose.elements.text.value.trim();
+  if(text&&pilotOrder&&!pilotCompose.hidden)pilotRequest('message',{text});
+};
+setInterval(()=>{
+  if(!document.hidden&&!$('#pane-element').hidden&&!desk.hidden&&!pilotOrder?.closed)pilotRequest();
+},4000);
+$('#element-open').onclick=async()=>{
+  const id=state.data?.elementInvite?.chat;
+  if(!id)return;
+  const r=await fetch('/api/account/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  if(r.ok)location.assign('/#chat');
+  else $('#element-receipt-access').textContent='Войдите в аккаунт, в котором создавали эту заявку.';
+};
 function partnerForm(){
   const row=state.data.partners?.find(v=>v.company===$('#partner-company').value);
   $('#partner-address').value=row?.address||'';
   $('#partner-off').hidden=!row;
   $('#partner-mode').textContent=row?'Подключено. Адрес получателя виден только администратору.':'Сейчас заявки идут в демоящик проекта. Подключайте только согласованный с представителем адрес.';
+  if(state.data.aiManager)$('#partner-mode').textContent=row?'Адрес сохранён. Публичные заявки на него не пересылаются.':'Публичные заявки идут в ящик проекта.';
   $('#partner-msg').hidden=true;
 }
 async function savePartner(disable){
   const company=$('#partner-company'),address=disable?'':$('#partner-address').value.trim(),id=company.value;
   const msg=$('#partner-msg');
-  if(!id||!confirm(company.selectedOptions[0].text+' · '+(disable?'Отключить отправку новых заявок менеджеру?':'Направлять новые ТЗ на '+address+'? Письмо сейчас не отправится.')))return;
+  const prompt=state.data.aiManager?(disable?'Убрать сохранённый адрес?':'Сохранить '+address+' для отдельного приглашения? Письмо не отправится.'):(disable?'Отключить отправку новых заявок менеджеру?':'Направлять новые ТЗ на '+address+'? Письмо сейчас не отправится.');
+  if(!id||!confirm(company.selectedOptions[0].text+' · '+prompt))return;
   const controls=[...$('#partner-form').elements];
   controls.forEach(c=>c.disabled=true);
   try{
     const r=await fetch('/api/admin/partners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company:id,address,confirm:true})});
     const data=await r.json();if(!r.ok)throw Error(data.error);
     state.data.partners=data.partners;partnerForm();
-    showAlert(msg,true,disable?'Почта отключена. Уже созданные заказы остались у прежнего получателя.':'Почта подключена. Новые ТЗ уйдут после подтверждения клиентом.');
+    if(state.data.aiManager)await loadAdminState();
+    showAlert(msg,true,disable?'Почта отключена. Уже созданные заказы остались у прежнего получателя.':state.data.aiManager?'Адрес сохранён для отдельного приглашения.':'Почта подключена. Новые ТЗ уйдут после подтверждения клиентом.');
   }catch(e){showAlert(msg,false,e.message)}finally{controls.forEach(c=>c.disabled=false)}
 }
 $('#partner-company').onchange=partnerForm;

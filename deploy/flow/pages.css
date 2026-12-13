@@ -1,0 +1,94 @@
+/* Public customer pages share the switch. No changes inside document previews. */
+.flow-accessible{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);margin:0}
+#flow-menu .flow-menu-top h2{margin:0;line-height:1.32}
+#flow-menu button{font-family:inherit;box-shadow:none;text-decoration:none}
+#flow-menu small{display:block;margin:0;font-weight:420}
+#flow-menu .flow-pick{background:transparent}
+#flow-menu .flow-pick:is(:hover,[aria-pressed=true]){background:var(--pop-fill)}
+#flow-menu .flow-pick:not([data-choice=classic],[aria-pressed=true]){border-color:transparent}
+#flow-menu .flow-close{background:none;color:inherit;border:none}
+#flow-menu .flow-close:hover{background:var(--pop-fill)}
+#flow-menu .flow-name b{line-height:1.35}
+#flow-open{font-family:inherit;min-height:44px;white-space:nowrap;box-shadow:none}
+header .bar{gap:14px;flex-wrap:wrap}
+header .bar .brand{margin-right:auto}
+[data-flow] #flow-open{background:none;color:inherit;border:1px solid #354050;font-size:14px}
+[data-flow] #flow-open:hover{background:var(--light);border-color:#51637c}
+[data-flow] header .brand{font-size:26px;letter-spacing:-.055em;font-weight:670;gap:9px}
+[data-flow] .brand .logo-art{width:40px;height:38px;filter:grayscale(1) brightness(1.65) sepia(.6) hue-rotate(155deg) saturate(1.8)}
+[data-flow] a:hover{color:white}
+[data-flow] h1{font-size:clamp(34px,3.8vw,60px);font-weight:480;line-height:1.08;letter-spacing:-.06em;margin:28px 0 12px;text-wrap:balance}
+[data-flow] h2,[data-flow] h3{font-weight:570;letter-spacing:-.033em}
+[data-flow] p,[data-flow] small,[data-flow] footer{color:var(--muted)}
+[data-flow] :is(button,input,select,textarea):focus-visible,[data-flow] :is(a,summary):focus-visible{outline:2px solid var(--v);outline-offset:3px}
+[data-flow] button,[data-flow] input,[data-flow] select,[data-flow] textarea{font-family:var(--font);letter-spacing:-.02em}
+[data-flow] .primary:not(:disabled),[data-flow] .reading button{color:var(--ink-dark);background:var(--hi);border-color:var(--hi)}
+[data-flow] .primary:not(:disabled):hover,[data-flow] .reading button:hover{background:var(--v);color:var(--ink-dark)}
+[data-flow] .flow-wave{display:block;float:right;pointer-events:none;width:40%;height:clamp(64px,6.6vw,92px);margin:-4px 0 0 12px;opacity:.9}
+[data-flow] h1,[data-flow] h1+p{position:relative}
+[data-flow] .flow-reading{font-size:19px}
+[data-flow] .flow-reading :is(input,textarea,select,button,.lead,.grid,p){font-size:18px}
+[data-flow] .flow-reading :is(small,.hint,.tag){font-size:16px}
+[data-flow] .flow-reading button:not(.flow-close){min-height:50px}
+[data-flow] .flow-reading :is(h2,h3){font-size:24px}
+[data-flow] :is(.panel,.help,.sheet,.outline,article,.filters,.file-line,.drop){border-color:#344252;background:var(--surface);border-radius:var(--radius)}
+[data-flow] :is(select,input,textarea,.drop,.file-line,.outline){background:var(--light);border-color:#405770;color:var(--ink)}
+[data-flow] :is(.outline,.drop):hover:not(:disabled){background:var(--lilac);border-color:#6287af}
+[data-flow] .drop{border-color:#618097}
+[data-flow] .guide{background:linear-gradient(137deg,#213c57,#162735);border:1px solid #34516a;border-radius:var(--radius)}
+[data-flow] .guide p{color:#e4f1ff}
+[data-flow] .guide .art{filter:grayscale(1) sepia(.3) hue-rotate(155deg)}
+[data-flow] #failure{background:#402322;color:#ffd9c6}
+[data-flow] #failure a{color:var(--v)}
+[data-flow] :is(.tag,em,.grid i){background:var(--lilac);color:var(--v);font-family:var(--font)}
+[data-flow] .tag{font-weight:535}
+[data-flow] nav,[data-flow] .switch{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+[data-flow] nav button,[data-flow] .switch button{min-height:44px;color:var(--muted);background:none;border:0;border-radius:8px;box-shadow:none}
+[data-flow] nav [aria-pressed=true],[data-flow] :is(nav,.switch) button:is(.on,:hover){background:var(--lilac);color:var(--v)}
+[data-flow] [data-section=deal] :is(.note,.tag,.doc,.history,footer,small){font-size:.92em}
+[data-flow] [data-section=deal] details{background:var(--surface);border-radius:var(--radius)}
+[data-flow] .flow .box{color:var(--ink);background:var(--surface);border-color:var(--line);border-radius:var(--radius)}
+[data-flow] .flow .bank{color:var(--ink);background:linear-gradient(112deg,#244869,#172f45);border:1px solid #45698b}
+[data-flow] .flow .bank small{color:#d5eeff}
+[data-flow] .flow .bank.refund{background:#3e2d22;border-color:#795541}
+[data-flow] .flow .box strong{font-weight:620;font-size:1.26em}
+[data-flow] .flow .box .deal-icon{width:26px;height:26px;color:var(--v)}
+[data-flow] .sheet .grid .head{color:var(--ink);background:#253141}
+[data-flow] .sheet .grid .head:nth-child(3){background:#2b4662}
+[data-flow] .sheet .grid>:nth-child(4n+3):not(.head,.last){background:#15202e}
+[data-flow] .sheet .grid .last{color:#a7edd4;background:#12332c}
+[data-flow] .sheet .alt .last,[data-flow] .alt .grid .last{color:#ffdbaf;background:#463220}
+[data-flow] .note{color:var(--muted)}
+[data-flow] .note b,[data-flow] .grid div::before{color:var(--v)}
+[data-flow] .actions button:not(.primary),[data-flow] [data-section=deal] button:not(.primary,.on,.flow-open,.flow-pick,.flow-close,nav button,.switch button){background:var(--lilac);color:var(--v);box-shadow:none}
+[data-flow] [data-section=ai-market] #cards :is(a[href^="tel:"],a[href^="mailto:"]){display:inline-block;min-height:36px;padding:7px 0}
+[data-flow] [data-section=ai-market] .links a{display:inline-block;min-height:32px;padding:4px 0}
+[data-flow] input::placeholder{color:#99abc1;opacity:1}
+[data-flow] .pills span+span{background:var(--light)}
+[data-flow] [data-section=ai-market] #back{font-size:14px;color:var(--v);background:transparent}
+[data-flow] .reading textarea{color:var(--ink);background:var(--light)}
+@media(min-width:851px){[data-flow] [data-section=ai-market] .flow-wave{width:37%;margin-top:7px}}
+@media(max-width:1000px){
+  [data-section=deal] header nav{order:4;flex:1 0 100%;width:100%}
+  [data-section=deal] header nav button{flex:1}
+}
+@media(max-width:850px){
+  [data-flow] .sheet .grid b{background:#23364b}
+  [data-flow] .flow-wave{height:59px;width:33%}
+  [data-flow] h1{font-size:clamp(30px,5.25vw,42px)}
+}
+@media(max-width:650px){
+  [data-section] .bar,[data-section=deal] header{gap:8px}
+  [data-section] .bar .back,[data-section] .bar #back{order:3;flex:1 0 100%;width:fit-content;margin:6px 0;min-height:34px;padding:4px 0;background:none;font-size:14px}
+  [data-section] .bar .brand,[data-section=deal] header .brand{font-size:21px}
+  [data-section] .brand .logo-art{width:32px;height:34px}
+  [data-section=deal] header .tag{order:3;flex:1 0 100%;max-width:100%;font-size:13px;text-align:center}
+  [data-flow] .flow-wave{float:none;width:100%;height:62px;margin:5px 0 10px}
+  [data-flow] h1{font-size:clamp(29px,8.35vw,42px);margin-top:0}
+  [data-flow] .flow-reading :is(.modes button,nav button){font-size:15px}
+  [data-flow] .flow-reading .modes{padding-inline:6px;gap:8px}
+  [data-flow] .flow-reading .modes .bi{display:none}
+  [data-flow] .flow-reading .guide .art{float:none;margin:0 auto 12px}
+  [data-flow] .flow-reading .sheet .grid{overflow-wrap:anywhere}
+  [data-flow] [data-section=deal] header{margin-bottom:20px}
+}

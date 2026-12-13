@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru" class="md-sandbox">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e16">
+  <meta name="referrer" content="no-referrer">
+  <title>ИИ-медиатор · Связка</title>
+  <link rel="icon" href="/svyazka.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/mediator.css?v=med1">
+  <script defer src="/mediator.js?v=med1"></script>
+  <script defer src="/mediator-practice.js?v=med1"></script>
+</head>
+<body>
+  <header class="lab-header">
+    <a class="lab-brand" href="/#chat">
+      <svg width="37" height="32" viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke-width="4.6" stroke-linecap="round">
+        <g transform="rotate(-38 21 18)">
+          <path stroke="#90d5ff" d="M20 10H11a8 8 0 0 0 0 16h6"/>
+          <path stroke="#ffd484" d="M22 26h9a8 8 0 0 0 0-16h-6"/>
+          <path stroke="#fff" d="M14 18h14"/>
+        </g>
+      </svg>Связка</a>
+    <a href="/#chat" class="lab-back">К подбору <i class="bi bi-arrow-up-right"></i></a>
+  </header>
+  <main>
+    <div class="lab-intro">
+      <div>
+        <div class="lab-label"><i class="bi bi-stars"></i> ИИ-медиатор <span>Демо</span></div>
+        <h1>Голосовой помощник для клиники</h1>
+        <p>Проверьте, как «Связка» ведёт протокол, если договорённости меняются.</p>
+      </div>
+      <button id="restart" class="md-link" hidden><i class="bi bi-arrow-counterclockwise"></i> Сначала</button>
+    </div>
+    <div class="lab-grid">
+      <section class="lab-room" aria-label="Учебный чат">
+        <div class="lab-head"><h2>Переговоры</h2><span id="lab-status" role="status">Учебный диалог</span></div>
+        <div id="thread" tabindex="0" aria-label="Общая переписка"></div>
+        <div id="work" hidden>
+          <div class="lab-tools">
+            <div class="lab-roles" role="group" aria-label="Ваша роль">
+              <button data-side="client" aria-pressed="true">Заказчик</button>
+              <button data-side="manager" aria-pressed="false">Исполнитель</button>
+            </div>
+            <button type="button" class="md-link" id="open-protocol"><i class="bi bi-journal-text"></i> Протокол</button>
+          </div>
+          <form id="say">
+            <textarea maxlength="900" aria-label="Сообщение" rows="2" required placeholder="Напишите от лица заказчика…"></textarea>
+            <button class="md-primary" aria-label="Отправить" type="submit"><i class="bi bi-arrow-up"></i></button>
+          </form>
+          <div class="lab-example" aria-label="Примеры сообщений">
+            <button data-example="change">Изменить цену</button>
+            <button data-example="terms">Добавить термины</button>
+            <button data-example="ask">@Связка, что решили?</button>
+            <button data-example="checks">Проверить результат</button>
+          </div>
+        </div>
+      </section>
+      <aside class="lab-board" aria-label="Протокол переговоров" tabindex="-1">
+        <div id="intro">
+          <div class="lab-orbits" aria-hidden="true">
+            <svg viewBox="0 0 340 142" fill="none" stroke-width="1.25">
+              <defs>
+                <linearGradient id="tint"><stop stop-color="#6ac0ff"/><stop offset=".5" stop-color="#e6f4ff"/><stop offset="1" stop-color="#ffd48c"/></linearGradient>
+              </defs>
+              <g stroke="url(#tint)">
+                <path d="M25 69C75-58 260 195 312 69" opacity=".24"/>
+                <path d="M25 69C75 195 260-58 312 69" opacity=".24"/>
+                <path d="M25 69C75-15 260 153 312 69M25 69C75 153 260-15 312 69" opacity=".5"/>
+                <path d="M25 69C75 24 260 114 312 69M25 69C75 114 260 24 312 69"/>
+                <circle cx="25" cy="69" r="13" stroke="#74caff"/><circle cx="312" cy="69" r="13" stroke="#ffd48c"/>
+              </g>
+              <circle cx="25" cy="69" r="5" fill="#74caff"/><circle cx="312" cy="69" r="5" fill="#ffd48c"/>
+              <path fill="#f3faff" d="M169 41Q172 66 195 69Q172 72 169 97Q166 72 143 69Q166 66 169 41"/>
+            </svg>
+          </div>
+          <h2>О чём договорились?</h2>
+          <p>Медиатор найдёт условия в переписке и покажет, что ещё стоит обсудить. Вы сможете подтвердить их за обе учебные роли и предложить новую цену.</p>
+          <button type="button" id="start" class="md-primary"><i class="bi bi-stars" aria-hidden="true"></i> Разобрать диалог</button>
+          <p class="lab-fine">При запуске учебный диалог и ваши следующие реплики обрабатывает Yandex AI Studio. Используйте вымышленные данные.</p>
+        </div>
+        <div id="board"></div>
+      </aside>
+    </div>
+    <p id="lab-error" role="alert" hidden></p>
+    <footer><i class="bi bi-shield-check"></i> Тренажёр без заявок, писем и платежей. Обновление страницы начинает пример заново.</footer>
+  </main>
+</body>
+</html>

@@ -1,9 +1,10 @@
 import {createServer} from 'node:http';
 import {createDeals,dealBrief,dealMatch} from './lib/deals.mjs'; /* KV DEALS */
+import {practice} from './lib/mediator-practice.mjs';
 import {createAccounts} from './lib/accounts.mjs';
 import {brands} from './lib/brands.mjs';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync, createReadStream, readFileSync, existsSync, statSync} from 'node:fs';
+import {mkdirSync, createReadStream, readFileSync, existsSync, statSync, readdirSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {publicInterview, cleanMessage, beginRevision, canMatch, findMatches, showMatches, labels, refreshEmptySelection, importBrief} from './lib/interview.mjs';
@@ -21,7 +22,11 @@ import {createJourney} from './lib/journey.mjs';
 import {readTrialPartner} from './lib/trial-partner.mjs';
 import {analyze,companyServices,solution,supplierReply} from './lib/solutions.mjs';
 import {explicitTerms} from './lib/interview.mjs';
+import {specification,recoverIncident} from './lib/specification.mjs';
+import {emptySubmission} from './lib/task-context.mjs';
 import {recoverChoice,selectionTurn} from './lib/selection-turn.mjs';
+import {recoverBriefing,editNotes} from './lib/briefing.mjs';
+import {finishDraft} from './lib/brief-editor.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
@@ -35,7 +40,15 @@ const assets = new Map([
   ...['svyazka','deal-client','deal-shield','deal-provider','deal-document'].map(name =>
     ['/'+name+'.svg', ['public/'+name+'.svg', 'image/svg+xml']]),
   ['/manager',['public/manager.html','text/html; charset=utf-8']],
+  ['/mediator',['public/mediator.html','text/html; charset=utf-8']],
+  ['/mediator.js',['public/mediator.js','text/javascript; charset=utf-8']],
+  ['/mediator.css',['public/mediator.css','text/css; charset=utf-8']],
+  ['/mediator-practice.js',['public/mediator-practice.js','text/javascript; charset=utf-8']],
   ['/deals.js',['public/deals.js','text/javascript; charset=utf-8']],
+  ['/file-viewer.js',['public/file-viewer.js','text/javascript; charset=utf-8']],
+  ['/workbook-worker.js',['public/workbook-worker.js','text/javascript; charset=utf-8']],
+  ['/vendor/sheetjs.mjs',['node_modules/@e965/xlsx/xlsx.mjs','text/javascript; charset=utf-8']],
+  ['/vendor/sheetjs-license.txt',['node_modules/@e965/xlsx/LICENSE','text/plain; charset=utf-8']],
   ['/deals.css',['public/deals.css','text/css; charset=utf-8']],
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
   ['/ai-market', ['public/ai-market.html', 'text/html; charset=utf-8']],
@@ -73,6 +86,12 @@ const assets = new Map([
     ['node_modules/@fontsource-variable/inter/files/inter-' + script + '-wght-normal.woff2', 'font/woff2']]),
 ]);
 const manifest=JSON.parse(readFileSync(resolve(root,'lib/speech-manifest.json'),'utf8'));
+for(const [url,folder] of [['pdf-fonts','standard_fonts'],['pdf-cmaps','cmaps']]){
+  const dir='node_modules/pdfjs-dist/'+folder;
+  if(existsSync(resolve(root,dir)))for(const name of readdirSync(resolve(root,dir))){
+    if(/\.(bcmap|pfb|ttf)$/i.test(name))assets.set('/'+url+'/'+name,[dir+'/'+name,'application/octet-stream']);
+  }
+}
 const speechReady=Object.keys(manifest.files).every(name=>existsSync(resolve(root,'speech-assets',name)));
 if(speechReady) for(const name of Object.keys(manifest.files)) {
   const type=({js:'text/javascript',mjs:'text/javascript',json:'application/json',wasm:'application/wasm',txt:'text/plain'})[name.split('.').at(-1)];
@@ -95,7 +114,7 @@ async function readBody(req, max = 16000) {
 }
 
 export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(root, '.local', 'navigator.sqlite'),
-  cloudFetch = fetch, smtp = smtpFrom(env), registrationSender, mailboxTransport, testPartner} = {}) {
+  cloudFetch = fetch, smtp = smtpFrom(env), registrationSender, mailboxTransport, testPartner, convertOffice} = {}) {
   if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), {recursive: true});
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; ' +
@@ -115,10 +134,12 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
   const notices=db.prepare("SELECT l.id, l.status, json_extract(l.payload,'$.name') name "+
     "FROM leads l JOIN sessions s ON s.id=l.session WHERE s.owner=? ORDER BY l.updated DESC LIMIT 15");
   const journey=createJourney(db);
-  const deals=createDeals(db,env,mailboxTransport,journey,
-    env.DEAL_DEMO==='1' ? testPartner??readTrialPartner(dbPath) : null);
-  const signing=(env.ENABLE_SIGNING ?? '1')==='1';
   const provider=createGateway(cloudFetch);
+  const rehearsal=env.DEAL_DEMO==='1'&&env.DEAL_MEDIATOR!=='0'?practice(env,admin.settings,cloudFetch):null;
+  const deals=createDeals(db,env,mailboxTransport,journey,
+    env.DEAL_DEMO==='1' ? testPartner??readTrialPartner(dbPath) : null, convertOffice,
+    {settings:admin.settings,provider});
+  const signing=(env.ENABLE_SIGNING ?? '1')==='1';
   const active = new Set();
   let flushing = false;
   const tick = async () => {
@@ -140,6 +161,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
+      if(path==='/mediator'||path==='/api/mediator/practice'){
+        if(!rehearsal)throw httpError(404,'Демонстрация недоступна.');
+        if(path!=='/mediator')return await rehearsal.handle({req,readBody,json});
+      }
       const signingPage = path==='/sign'||path==='/deal-sign';
       if ((!deals && ['/deal-sign','/manager'].includes(path)) || (!signing &&
           (path==='/sign' || (!deals && ['/sign.css','/sign.js','/cades.js','/vendor/cadesplugin_api.js'].includes(path)))))
@@ -158,7 +183,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         if (signingPage) {
           // Only the signing page can load CryptoPro's native messaging bridge.
           res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; " +
-            "style-src 'self'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self'; script-src 'self' " +
+            "style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self' " +
             "chrome-extension://iifchhfnnmpdbibifmljnfjhpififfog/nmcades_plugin_api.js " +
             "chrome-extension://pfhgbfnnjiafkhfdkmpiflachepdcjod/nmcades_plugin_api.js " +
             "chrome-extension://epebfcehmdedogndhlcacafjaacknbcm/nmcades_plugin_api.js moz-extension: safari-extension:");
@@ -246,14 +271,14 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if(state.stage==='results'&&state.brief.goal&&state.messages.at(-2)?.text===state.brief.goal&&
         !state.refusedCompanies&&!deals?.view(session)&&!outbox.list(session,state.resultRevision??state.revision).length)recoverChoice(state);
       refreshEmptySelection(state);
+      if(state.brief.problem&&!deals?.view(session)&&!outbox.list(session,state.resultRevision??state.revision).length){
+        recoverIncident(state);
+        recoverBriefing(state);
+      }
       const snapshot = (session, state) => {
         const interview=publicInterview(state);
         const ru=interview.language==='ru'&&state.guided;
         const history=interview.matches.length?deals?.results():null;
-        if((ru||deals)&&interview.language==='ru'&&state.stage==='results'){
-          interview.analysis=analyze(state,tidyBrief(dealBrief(state),state.matchContext));
-          interview.matches=interview.matches.map(match=>({...match,solution:solution(match,state,interview.analysis)}));
-        }
         if(ru){
           interview.brief=tidyBrief(interview.brief,state.matchContext);
           if(state.stage==='results'){
@@ -262,12 +287,22 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
             interview.alternatives=compareOptions(state,interview);
           }
         }
+        const draft=interview.language==='ru'?tidyBrief(dealBrief(state),state.matchContext):state.brief;
+        if((ru||deals)&&interview.language==='ru'&&(interview.canMatch||state.stage==='results'||state.dossier?.facts.problem)){
+          const analysis=analyze(state,draft);
+          const {analysis:details,...document}=specification(state,draft,analysis,interview);
+          interview.specification=document;
+          if(state.stage==='results'){
+            interview.analysis=details||analysis;
+            interview.matches=interview.matches.map(match=>({...match,solution:solution(match,state,interview.analysis)}));
+          }
+        }
         return {...interview, labels:state.language&&state.language!=='ru'?fieldNames(state.language):labels, catalog:catalogInfo, site:admin.publicSite(),
         chatId:session, account:accounts.profile(ctx), signing, mailReady:Boolean(smtp), inbox:admin.enabled, cloudReady, speechReady,
         notifications:deals?deals.notifications(ctx.owner):notices.all(ctx.owner), resultRevision:state.resultRevision ?? state.revision,
-        ...(deals?{demoSales:true,deal:deals.view(session),dealBrief:state.stage==='results'?(ru?tidyBrief(dealBrief(state),state.matchContext):dealBrief(state)):null,
+        ...(deals?{demoSales:true,mediatorDemo:!!rehearsal,aiManager:deals.autonomous,localRehearsal:!!mailboxTransport?.simulated&&deals.autonomous,deal:deals.view(session),dealBrief:state.stage==='results'?draft:null,
         elementDraft:deals.element.preview(session),testPartner:deals.testPartner.preview(state),
-          offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),partnerVersion:deals.element.route(m.id)?.version,proofs:history?.[m.id]||[]}))}:{}),
+          offerCall:undefined,matches:interview.matches.map(m=>({...dealMatch(m),partnerVersion:deals.autonomous?undefined:deals.element.route(m.id)?.version,proofs:history?.[m.id]||[]}))}:{}),
         receipts:outbox.list(session, state.resultRevision ?? state.revision)};
       };
       if (reading || path === '/api/new' || path.startsWith('/api/account/')) return json(200,snapshot(session,state));
@@ -285,7 +320,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         if (!match) throw httpError(400, 'Выберите компанию из текущих рекомендаций.');
         let contacts;
         try { contacts = contactsFrom(body); } catch (error) { throw httpError(422, error.message); }
-        const id = outbox.enqueue(session, state.resultRevision ?? state.revision, match, state.brief, contacts, admin.notify);
+        const reviewed=body.specification;
+        if(reviewed!==undefined&&(typeof reviewed!=='string'||reviewed.length>3000||emptySubmission(reviewed)||/[\u0000-\u0008\u000b-\u001f]/u.test(reviewed)))
+          throw httpError(422,'Проверьте описание задачи и результата. Ограничение ТЗ — 3000 символов.');
+        const id = outbox.enqueue(session, state.resultRevision ?? state.revision, match, reviewed?{problem:reviewed.trim()}:state.brief, contacts, admin.notify);
         journey.log(session,'lead');
         await outbox.deliver(id);
         return json(200, snapshot(session, state));
@@ -320,6 +358,10 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if(body.plan===plan)state.trial=plan;
           if(body.plan===null)delete state.trial;
         }
+        else if (body.action==='edit'&&state.dossier?.facts.problem&&state.language==='ru') {
+          if(!editNotes(state,body.brief))throw httpError(422,'Проверьте описание задачи. В брифе допустимы только рабочие детали, суммарно до 2300 символов.');
+          await finishDraft(settings,state,gateway);
+        }
         else if (body.action==='edit') {
           delete state.artwork;
           const clean=fields.map(k=>[k,typeof body.brief?.[k]==='string'?cleanMessage(body.brief[k]).replace(/\s+/g,' '):'']);
@@ -327,6 +369,8 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           const paste=[say(state.language,'title'),'',...lines].join('\n');
           if(!clean[0][1] || paste.length>1800 || !importBrief(state,paste,{editing:true})) throw httpError(422,'Заполните задачу и сократите бриф до 1800 символов.');
         }
+        else if (body.action === 'match' && state.stage === 'intake' && state.dossier&&!canMatch(state))
+          await intakeTurn(settings,state,'Показать варианты',gateway);
         else if (body.action === 'match' && state.stage === 'intake' && canMatch(state)) showMatches(state, true);
         else if (body.action === 'refine' && state.stage === 'results') beginRevision(state);
         else if (['consult','pilot'].includes(body.action) && state.stage === 'results') {
@@ -355,7 +399,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
           if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 1800) throw httpError(400, 'Введите сообщение длиной до 1800 символов.');
           const text = cleanMessage(body.text);
           await intakeTurn(settings,state,text,gateway);
-          if(state.guided&&state.language==='ru')explicitTerms(state.brief,text);
+          if(state.guided&&state.language==='ru'&&!state.dossier)explicitTerms(state.brief,text);
         } else throw httpError(400, 'Это действие сейчас недоступно.');
         if(!routing&&!selection&&state.guided&&state.language==='ru'&&!linked){
           const edited=body.action==='edit'&&['problem','goal','tools'].some(k=>oldTask[k]!==state.brief[k]);
@@ -389,7 +433,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
       if (!res.headersSent) json(error.status || 500, {error: error.status ? error.message : 'Не удалось обработать запрос. Попробуйте ещё раз.'});
     }
   });
-  server.on('close', () => { deals?.stop(); clearInterval(worker); clearInterval(cleaner); smtp?.transport.close?.(); db.close(); });
+  server.on('close', () => { rehearsal?.close();deals?.stop(); clearInterval(worker); clearInterval(cleaner); smtp?.transport.close?.(); db.close(); });
   return server;
 }
 

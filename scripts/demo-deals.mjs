@@ -1,16 +1,18 @@
 // Standalone loopback sandbox. No production config, disk database or outgoing mail.
 import {randomBytes} from 'node:crypto';
 import {once} from 'node:events';
+import {execFile} from 'node:child_process';
 import {createApp} from '../server.mjs';
 
-const env={AI_OFFLINE:'1',DEAL_DEMO:'1',ADMIN_PASSWORD:randomBytes(16).toString('hex'),
+const automatic=process.argv.includes('--manager');
+const env={AI_OFFLINE:'1',DEAL_DEMO:'1',DEAL_AI_MANAGER:automatic?'1':'0',ADMIN_PASSWORD:randomBytes(16).toString('hex'),
   MAILBOX_ADDRESS:'info@rtyujbvb.ru',MAILBOX_KEY:randomBytes(32).toString('hex')};
 const mailboxTransport=Object.assign(()=>({
     async verify(){},
     async list(){return {total:0,letters:[]};},
     async send(message){
       const links=message.text?.match(/https:\/\/rtyujbvb\.ru\/(?:manager|deal-sign)#access=[\w-]+/g)||[];
-      for(const link of links)console.log('Локальное приглашение',link.replace('https://rtyujbvb.ru',origin));
+      if(!automatic)for(const link of links)console.log('Локальное приглашение',link.replace('https://rtyujbvb.ru',origin));
       return {accepted:true,saved:true};
     }
   }),{simulated:true});
@@ -30,6 +32,12 @@ try{
   await post('admin/mail/connect',{provider:'regru',password:'local-simulation'},cookie);
   console.log('Локальное демо. Все данные исчезнут при остановке. Письма и платежи имитируются.');
   console.log('Заказчик',origin);
-  console.log('Администратор',origin+'/#login','логин admin, временный пароль',env.ADMIN_PASSWORD);
-  console.log('После отправки ТЗ ссылка для менеджера появится здесь. Для остановки нажмите Ctrl+C.');
+  if(automatic){
+    console.log('Менеджер работает по локальному каталогу. Подписи учебные. Для остановки нажмите Ctrl+C.');
+    if(process.argv.includes('--open')&&process.platform==='win32')
+      execFile('explorer.exe',[origin+'/?via=test#chat'],{windowsHide:true},()=>{});
+  }else{
+    console.log('Администратор',origin+'/#login','логин admin, временный пароль',env.ADMIN_PASSWORD);
+    console.log('После отправки ТЗ ссылка для менеджера появится здесь. Для остановки нажмите Ctrl+C.');
+  }
 } catch(e){app.close();throw e}
