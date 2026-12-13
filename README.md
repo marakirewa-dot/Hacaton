@@ -91,7 +91,7 @@ node scripts/demo-deals.mjs --manager
 
 Сервер на Node.js управляет состоянием заказа, проверяет роли, согласия и версии документов. Данные хранятся в SQLite. Интерфейс написан на HTML, CSS и JavaScript. Через Yandex AI Studio бизнес-ассистент и медиатор используют DeepSeek V4.1 Flash с разными инструкциями, менеджер — Alice AI LLM.
 
-- [Настройка, Docker, почта и тесты](docs/DEVELOPMENT.md) · [Переменные окружения](.env.example) · [Ограничения распознавания бюджета](docs/DEVELOPMENT.md#свободный-диалог-и-бюджет)
+- [Настройка, Docker, почта и тесты](docs/DEVELOPMENT.md) · [Переменные окружения](.env.example) · [Проверка диалогов и бюджета](docs/DEVELOPMENT.md#свободный-диалог-и-бюджет)
 - [Бриф](lib/briefing.mjs) · [Формирование ТЗ](lib/handoff.mjs) · [Подбор по профилям](lib/matching.mjs) · [Региональный подбор](lib/regional-matching.mjs) · [Словарь](SEMANTIC-DICTIONARY.md)
 - [Менеджер](lib/manager-workflow.mjs) · [Медиатор](lib/mediator-workflow.mjs) · [Сборка интерфейса «Поток»](deploy/flow/README.md)
 - [Ранний прототип для отелей](https://github.com/marakirewa-dot/Hacaton/tree/67690556f13a156a9a87e4340d070b8bd5dec3cc/legacy/hotel-prototype) хранится отдельно.

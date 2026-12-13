@@ -1,4 +1,6 @@
 import {createServer} from 'node:http';
+import {gzip} from 'node:zlib';
+import {promisify} from 'node:util';
 import {createDeals,dealBrief,dealMatch} from './lib/deals.mjs'; /* KV DEALS */
 import {practice} from './lib/mediator-practice.mjs';
 import {createAccounts} from './lib/accounts.mjs';
@@ -98,6 +100,39 @@ if(speechReady) for(const name of Object.keys(manifest.files)) {
   const type=({js:'text/javascript',mjs:'text/javascript',json:'application/json',wasm:'application/wasm',txt:'text/plain'})[name.split('.').at(-1)];
   assets.set('/speech-assets/'+name,['speech-assets/'+name,type||'application/octet-stream']);
 }
+const compress=promisify(gzip);
+function acceptsGzip(header=''){
+  // An explicit gzip refusal takes precedence over a wildcard.
+  let wildcard=false;
+  for(const entry of header.split(',')){
+    const match=entry.trim().match(/^(gzip|\*)\s*(?:;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i);
+    if(!match)continue;
+    const ok=match[2]===undefined||Number(match[2])>0;
+    if(match[1]!=='*')return ok;
+    wildcard=ok;
+  }
+  return wildcard;
+}
+// Only the fixed public list of directions is shared. Results, member
+// profiles, private chat replies and search terms never enter this cache.
+let directionBytes,compressedDirections;
+async function sendCatalog(req,res,params,deals){
+  const directions=params.get('view')==='directions';
+  const raw=directions?(directionBytes??=Buffer.from(JSON.stringify(catalogPage(params)))):
+    Buffer.from(JSON.stringify(catalogPage(params,deals?.results())));
+  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Vary':'Accept-Encoding'};
+  let body=raw;
+  if(raw.length>=2048&&acceptsGzip(req.headers['accept-encoding'])){
+    if(directions){
+      compressedDirections??=compress(raw).catch(error=>{compressedDirections=undefined;throw error;});
+      body=await compressedDirections;
+    }else body=await compress(raw,{level:3});
+    headers['Content-Encoding']='gzip';
+  }
+  res.writeHead(200,{...headers,'Content-Length':body.length});
+  res.end(body);
+}
+
 function httpError(status, message) { return Object.assign(new Error(message), {status}); }
 async function readBody(req, max = 16000) {
   let length = 0;
@@ -208,7 +243,7 @@ export function createApp({env = process.env, dbPath = env.DB_PATH || resolve(ro
         return;
       }
       if (req.method === 'GET' && path === '/api/catalog') {
-        return json(200,catalogPage(url.searchParams,deals?.results()));
+        return await sendCatalog(req,res,url.searchParams,deals);
       }
       if (req.method === 'GET' && ['/healthz','/api/health'].includes(path)) return json(200, {ok:true,
         yandex:{configured:cloudReady, model:settings.model, skills:settings.skills.length}, site:admin.publicSite(), stats:directoryInfo()});

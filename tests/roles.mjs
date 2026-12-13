@@ -5,7 +5,7 @@ import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {withLocalAI} from '../lib/windows-ai.mjs';
 import {roles} from './role-personas.mjs';
-import {visitors,nextLine} from './role-dialogue.mjs';
+import {visitors,nextGuidedLine} from './role-dialogue.mjs';
 import {checkTurn,checkResult} from './role-checks.mjs';
 
 const {values:options}=parseArgs({options:{
@@ -81,7 +81,7 @@ async function chat(browser,origin,person,record) {
     assert.equal(state.revision,0);
     if(live) assert.ok(state.cloudReady,'Сервис запущен без облачной модели');
     for(let i=0;i<12;i++) {
-      const text=nextLine(person,state,turns);
+      const text=nextGuidedLine(person,state,turns);
       if(!text) break;
       const action=state.stage==='results'?'consult':'say';
       const turn={field:state.field,action,text};
@@ -103,12 +103,12 @@ async function chat(browser,origin,person,record) {
       record.topics=state.topicIds;
       record.directions=state.requested;
       record.companies=state.matches.map(m=>m.name);
-      checkTurn(person,turns,state);
+      checkTurn(person,turns,state,{guided:true});
       const last=page.locator('#messages .bubble').nth(state.messages.length-1);
       await last.waitFor({state:'visible'});
       assert.equal(await last.textContent(),turn.reply.at(-1),'Ответ не отобразился в чате');
       if(state.stage==='results') {
-        checkResult(person,state);
+        checkResult(person,state,{guided:true});
         assert.equal(await page.locator('#results article.result').count(),state.matches.length);
       }
     }

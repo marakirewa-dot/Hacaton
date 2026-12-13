@@ -159,3 +159,38 @@ export function nextLine(person,{stage,field,canMatch},turns) {
   if(!line) throw Error('Повтор вопроса без продвижения по полю «'+field+'»');
   return line;
 }
+
+// The site uses a guided brief, unlike the older field-by-field API. The
+// visitor can see the assistant's question and the draft controls, never the
+// internal classification, results or provider suggestions.
+export function nextGuidedLine(person,{stage,field,choices},turns) {
+  if(!turns.length) return person.first;
+  if(stage==='results') return turns.at(-1).action==='consult'?'':person.follow;
+  if(turns.length===1 && person.detail) return person.detail;
+  const question=turns.at(-1).reply?.at(-1)?.split('\n').at(-1) || '';
+  const review=choices.some(c=>c.text==='Да, подберите исполнителя');
+  const said=text=>text&&turns.some(t=>t.text.toLowerCase().includes(text.toLowerCase()));
+  if(review) return 'Да, подберите исполнителя';
+  if(field==='business'&&!said(person.business)) return person.answers.business[0];
+  if(/условия|срок|ограничени|предел расходов/iu.test(question)) {
+    const terms=[!said(person.budget)&&person.answers.budget.at(person.plan==='defer'?1:0),
+      !said(person.timing)&&person.answers.timing[0]].filter(Boolean).join(' ');
+    if(terms&&!said(terms))return terms;
+  }
+  if(person.fileDetails&&/какие (?:поля|данные)|нужно переносить|что именно переносите/iu.test(question)&&!said(person.fileDetails))return person.fileDetails;
+  if(person.fileDetails&&/куда|какую систему|где должны|куда их/iu.test(question)&&!said('В учётную систему'))return 'В учётную систему';
+  if(person.topic==='queue'&&/когда|заранее|по приходу/iu.test(question)&&!said('По приходу'))return 'По приходу, в регистратуре';
+  if(/какие документы|виды документов/iu.test(question)&&!said('Счета и накладные'))return 'Счета и накладные';
+  if(/решит вашу задачу|такой (?:вариант|порядок)|будет полезно|тот результат|взять это за основу/iu.test(question)&&!said('Да, так подойдёт'))return 'Да, так подойдёт';
+  const tools=person.answers.tools[0],goal=person.answers.goal[0];
+  if(/сейчас|сегодня|как .*с этим|как .*работа|где вед|откуда приходят/iu.test(question)&&!said(tools)&&person.plan!=='early')return tools;
+  if(!said(goal)&&!said(person.goal))return goal;
+  if(person.plan==='defer'&&!said(person.timing))return person.answers.budget[0];
+  if(person.plan==='defer'&&!said(person.budget))return person.answers.budget[1];
+  if(!said('Собрать ТЗ'))return 'Собрать ТЗ';
+  if(choices.some(c=>c.text==='Собрать ТЗ')&&!said('Составьте ТЗ'))return 'Составьте ТЗ';
+  if(!said(tools))return tools;
+  if(!said(person.answers.goal[1]))return person.answers.goal[1];
+  if(!said('Пока не знаю'))return 'Пока не знаю';
+  throw Error('Нет продвижения после уточнений по вопросу «'+question+'»');
+}

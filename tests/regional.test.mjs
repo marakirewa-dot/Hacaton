@@ -319,3 +319,50 @@ test('В списке направлений есть только действ�
   s.refusedSystems=['1С'];
   assert.equal(directionMatches(s,'service:bit-erp').length,0);
 });
+
+test('Каталог различает ИНН и ОКВЭД, не смешивает историю и фильтры между запросами',()=>{
+  const page=(query,history)=>catalogPage(new URLSearchParams(query),history);
+  const first=page('q=ИНН+2310051721&limit=1');
+  assert.equal(first.total,1);
+  const id=first.companies[0].id;
+  const code=registration(id).code;
+  const byCode=page('q=ОКВЭД+'+code);
+  assert.ok(byCode.total>0);
+  assert.ok(byCode.companies.every(c=>registration(c.id)?.code===code));
+  assert.equal(page('q='+code).total,byCode.total);
+  assert.equal(page('q=2310051721&scope=association').total,0);
+  assert.equal(page('q=0000000000').total,0);
+  first.counts.registry=0;
+  first.sectors.splice(0);
+  first.info.companyCount=0;
+  const withProof=page('q=2310051721',{[id]:[{sample:1}]});
+  assert.ok(withProof.counts.registry&&withProof.sectors.length>0&&withProof.info.companyCount>0);
+  assert.deepEqual(withProof.companies[0].proofs,[{sample:1}]);
+  assert.deepEqual(page('q=2310051721',{}).companies[0].proofs,[]);
+});
+
+test('Сжатие публичного каталога сохраняет содержимое и учитывает отказ от gzip',async t=>{
+  const {server}=await setupManager(t);
+  const base='http://127.0.0.1:'+server.address().port;
+  const get=(path,encoding)=>fetch(base+'/api/'+path,{headers:{'accept-encoding':encoding}});
+  for(const path of ['catalog?view=directions','catalog?limit=30']){
+    const plain=await get(path,'identity');
+    assert.equal(plain.status,200);
+    assert.equal(plain.headers.get('content-encoding'),null);
+    const raw=await plain.text();
+    const zipped=await get(path,'br, GZIP;q=0.9');
+    assert.equal(zipped.headers.get('content-encoding'),'gzip');
+    assert.equal(zipped.headers.get('vary'),'Accept-Encoding');
+    assert.ok(Number(zipped.headers.get('content-length'))<Buffer.byteLength(raw)/2);
+    assert.equal(await zipped.text(),raw);
+    for(const encoding of ['gzip;q=0, *;q=1','br','*;q=0.000']){
+      const r=await get(path,encoding);
+      assert.equal(r.headers.get('content-encoding'),null);
+      assert.equal(await r.text(),raw);
+    }
+  }
+  const session=await get('session','gzip');
+  assert.equal(session.headers.get('content-encoding'),null);
+  assert.equal(session.headers.get('cache-control'),'no-store');
+  assert.equal((await session.json()).messages.length,0);
+});
